@@ -73,17 +73,24 @@
     // Solo en el celular, y no si lo cerraron hace poco
     if (!matchMedia('(max-width: 700px)').matches) return;
     if (cerradoHace() < PAUSA) return;
-    setTimeout(() => crearAviso().classList.add('visible'), DEMORA);
+    setTimeout(() => {
+      crearAviso().classList.add('visible');
+      // Mientras está, la burbuja de WhatsApp y el botón del vidrio se
+      // corren para no taparlo (css/barra-abajo.css)
+      document.body.classList.add('con-aviso-app');
+    }, DEMORA);
   }
 
   function ocultarAviso() {
     if (aviso) aviso.classList.remove('visible');
+    document.body.classList.remove('con-aviso-app');
   }
 
   // En el iPhone el botón no instala: el aviso pasa a explicar cómo
   function explicarIphone() {
     const a = crearAviso();
     a.classList.add('visible', 'pasos');
+    document.body.classList.add('con-aviso-app');
     a.querySelector('.app-aviso-txt').innerHTML = `
       <b>Instalala en 2 pasos</b>
       <span class="app-aviso-sub">1. Tocá <strong>Compartir</strong> (el cuadrado con la flecha para arriba).<br>

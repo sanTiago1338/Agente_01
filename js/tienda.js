@@ -53,7 +53,18 @@
       recomprarDesdeElLink();
       // "Renovala con un toque", desde el aviso de vencimiento
       renovarDesdeElLink();
+      // "Carro" en la barra de abajo de otra página
+      carritoDesdeElLink();
     };
+
+    // La barra de abajo de las otras páginas (js/barra-abajo.js) lleva a
+    // index.html#carro: se abre el carrito, ya con los precios de ahora.
+    function carritoDesdeElLink() {
+      if (!/^#carro$/i.test(location.hash)) return;
+      // Que recargar la página no lo vuelva a abrir
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* da igual */ }
+      openCart();
+    }
 
     // "Comprar de nuevo" (mis-compras.html) llega con #comprar=<id>,<id>:
     // se ponen esos productos en el carrito (uno por vez que aparezca el
@@ -126,7 +137,9 @@
     // Los dos links también pueden llegar con la tienda ya abierta en esta
     // pestaña: ahí no se recarga la página, solo cambia lo de después del #.
     window.addEventListener('hashchange', () => {
-      if (!catalogoFresco || !/^#(comprar|renovar)=/i.test(location.hash)) return;
+      if (!catalogoFresco) return;
+      if (/^#carro$/i.test(location.hash)) { carritoDesdeElLink(); return; }
+      if (!/^#(comprar|renovar)=/i.test(location.hash)) return;
       recompraHecha = false;
       recomprarDesdeElLink();
       renovarDesdeElLink();
@@ -1514,6 +1527,8 @@
       updateCartCount();
       guardarCarrito();
       openCart({ agregado: id });
+      // Si todavía no se registró, js/usuario.js le pregunta cómo se llama
+      try { document.dispatchEvent(new CustomEvent('carrito-agregado', { detail: { id } })); } catch (e) { /* da igual */ }
     }
 
     // La plataforma de las migas: la lista con todos sus planes. Si la

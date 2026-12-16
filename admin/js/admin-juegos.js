@@ -305,12 +305,32 @@ const $ = id => document.getElementById(id);
 const escapar = s => String(s || '').replace(/[&<>"']/g,
   c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
+// Las locales apuntan a Img/, que ya no existe: los originales se
+// borraron por peso y quedaron solo los livianos de Img/opt (como en Stock
+// y Productos). Sin esto los logos de los juegos salían rotos en el panel.
 function urlLogo(logo, nombre) {
   const s = String(logo || '').trim();
   if (!s) return logoPorDefecto(nombre);
   if (s.startsWith('http') || s.startsWith('data:') || s.startsWith('../')) return s;
-  return '../' + s;
+  return '../' + aOptimizada(s);
 }
+
+// "Img/Free fire.jpg" -> "Img/opt/Free fire.webp". Lo que ya apunta a
+// Img/opt, o no es png/jpg (los .svg), pasa de largo.
+function aOptimizada(ruta) {
+  if (/^Img\/opt\//i.test(ruta)) return ruta;
+  return ruta.replace(/^Img\/(.+)\.(png|jpe?g)$/i, 'Img/opt/$1.webp');
+}
+
+// Si un logo de Img/opt no tiene todavía su .webp, se pide el .jpg de al
+// lado (el mismo resguardo que Stock)
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (img && img.tagName === 'IMG' && /\/Img\/opt\/[^?#]+\.webp(?:[?#]|$)/.test(img.src) && !img.dataset.sinWebp) {
+    img.dataset.sinWebp = '1';
+    img.src = img.src.replace(/\.webp(?=[?#]|$)/, '.jpg');
+  }
+}, true);
 
 function logoPorDefecto(nombre = '?') {
   // [...cadena] corta por caracteres de verdad: con nombre[0] un emoji

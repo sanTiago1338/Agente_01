@@ -55,12 +55,7 @@
       --texto-dim:  var(--tinta-suave);
       --verde:      var(--verde-wa);
 
-      /* La barra de abajo flota: su alto más el aire que la separa del
-         borde. --barra-h es todo lo que ocupa, y es lo que la página deja
-         libre abajo para que nada quede tapado. */
-      --barra-alto: 62px;
-      --barra-aire: 10px;
-      --barra-h: calc(var(--barra-alto) + var(--barra-aire) + 4px);
+      /* --barra-alto, --barra-aire y --barra-h: en css/barra-abajo.css */
       --borde: rgba(20,22,26,0.09);
       --sombra:    0 1px 2px rgba(20,22,26,.05), 0 4px 14px rgba(20,22,26,.06);
       --sombra-alta: 0 2px 6px rgba(20,22,26,.07), 0 12px 32px rgba(20,22,26,.10);
@@ -2273,140 +2268,9 @@
       }
     }
 
-    /* ===== BARRA DE ABAJO: LIQUID GLASS =====
-       Una píldora de vidrio que flota sobre la página: deja ver lo que
-       pasa por detrás, esmerilado (backdrop-filter), con un brillo arriba
-       como el borde de un vidrio. La pestaña activa lleva su propia
-       "lente" más clara, y al tocar se hunde un poco.
-       La misma barra está en recarga-juegos.html: si cambiás una, cambiá
-       la otra. */
-    .bottom-nav {
-      position: fixed;
-      left: 50%;
-      bottom: calc(var(--barra-aire) + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      width: min(calc(100% - 20px), 540px);
-      height: var(--barra-alto);
-      display: flex;
-      align-items: stretch;
-      gap: 2px;
-      padding: 5px;
-      border-radius: 999px;
-      /* La barra más transparente del sitio: sin relleno ni aclarado, se
-         ve por el canto claro y lo esmerilado de atrás. Letras negras.
-         Canto, reflejo y sombras van un 30% más suaves que antes (eran
-         .6, .4 y .14), así se ve más lo de atrás. El esmerilado sigue al
-         control de transparente o teñido (--tenido, css/vidrio.css). */
-      background: transparent;
-      -webkit-backdrop-filter: blur(calc(1.5px + 12.5px * var(--tenido))) saturate(142%);
-      backdrop-filter: blur(calc(1.5px + 12.5px * var(--tenido))) saturate(142%);
-      border: 1px solid rgba(255,255,255,.42);
-      box-shadow:
-        0 12px 32px rgba(20,22,26,.1),
-        0 2px 8px rgba(20,22,26,.042),
-        0 0 0 .5px rgba(20,22,26,.056),
-        inset 0 1px 0 rgba(255,255,255,.52),
-        inset 0 -1px 1px rgba(20,22,26,.035);
-      z-index: 100;
-    }
-
-    /* El reflejo de arriba, lo que hace que parezca vidrio y no plástico */
-    .bottom-nav::before {
-      content: '';
-      position: absolute;
-      inset: 1px 1px 50%;
-      border-radius: 999px 999px 40% 40% / 999px 999px 18px 18px;
-      background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0));
-      pointer-events: none;
-    }
-
-    /* Sin vidrio esmerilado (navegadores viejos) queda casi opaca, para que
-       el texto de atrás no se mezcle con los nombres */
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      .bottom-nav { background: rgba(255,255,255,.96); }
-    }
-
-    .nav-item {
-      position: relative;
-      isolation: isolate;
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      border: none;
-      border-radius: 999px;
-      background: none;
-      color: #0b0c0e;
-      font-family: 'Outfit', sans-serif;
-      font-size: clamp(0.6rem, 2.6vw, 0.68rem);
-      font-weight: 700;
-      letter-spacing: 0.1px;
-      white-space: nowrap;
-      text-decoration: none;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      transition: color .2s, transform .18s cubic-bezier(.3,.7,.4,1.4);
-    }
-
-    /* La lente de la pestaña activa: vidrio un poco más claro, con su
-       propio brillo arriba */
-    .nav-item::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-radius: inherit;
-      background: linear-gradient(180deg, rgba(20,22,26,.04), rgba(20,22,26,.085));
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.85),
-        inset 0 0 0 1px rgba(255,255,255,.4),
-        0 1px 3px rgba(20,22,26,.06);
-      opacity: 0;
-      transform: scale(.82);
-      transition: opacity .25s ease, transform .35s cubic-bezier(.3,.7,.4,1.3);
-    }
-
-    .nav-item .nav-icon { display: block; width: 23px; height: 23px; }
-    .nav-item .nav-icon svg {
-      display: block; width: 100%; height: 100%;
-      fill: none; stroke: currentColor; stroke-width: 2;   /* un poco gruesos: se ven negros aun sin relleno */
-      stroke-linecap: round; stroke-linejoin: round;
-    }
-
-
-    .nav-item:hover { color: #000; }
-    .nav-item:hover::before { opacity: .45; transform: scale(1); }
-    .nav-item:active { transform: scale(.93); }
-    .nav-item:focus-visible { outline: 2px solid var(--rojo); outline-offset: -2px; }
-
-    .nav-item.active,
-    .nav-item.active:hover { color: var(--marca-texto); }
-    .nav-item.active::before { opacity: 1; transform: scale(1); }
-    .nav-item.active .nav-icon svg { stroke-width: 2.1; }
-
-    .nav-cart-wrap { position: relative; }
-
-    .nav-cart-badge {
-      position: absolute;
-      top: -5px; right: -9px;
-      min-width: 16px; height: 16px;
-      padding: 0 4px;
-      border-radius: 99px;
-      background: var(--rojo);
-      color: var(--marca-tinta);
-      font-size: 0.58rem;
-      font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-      /* El aro blanco lo despega del ícono, como en los avisos de iOS */
-      box-shadow: 0 0 0 2px rgba(255,255,255,.95);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .nav-item, .nav-item::before { transition: none; }
-    }
+    /* ===== BARRA DE ABAJO =====
+       La misma en todas las páginas: js/barra-abajo.js la pone y
+       css/barra-abajo.css la pinta. */
 
     /* ===== MODAL OVERLAY (product detail) ===== */
     .modal-overlay {
@@ -3052,22 +2916,22 @@
     .ck-switch input:checked + .ck-switch-pista { background: var(--vidrio-verde); }
     .ck-switch input:checked + .ck-switch-pista .ck-switch-bola { color: #0f7a6e; }
 
-    /* ---------- El botón de WhatsApp, un poco más arriba ----------
-       La barra de abajo ahora flota y es más alta: sin esto la burbuja
-       quedaba pegada a ella (su regla viene de wa-bubble.js). */
-    body .wa-bubble.has-bottom-nav { bottom: calc(var(--barra-h) + 10px); }
+    /* La burbuja de WhatsApp arriba de la barra: en css/barra-abajo.css */
 
     @media (prefers-reduced-motion: reduce) {
       .nav-link, .cat-tab, .search-input-wrap { transition: none; }
     }
 
     /* ---------- Instalar la app (js/instalar-app.js) ----------
-       Un aviso de vidrio arriba de la burbuja de WhatsApp, solo en el
-       celular. Entra desde abajo; con ✕ no vuelve por 30 días. */
+       Un aviso de vidrio justo arriba de la barra de abajo, solo en el
+       celular. Entra desde abajo; con ✕ no vuelve por 30 días. Mientras
+       está, la burbuja de WhatsApp y el botón del vidrio se corren
+       (body.con-aviso-app, css/barra-abajo.css): antes quedaba apilado
+       arriba de la burbuja y entre los tres tapaban una fila entera. */
     .app-aviso {
       position: fixed;
       left: 10px; right: 10px;
-      bottom: calc(var(--barra-h) + 76px + env(safe-area-inset-bottom));
+      bottom: calc(var(--barra-h) + 6px + env(safe-area-inset-bottom));
       z-index: 95;
       display: flex; align-items: center; gap: .65rem;
       padding: .6rem .6rem .6rem .7rem;

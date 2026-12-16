@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- MÓDULOS EN PARALELO: igual que en mis-compras.html. Van dentro de un
+       script para que el script de versiones no les agregue ?v=: tienen
+       que quedar con la misma dirección que el import. -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://doydkjztynjqecwdvoto.supabase.co" crossorigin>
+  <script>
+    [
+      'js/historial.js',
+      'js/accesos.js',
+      'js/supabase-base.js',
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm',
+      'https://cdn.jsdelivr.net/npm/@supabase/auth-js@2.65.0/+esm',
+      'https://cdn.jsdelivr.net/npm/@supabase/postgrest-js@1.16.1/+esm',
+      'https://cdn.jsdelivr.net/npm/@supabase/realtime-js@2.10.2/+esm',
+      'https://cdn.jsdelivr.net/npm/@supabase/storage-js@2.7.0/+esm',
+      'https://cdn.jsdelivr.net/npm/@supabase/functions-js@2.4.1/+esm',
+      'https://cdn.jsdelivr.net/npm/@supabase/node-fetch@2.6.15/+esm'
+    ].forEach(function (u) {
+      var l = document.createElement('link');
+      l.rel = 'modulepreload';
+      l.href = u;
+      document.head.appendChild(l);
+    });
+  </script>
+<title>Mi perfil - Tiago Store</title>
+
+<!-- Es la página de cada cliente: no tiene nada que mostrar en un buscador -->
+<meta name="robots" content="noindex">
+<meta name="description" content="Tu perfil de Tiago Store: tu saldo, tus recargas y tu historial de compras.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiago Store">
+<meta property="og:locale" content="es_BO">
+<meta property="og:url" content="https://santiago1338.github.io/Agente_01/perfil.html">
+<meta property="og:title" content="Mi perfil · Tiago Store">
+<meta property="og:description" content="Tu saldo, tus recargas y tu historial de compras.">
+<meta property="og:image" content="https://santiago1338.github.io/Agente_01/Img/compartir-tienda.jpg?v=20261006013848">
+<meta name="theme-color" content="#f472b6">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tiago Store">
+
+<!--
+  ============================================================
+  TIAGO STORE · El perfil del cliente
+  ============================================================
+  Lo que ve el cliente de sí mismo:
+    · Arriba, quién es (usuario y WhatsApp) y su BILLETERA: el saldo y
+      "Recargar mi billetera".
+    · Su historial de compras (las de este celular, js/historial.js; la
+      lista entera sigue en mis-compras.html).
+    · Los movimientos del saldo y cómo van sus recargas.
+    · Cambiar la contraseña y cerrar sesión.
+  Sin sesión, invita a crear el perfil o a entrar (la ventana es la de
+  js/usuario.js).
+
+  RECARGAR MI BILLETERA (supabase/31-perfiles-y-billetera.sql)
+    1. Elige el monto (10 a 2000 Bs) y si paga por QR o por Binance.
+    2. Ve tu QR, paga, y sube la foto del comprobante (y el ID si quiere).
+       La foto se achica acá antes de subirla, a un bucket privado.
+    3. Te llega el aviso por Telegram y la aprobás en el panel →
+       Billeteras. Mientras tanto la ve "En revisión"; esta página
+       pregunta sola cada 30 segundos.
+  Se abre directo con perfil.html#recargar (lo usa la página de pago
+  cuando no le alcanza el saldo).
+  ============================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --fondo:        #ffffff;
+    --superficie:   #fbfbfc;
+    --superficie-2: #f4f5f7;
+    --separador:    #ececef;
+    --separador-2:  #dfe0e5;
+    --tinta:        #14161a;
+    --tinta-media:  #3d424b;
+    --tinta-suave:  #767c88;
+    --marca:        #f472b6;
+    --marca-oscura: #ec4899;
+    --marca-rgb:    236,72,153;
+    --marca-texto:  #db2777;
+    --marca-tinta:  #500724;
+    --error:        #dc2626;
+    --verde-wa:     #128C7E;
+    --sombra:       0 1px 2px rgba(20,22,26,.05), 0 4px 14px rgba(20,22,26,.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', system-ui, sans-serif;
+    background: var(--fondo);
+    color: var(--tinta-media);
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 1rem;
+    text-align: center;
+  }
+  header a.logo {
+    text-decoration: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    color: var(--marca-texto);
+  }
+
+  .caja { max-width: 760px; margin: 0 auto; padding: 1.2rem .75rem 3rem; }
+
+  /* ---------- LIQUID GLASS: el mismo de Mis compras ---------- */
+  header {
+    position: sticky;
+    top: .5rem;
+    z-index: 50;
+    margin: .6rem .6rem 0;
+    border-radius: 22px;
+    background: var(--vidrio-claro);
+    -webkit-backdrop-filter: var(--vidrio-blur-barra);
+    backdrop-filter: var(--vidrio-blur-barra);
+    border: 1px solid rgba(255,255,255,.8);
+    box-shadow: 0 10px 30px rgba(20,22,26,.10), 0 1px 3px rgba(20,22,26,.06),
+                0 0 0 .5px rgba(20,22,26,.08),
+                inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 1px rgba(20,22,26,.04);
+  }
+  .pf-card {
+    background: var(--vidrio);
+    -webkit-backdrop-filter: var(--vidrio-blur);
+    backdrop-filter: var(--vidrio-blur);
+    border: 1px solid var(--vidrio-borde);
+    box-shadow: var(--vidrio-sombra), var(--vidrio-brillo), 0 0 0 .5px rgba(20,22,26,.06);
+    border-radius: 22px;
+    padding: 1.15rem 1.1rem;
+    margin-bottom: .9rem;
+  }
+
+  /* ---------- Botones ---------- */
+  .pf-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    padding: .8rem 1.3rem; border-radius: 999px;
+    font: 800 .92rem 'Outfit', sans-serif; text-decoration: none; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.9);
+    background: rgba(255,255,255,.6); color: var(--tinta);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(20,22,26,.08), 0 0 0 .5px rgba(20,22,26,.1);
+    transition: transform .15s;
+  }
+  .pf-btn:active { transform: scale(.97); }
+  .pf-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pf-btn.rosa {
+    background: var(--marca); color: var(--marca-tinta); border-color: rgba(255,255,255,.6);
+    box-shadow: 0 6px 18px rgba(var(--marca-rgb), .3), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .pf-btn.rosa:hover { background: var(--marca-oscura); }
+  .pf-btn.ancho { width: 100%; }
+  .pf-link {
+    background: none; border: none; cursor: pointer; padding: .3rem;
+    font: 700 .85rem 'Outfit', sans-serif; color: var(--marca-texto); text-decoration: none;
+  }
+
+  /* ---------- Sin sesión ---------- */
+  .pf-invita { text-align: center; padding: 2rem 1.2rem 1.6rem; }
+  .pf-invita h1 { font-size: 1.6rem; font-weight: 900; color: var(--tinta); margin: .9rem 0 .4rem; }
+  .pf-invita p { font-size: .92rem; line-height: 1.55; color: var(--tinta-media); max-width: 30rem; margin: 0 auto; }
+  .pf-invita .pf-botones { display: grid; gap: .55rem; max-width: 22rem; margin: 1.4rem auto 0; }
+  .pf-ventajas { list-style: none; display: grid; gap: .55rem; margin: 1.3rem auto 0; max-width: 24rem; text-align: left; }
+  .pf-ventajas li { display: flex; gap: .6rem; align-items: center; font-size: .88rem; font-weight: 600; color: var(--tinta-media); }
+  .pf-ventajas svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--marca-texto); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Quién es ---------- */
+  .pf-quien { display: flex; align-items: center; gap: .9rem; }
+  .pf-avatar {
+    position: relative; isolation: isolate; flex: none;
+    width: 64px; height: 64px; border-radius: 50%;
+    display: grid; place-items: center;
+    font: 900 1.6rem 'Outfit', sans-serif; color: var(--marca-texto); text-transform: uppercase;
+    background: var(--vidrio-lente);
+    box-shadow: inset 0 1.5px 0 #fff, inset 0 -1.5px 2px rgba(20,22,26,.07), inset 0 0 0 1px rgba(255,255,255,.55),
+                0 6px 16px rgba(20,22,26,.13), 0 1px 3px rgba(20,22,26,.08);
+  }
+  .pf-avatar::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; opacity: .7;
+    background: var(--vidrio-tornasol);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .pf-hola { min-width: 0; }
+  .pf-hola small { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-media); }
+  .pf-hola h1 { font-size: 1.45rem; font-weight: 900; color: var(--tinta); line-height: 1.15; overflow-wrap: anywhere; }
+  .pf-hola p { font-size: .84rem; color: var(--tinta-media); margin-top: .15rem; }
+
+  /* ---------- La billetera ---------- */
+  .pf-billetera { text-align: center; padding: 1.4rem 1.1rem; }
+  .pf-etiqueta { display: inline-flex; align-items: center; gap: .35rem; font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-media); }
+  .pf-etiqueta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pf-saldo { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 13vw, 4.2rem); letter-spacing: 1px; line-height: 1; color: var(--tinta); margin: .45rem 0 .2rem; }
+  .pf-saldo small { font-size: .45em; color: var(--marca-texto); margin-left: .15em; }
+  .pf-billetera > p { font-size: .86rem; color: var(--tinta-media); line-height: 1.5; max-width: 26rem; margin: 0 auto 1rem; }
+  .pf-revision {
+    display: inline-flex; align-items: center; gap: .4rem; margin-top: .8rem;
+    padding: .4rem .8rem; border-radius: 999px; font-size: .78rem; font-weight: 800;
+    color: #92400e; background: rgba(245,158,11,.16);
+  }
+  .pf-revision::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+
+  /* ---------- Las secciones ---------- */
+  .pf-titulo { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .7rem; }
+  .pf-titulo h2 { font-size: 1rem; font-weight: 900; color: var(--tinta); }
+  .pf-lista { list-style: none; }
+  .pf-lista li {
+    display: flex; align-items: center; gap: .7rem;
+    padding: .7rem 0; border-top: 1px solid rgba(20,22,26,.07);
+  }
+  .pf-lista li:first-child { border-top: none; padding-top: .2rem; }
+  .pf-ico {
+    flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(255,255,255,.6); box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(20,22,26,.1);
+    color: var(--tinta-media);
+  }
+  .pf-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pf-ico.entra { color: #15803d; }
+  .pf-ico.sale { color: var(--marca-texto); }
+  .pf-txt { flex: 1; min-width: 0; }
+  .pf-txt b { display: block; font-size: .9rem; color: var(--tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pf-txt small { display: block; font-size: .76rem; color: var(--tinta-media); margin-top: 1px; }
+  .pf-monto { flex: none; font-weight: 900; font-size: .92rem; color: var(--tinta); font-variant-numeric: tabular-nums; text-align: right; }
+  .pf-monto.entra { color: #15803d; }
+  .pf-monto small { display: block; font-size: .7rem; font-weight: 600; color: var(--tinta-media); }
+  .pf-lista a.pf-fila { display: flex; align-items: center; gap: .7rem; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+  .pf-vacio { font-size: .86rem; color: var(--tinta-media); line-height: 1.5; padding: .3rem 0; }
+  .pf-chip { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 800; }
+  .pf-chip.revisando { color: #92400e; background: rgba(245,158,11,.16); }
+  .pf-chip.acreditada { color: #15803d; background: rgba(22,163,74,.13); }
+  .pf-chip.rechazada { color: #b91c1c; background: rgba(220,38,38,.1); }
+
+  .pf-cuenta { display: grid; gap: .5rem; }
+  .pf-cuenta .pf-btn { justify-content: flex-start; }
+
+  .pf-cargando { text-align: center; padding: 3rem 1rem; font-size: .9rem; color: var(--tinta-media); }
+
+  /* ==========================================================
+     LA VENTANA DE RECARGAR Y LA DE LA CONTRASEÑA
+     ==========================================================
+     Usan la misma hoja de vidrio que la ventana del perfil
+     (.tu-fondo, .tu-caja... de js/usuario.js). Acá solo lo de adentro. */
+  .rc-montos { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; }
+  .rc-monto {
+    padding: .7rem .2rem; border-radius: 14px; cursor: pointer;
+    font: 800 .95rem 'Outfit', sans-serif; color: var(--tinta);
+    border: 1px solid rgba(255,255,255,.85); background: rgba(255,255,255,.5);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(20,22,26,.12);
+  }
+  .rc-monto[aria-pressed="true"] {
+    color: var(--marca-tinta); background: var(--marca);
+    box-shadow: 0 4px 12px rgba(var(--marca-rgb), .3), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  /* En una fila; solo en los celulares más angostos, en dos */
+  @media (max-width: 340px) { .rc-montos { grid-template-columns: repeat(3, 1fr); } }
+  .rc-otro { margin-top: .5rem; }
+  .rc-qr { text-align: center; }
+  .rc-qr img {
+    display: block; width: min(250px, 72vw); aspect-ratio: 1; object-fit: contain; margin: .6rem auto;
+    border-radius: 16px; background: #fff; padding: 8px;
+    box-shadow: 0 6px 18px rgba(20,22,26,.12), 0 0 0 .5px rgba(20,22,26,.1);
+  }
+  .rc-pagar { font-size: .86rem; color: var(--tinta-media); }
+  .rc-pagar b { display: block; font: 900 1.7rem 'Outfit', sans-serif; color: var(--tinta); margin-top: .1rem; }
+  /* Es un <label>: a los label de la hoja js/usuario.js les pone letra
+     chica en mayúsculas, y a los input su caja. Acá se les gana. */
+  .tu-caja .rc-foto {
+    position: relative;
+    display: flex; align-items: center; gap: .8rem; cursor: pointer;
+    margin: 0; padding: .8rem; border-radius: 16px;
+    font-size: inherit; font-weight: inherit; letter-spacing: normal; text-transform: none;
+    border: 1.5px dashed rgba(20,22,26,.25); background: rgba(255,255,255,.4);
+  }
+  .tu-caja .rc-foto input { position: absolute; inset: 0; width: 1px; height: 1px; opacity: 0; padding: 0; border: 0; }
+  .rc-foto .pf-ico { width: 46px; height: 46px; }
+  .rc-foto img { width: 46px; height: 46px; object-fit: cover; border-radius: 12px; flex: none; }
+  .rc-foto b { display: block; font-size: .9rem; color: var(--tinta); }
+  .rc-foto small { display: block; font-size: .76rem; color: var(--tinta-media); }
+  .rc-foto.mal { border-color: #dc2626; }
+  .rc-paso[hidden] { display: none; }
+  .rc-volver { display: block; margin: .3rem auto 0; }
+  .rc-listo { text-align: center; }
+  .rc-listo p { font-size: .9rem; line-height: 1.55; color: var(--tinta-media); margin: .4rem auto 0; max-width: 26rem; }
+</style>
+  <!-- El vidrio común a todas las páginas: va después de los estilos propios -->
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261216193445">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261216193445">
+  <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261216193445">
+  <script src="js/barra-vidrio.js?v=20261216193445" defer></script>
+  <!-- El perfil del cliente: crear perfil, iniciar sesión, la sesión -->
+  <script src="js/usuario.js?v=20261216193445" defer></script>
+  <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
+  <script src="js/temporada.js?v=20261216193445"></script>
+  <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
+  <script src="js/tenido.js?v=20261216193445"></script>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">TIAGO STORE</a>
+</header>
+
+<main class="caja" id="caja" aria-live="polite">
+  <div class="pf-cargando">Cargando tu perfil…</div>
+</main>
+
+<!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
+     La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
+     tiene que estar antes de que arranquen los demás scripts. -->
+<script src="js/barra-abajo.js?v=20261216193445" data-activa="perfil"></script>
+
+<script type="module">
+import { misCompras } from './js/historial.js';
+import { escapar, fechaCorta } from './js/accesos.js';
+import { sb } from './js/supabase-base.js';
+
+const $ = id => document.getElementById(id);
+const caja = $('caja');
+const WA_TIENDA = '59157707335';
+const QR_BS = 'Img/QR%20Bolivianos.jpg';
+
+const bs = n => `${(Number(n) || 0).toFixed(2)} Bs`;
+const telLindo = wa => {
+  const d = String(wa || '').replace(/\D/g, '').replace(/^591/, '');
+  return d.length === 8 ? `+591 ${d.slice(0, 4)} ${d.slice(4)}` : `+${wa}`;
+};
+const mesAnio = iso => {
+  try { return new Date(iso).toLocaleDateString('es-BO', { month: 'long', year: 'numeric' }); }
+  catch { return ''; }
+};
+const cuando = iso => {
+  try {
+    return new Date(iso).toLocaleDateString('es-BO', { day: 'numeric', month: 'short' }) + ' · ' +
+           new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+  } catch { return ''; }
+};
+
+const SVG = {
+  billetera: '<svg viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4z"/></svg>',
+  mas:       '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  entra:     '<svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7 7 7-7"/></svg>',
+  sale:      '<svg viewBox="0 0 24 24"><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/><path d="M2.5 3.5h2.6l2.2 10.8a1.6 1.6 0 0 0 1.6 1.2h7.8a1.6 1.6 0 0 0 1.6-1.2l1.7-7H5.9"/></svg>',
+  ajuste:    '<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" opacity=".35"/><circle cx="12" cy="12" r="4"/></svg>',
+  recibo:    '<svg viewBox="0 0 24 24"><path d="M5.5 3.5h13v17l-2.6-1.7-2.2 1.7-1.7-1.3-1.7 1.3-2.2-1.7-2.6 1.7z"/><path d="M9 8.5h6M9 12.5h6"/></svg>',
+  rayo:      '<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
+  candado:   '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  salir:     '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
+  wa:        '<svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.7z"/></svg>',
+  foto:      '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
+  bajar:     '<svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>',
+  ok:        '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  usuario:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg>'
+};
+
+// window.tiagoUsuario lo pone js/usuario.js (defer: ya corrió, pero por las dudas)
+function usuarioListo() {
+  return window.tiagoUsuario
+    ? Promise.resolve(window.tiagoUsuario)
+    : new Promise(listo => {
+        const mirar = () => window.tiagoUsuario ? listo(window.tiagoUsuario) : setTimeout(mirar, 50);
+        mirar();
+      });
+}
+
+let TU = null;          // window.tiagoUsuario
+let ULTIMO = null;      // lo último que contestó mi_perfil
+let reloj = null;       // pregunta cada 30 s si hay recargas en revisión
+
+
+// ============================================================
+// SIN SESIÓN
+// ============================================================
+function pintarInvitacion() {
+  caja.innerHTML = `
+    <section class="pf-card pf-invita">
+      <div class="pf-avatar" aria-hidden="true" style="margin:0 auto">${SVG.usuario.replace('<svg', '<svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')}</div>
+      <h1>Tu perfil</h1>
+      <p>Creá tu perfil con usuario y contraseña: tus compras salen a tu nombre y podés cargar saldo para comprar al instante, desde cualquier celular.</p>
+      <div class="pf-botones">
+        <button type="button" class="pf-btn rosa ancho" data-abrir="crear">Crear mi perfil</button>
+        <button type="button" class="pf-btn ancho" data-abrir="entrar">Ya tengo perfil · Iniciar sesión</button>
+      </div>
+      <ul class="pf-ventajas">
+        <li>${SVG.billetera}Tu billetera: cargás saldo una vez y pagás con un toque</li>
+        <li>${SVG.rayo}Con saldo, tu cuenta se entrega al instante</li>
+        <li>${SVG.recibo}Tu historial de compras siempre a mano</li>
+      </ul>
+    </section>`;
+}
+
+
+// ============================================================
+// CON SESIÓN
+// ============================================================
+function pintarPerfil(r) {
+  ULTIMO = r;
+  const p = r.perfil;
+  const enRevision = (r.recargas || []).filter(x => x.estado === 'revisando');
+  const compras = misCompras();
+
+  const movimientos = (r.movimientos || []).map(m => {
+    const entra = Number(m.monto) > 0;
+    const ico = m.tipo === 'recarga' ? SVG.entra : m.tipo === 'compra' ? SVG.sale : SVG.ajuste;
+    const nombre = m.tipo === 'recarga' ? 'Recarga' : m.tipo === 'compra' ? 'Compra con saldo' : 'Ajuste';
+    return `<li>
+      <span class="pf-ico ${entra ? 'entra' : 'sale'}">${ico}</span>
+      <span class="pf-txt"><b>${nombre}${m.detalle ? ' · ' + escapar(m.detalle) : ''}</b><small>${cuando(m.creado_en)}</small></span>
+      <span class="pf-monto ${entra ? 'entra' : ''}">${entra ? '+' : '−'}${bs(Math.abs(m.monto))}<small>quedó ${bs(m.saldo)}</small></span>
+    </li>`;
+  }).join('');
+
+  const ESTADO = { revisando: 'En revisión', acreditada: 'Acreditada', rechazada: 'Rechazada' };
+  const recargas = (r.recargas || []).map(x => `<li>
+      <span class="pf-ico">${SVG.billetera}</span>
+      <span class="pf-txt"><b>Recarga #${escapar(x.numero)} · ${x.metodo === 'binance' ? 'Binance' : 'QR'}</b>
+        <small>${cuando(x.creada_en)}${x.estado === 'rechazada' && x.motivo ? ' · ' + escapar(x.motivo) : ''}</small></span>
+      <span class="pf-monto">${bs(x.monto)}<small><span class="pf-chip ${escapar(x.estado)}">${ESTADO[x.estado] || escapar(x.estado)}</span></small></span>
+    </li>`).join('');
+
+  const historial = compras.slice(0, 4).map(c => `<li>
+      <a class="pf-fila" href="mis-compras.html#pedido=${encodeURIComponent(c.token)}">
+        <span class="pf-ico">${SVG.recibo}</span>
+        <span class="pf-txt"><b>${escapar((c.productos || []).join(', ') || 'Pedido')}</b>
+          <small>Pedido #${escapar(c.numero)} · ${escapar(fechaCorta(c.fecha))}</small></span>
+        <span class="pf-monto">${c.total ? bs(c.total) : ''}</span>
+      </a>
+    </li>`).join('');
+
+  caja.innerHTML = `
+    <section class="pf-card">
+      <div class="pf-quien">
+        <div class="pf-avatar" aria-hidden="true">${escapar(Array.from(p.usuario)[0] || '?')}</div>
+        <div class="pf-hola">
+          <small>Mi perfil</small>
+          <h1>Hola, ${escapar(p.usuario)}</h1>
+          <p>WhatsApp ${escapar(telLindo(p.whatsapp))}${p.creado_en ? ' · desde ' + escapar(mesAnio(p.creado_en)) : ''}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-card pf-billetera" aria-labelledby="pfSaldoTit">
+      <span class="pf-etiqueta" id="pfSaldoTit">${SVG.billetera}Mi billetera</span>
+      <div class="pf-saldo">${(Number(p.saldo) || 0).toFixed(2)}<small>Bs</small></div>
+      <p>Con saldo, tus compras se pagan con un toque y la cuenta se entrega al instante.</p>
+      <button type="button" class="pf-btn rosa" id="btnRecargar">${SVG.mas}Recargar mi billetera</button>
+      ${enRevision.length ? `<div><span class="pf-revision">${enRevision.length === 1
+          ? `Recarga #${escapar(enRevision[0].numero)} de ${bs(enRevision[0].monto)} en revisión`
+          : `${enRevision.length} recargas en revisión`}</span></div>` : ''}
+    </section>
+
+    <section class="pf-card" aria-labelledby="pfHist">
+      <div class="pf-titulo"><h2 id="pfHist">Historial de compras</h2>
+        ${compras.length ? '<a class="pf-link" href="mis-compras.html">Ver todo</a>' : ''}</div>
+      ${historial ? `<ul class="pf-lista">${historial}</ul>`
+        : '<p class="pf-vacio">Todavía no hay compras en este celular. Cuando compres, aparecen acá con tus accesos.</p>'}
+    </section>
+
+    <section class="pf-card" aria-labelledby="pfMov">
+      <div class="pf-titulo"><h2 id="pfMov">Movimientos del saldo</h2></div>
+      ${movimientos ? `<ul class="pf-lista">${movimientos}</ul>`
+        : '<p class="pf-vacio">Cuando recargues o pagues con saldo, aparece acá.</p>'}
+    </section>
+
+    ${recargas ? `<section class="pf-card" aria-labelledby="pfRec">
+      <div class="pf-titulo"><h2 id="pfRec">Mis recargas</h2></div>
+      <ul class="pf-lista">${recargas}</ul>
+    </section>` : ''}
+
+    <section class="pf-card" aria-labelledby="pfCuenta">
+      <div class="pf-titulo"><h2 id="pfCuenta">Mi cuenta</h2></div>
+      <div class="pf-cuenta">
+        <button type="button" class="pf-btn" id="btnClave">${SVG.candado}Cambiar contraseña</button>
+        <a class="pf-btn" href="https://wa.me/${WA_TIENDA}?text=${encodeURIComponent('Hola Tiago Store, soy ' + p.usuario + '. ')}" target="_blank" rel="noopener">${SVG.wa}Ayuda por WhatsApp</a>
+        <button type="button" class="pf-btn" id="btnSalir">${SVG.salir}Cerrar sesión</button>
+      </div>
+    </section>`;
+
+  $('btnRecargar').addEventListener('click', abrirRecarga);
+  $('btnClave').addEventListener('click', abrirClave);
+  $('btnSalir').addEventListener('click', () => {
+    if (!confirm('¿Cerrar sesión en este celular?')) return;
+    TU.salir();
+  });
+
+  // Mientras haya recargas en revisión, se pregunta cada 30 s
+  clearInterval(reloj);
+  if (enRevision.length) {
+    reloj = setInterval(() => { if (!document.hidden) cargar(); }, 30000);
+  }
+}
+
+let cargandoAhora = false;
+async function cargar() {
+  if (!TU.datos()) { pintarInvitacion(); return; }
+  if (cargandoAhora) return;
+  cargandoAhora = true;
+  try {
+    const r = await TU.refrescar();
+    if (!r) { pintarInvitacion(); return; }      // la sesión venció
+    pintarPerfil(r);
+    if (location.hash === '#recargar') {
+      history.replaceState(null, '', location.pathname + location.search);
+      abrirRecarga();
+    }
+  } catch (e) {
+    console.error('Perfil:', e);
+    if (!ULTIMO) {
+      caja.innerHTML = `<section class="pf-card pf-invita"><h1>No pudimos cargar tu perfil</h1>
+        <p>Revisá tu internet y volvé a intentar.</p>
+        <div class="pf-botones"><button type="button" class="pf-btn rosa ancho" onclick="location.reload()">Reintentar</button></div></section>`;
+    }
+  } finally {
+    cargandoAhora = false;
+  }
+}
+
+caja.addEventListener('click', e => {
+  const b = e.target.closest('[data-abrir]');
+  if (b) TU.abrir(b.dataset.abrir);
+});
+
+
+// ============================================================
+// LA HOJA (la misma de la ventana del perfil, js/usuario.js)
+// ============================================================
+let hoja = null;
+function abrirHoja(titulo, html) {
+  cerrarHoja();
+  hoja = document.createElement('div');
+  hoja.className = 'tu-fondo';
+  hoja.innerHTML = `
+    <div class="tu-caja" role="dialog" aria-modal="true" aria-label="${escapar(titulo)}">
+      <div class="tu-asa" aria-hidden="true"></div>
+      <div class="tu-cab"><h3>${escapar(titulo)}</h3>
+        <button type="button" class="tu-x" data-cerrar aria-label="Cerrar">✕</button></div>
+      <div class="tu-cuerpo">${html}</div>
+    </div>`;
+  hoja.addEventListener('mousedown', e => { if (e.target === hoja) cerrarHoja(); });
+  hoja.addEventListener('click', e => { if (e.target.closest('[data-cerrar]')) cerrarHoja(); });
+  document.addEventListener('keydown', teclaHoja);
+  document.body.appendChild(hoja);
+  return hoja;
+}
+function cerrarHoja() {
+  if (!hoja) return;
+  hoja.remove();
+  hoja = null;
+  document.removeEventListener('keydown', teclaHoja);
+}
+function teclaHoja(e) { if (e.key === 'Escape') cerrarHoja(); }
+
+
+// ============================================================
+// RECARGAR MI BILLETERA
+// ============================================================
+let COBRO = null;     // datos_de_cobro(): el QR de Binance y la tasa
+async function datosDeCobro() {
+  if (COBRO) return COBRO;
+  try {
+    const { data } = await sb.rpc('datos_de_cobro');
+    COBRO = data || {};
+  } catch { COBRO = {}; }
+  return COBRO;
+}
+
+const MONTOS = [10, 20, 50, 100, 200];
+let RC = null;       // lo que va eligiendo: { monto, metodo, foto, id }
+
+function abrirRecarga() {
+  RC = { monto: 50, metodo: 'qr', foto: null, id: null, numero: null };
+  const h = abrirHoja('Recargar mi billetera', `
+    <div class="rc-paso" id="rcPaso1">
+      <div class="tu-ico">${SVG.billetera.replace('<svg', '<svg aria-hidden="true"')}</div>
+      <h2>¿Cuánto querés cargar?</h2>
+      <p class="tu-sub">De 10 a 2000 Bs. Lo usás para pagar tus compras al instante.</p>
+      <div class="rc-montos" role="group" aria-label="Monto">
+        ${MONTOS.map(m => `<button type="button" class="rc-monto" data-monto="${m}" aria-pressed="${m === 50}">${m}</button>`).join('')}
+      </div>
+      <div class="tu-campo rc-otro">
+        <label for="rcOtro">Otro monto (Bs)</label>
+        <input id="rcOtro" type="number" inputmode="decimal" min="10" max="2000" step="1" placeholder="Ej: 35">
+      </div>
+      <label style="margin-top:1rem">Cómo vas a pagar</label>
+      <div class="tu-tabs" role="tablist" aria-label="Cómo vas a pagar" style="margin-bottom:0">
+        <button type="button" class="tu-tab" role="tab" data-metodo="qr" aria-selected="true">QR Bolivianos</button>
+        <button type="button" class="tu-tab" role="tab" data-metodo="binance" aria-selected="false">Binance USDT</button>
+      </div>
+      <p class="tu-error" id="rcError1" role="alert" hidden></p>
+      <div class="tu-botones"><button type="button" class="tu-ok" id="rcSeguir">Continuar</button></div>
+    </div>
+
+    <div class="rc-paso" id="rcPaso2" hidden>
+      <div class="rc-qr">
+        <p class="rc-pagar" id="rcPagar"></p>
+        <img id="rcQr" alt="">
+        <a class="pf-btn" id="rcBajar" download>${SVG.bajar}Descargar QR</a>
+      </div>
+      <div class="tu-campo" style="margin-top:.6rem">
+        <label for="rcRef">ID de transacción (si lo tenés)</label>
+        <input id="rcRef" type="text" maxlength="80" autocomplete="off" placeholder="El número que te da tu banco o Binance">
+      </div>
+      <label for="rcArchivo">Foto del comprobante</label>
+      <label class="rc-foto" id="rcFoto">
+        <input id="rcArchivo" type="file" accept="image/*">
+        <span class="pf-ico" id="rcFotoIco">${SVG.foto}</span>
+        <span><b id="rcFotoTit">Subí la captura del pago</b><small id="rcFotoSub">Una foto o captura donde se vea el monto</small></span>
+      </label>
+      <p class="tu-error" id="rcError2" role="alert" hidden></p>
+      <div class="tu-botones">
+        <button type="button" class="tu-ok" id="rcEnviar">Enviar comprobante</button>
+        <button type="button" class="tu-no rc-volver" id="rcVolver">Cambiar el monto</button>
+      </div>
+    </div>
+
+    <div class="rc-paso rc-listo" id="rcPaso3" hidden>
+      <div class="tu-ico">${SVG.ok.replace('<svg', '<svg aria-hidden="true"')}</div>
+      <h2 id="rcListoTit">¡Recibimos tu recarga!</h2>
+      <p>La revisamos y en cuanto la aprobemos el saldo aparece en tu billetera. Si querés, avisanos por WhatsApp.</p>
+      <div class="tu-botones">
+        <a class="tu-ok" id="rcAvisar" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Avisar por WhatsApp</a>
+        <button type="button" class="tu-no" data-cerrar>Listo</button>
+      </div>
+    </div>`);
+
+  datosDeCobro();   // que el QR de Binance ya esté al llegar al paso 2
+
+  h.querySelectorAll('.rc-monto').forEach(b => b.addEventListener('click', () => {
+    RC.monto = Number(b.dataset.monto);
+    $('rcOtro').value = '';
+    h.querySelectorAll('.rc-monto').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('rcError1').hidden = true;
+  }));
+  $('rcOtro').addEventListener('input', () => {
+    const v = Number($('rcOtro').value);
+    h.querySelectorAll('.rc-monto').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.monto) === v)));
+    RC.monto = v;
+    $('rcError1').hidden = true;
+  });
+  h.querySelectorAll('[data-metodo]').forEach(b => b.addEventListener('click', () => {
+    RC.metodo = b.dataset.metodo;
+    h.querySelectorAll('[data-metodo]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  }));
+  $('rcSeguir').addEventListener('click', pasoQr);
+  $('rcVolver').addEventListener('click', () => { $('rcPaso2').hidden = true; $('rcPaso1').hidden = false; });
+  $('rcArchivo').addEventListener('change', elegirFoto);
+  $('rcEnviar').addEventListener('click', enviarRecarga);
+}
+
+async function pasoQr() {
+  const m = Math.round(Number(RC.monto) * 100) / 100;
+  if (!(m >= 10 && m <= 2000)) {
+    $('rcError1').textContent = 'La recarga va de 10 a 2000 Bs.';
+    $('rcError1').hidden = false;
+    return;
+  }
+  RC.monto = m;
+  const cobro = await datosDeCobro();
+  const binance = RC.metodo === 'binance';
+  if (binance && !cobro.binance_qr) {
+    $('rcError1').textContent = 'El pago por Binance no está disponible ahora: elegí QR Bolivianos.';
+    $('rcError1').hidden = false;
+    return;
+  }
+  const tasa = Number(cobro.usdt_bs) || 0;
+  const usdt = binance && tasa > 0 ? Math.ceil(m / tasa * 100) / 100 : null;
+
+  $('rcPagar').innerHTML = binance
+    ? `Escaneá con Binance y enviá exactamente<b>${usdt ? usdt.toFixed(2) + ' USDT' : bs(m)}</b>${usdt ? `(${bs(m)} · 1 USDT = ${tasa} Bs)` : ''}`
+    : `Escaneá con la app de tu banco y pagá exactamente<b>${bs(m)}</b>`;
+  $('rcQr').src = binance ? cobro.binance_qr : QR_BS;
+  $('rcQr').alt = binance ? 'QR de Binance de Tiago Store' : 'QR de Tiago Store para pagar en Bolivianos';
+  $('rcBajar').href = binance ? cobro.binance_qr : QR_BS;
+  $('rcBajar').setAttribute('download', binance ? 'QR-Binance-Tiago-Store' : 'QR-Tiago-Store.jpg');
+  $('rcPaso1').hidden = true;
+  $('rcPaso2').hidden = false;
+  hoja.querySelector('.tu-caja').scrollTop = 0;
+}
+
+function elegirFoto() {
+  const f = $('rcArchivo').files[0];
+  $('rcFoto').classList.remove('mal');
+  $('rcError2').hidden = true;
+  if (!f) return;
+  if (!/^image\//.test(f.type)) {
+    RC.foto = null;
+    $('rcError2').textContent = 'Elegí una imagen (foto o captura).';
+    $('rcError2').hidden = false;
+    return;
+  }
+  RC.foto = f;
+  const url = URL.createObjectURL(f);
+  $('rcFotoIco').outerHTML = `<img id="rcFotoIco" src="${url}" alt="">`;
+  $('rcFotoTit').textContent = 'Comprobante listo';
+  $('rcFotoSub').textContent = 'Tocá para cambiarlo';
+}
+
+// La foto se achica antes de subirla (lado largo de 1600 px, JPG): una
+// captura de 4 MB queda en unos 300 KB y sube rápido con datos móviles.
+function achicar(archivo) {
+  return new Promise((listo, falla) => {
+    const img = new Image();
+    const url = URL.createObjectURL(archivo);
+    img.onload = () => {
+      const LADO = 1600;
+      const k = Math.min(1, LADO / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k);
+      c.height = Math.round(img.naturalHeight * k);
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? listo(b) : falla(new Error('no se pudo achicar')), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); falla(new Error('no se pudo leer la imagen')); };
+    img.src = url;
+  });
+}
+
+let mandando = false;
+async function enviarRecarga() {
+  if (mandando) return;
+  const error = t => { $('rcError2').textContent = t; $('rcError2').hidden = false; };
+  if (!RC.foto) {
+    $('rcFoto').classList.add('mal');
+    return error('Falta la foto del comprobante.');
+  }
+  const sesion = TU.sesion();
+  if (!sesion) { cerrarHoja(); pintarInvitacion(); return; }
+
+  mandando = true;
+  const btn = $('rcEnviar');
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  try {
+    // 1. La foto, achicada (si el celular no la sabe leer, va como está)
+    let blob;
+    try { blob = await achicar(RC.foto); }
+    catch {
+      if (!/^image\/(jpeg|png|webp)$/.test(RC.foto.type) || RC.foto.size > 4 * 1024 * 1024) {
+        throw new Error('No pudimos leer esa imagen: mandá una captura en JPG o PNG.');
+      }
+      blob = RC.foto;
+    }
+    const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+
+    // 2. La recarga (una sola vez: si falla la subida, se reintenta con la misma)
+    if (!RC.id) {
+      const r = await TU.rpc('crear_recarga', {
+        p_sesion: sesion, p_monto: RC.monto, p_metodo: RC.metodo, p_referencia: $('rcRef').value.trim()
+      });
+      if (!r || !r.ok) {
+        if (r && r.error === 'sesion') { cerrarHoja(); TU.salir(); return; }
+        throw new Error((r && r.error) || 'No se pudo crear la recarga.');
+      }
+      RC.id = r.id;
+      RC.numero = r.numero;
+    }
+
+    // 3. La foto al bucket privado, en la carpeta de esta recarga
+    const subida = await sb.storage.from('comprobantes')
+      .upload(`${RC.id}/comprobante.${ext}`, blob, { contentType: blob.type || 'image/jpeg', upsert: false });
+    if (subida.error && !/exists|duplicate/i.test(subida.error.message || '')) {
+      throw new Error('No se pudo subir la foto. Probá de nuevo.');
+    }
+
+    // 4. Lista para revisar: te avisa por Telegram
+    const e = await TU.rpc('enviar_recarga', { p_sesion: sesion, p_id: RC.id });
+    if (!e || !e.ok) throw new Error((e && e.error) || 'No se pudo enviar.');
+
+    $('rcListoTit').textContent = `¡Recibimos tu recarga #${e.numero}!`;
+    $('rcAvisar').href = `https://wa.me/${WA_TIENDA}?text=` + encodeURIComponent(
+      `Hola Tiago Store, hice la recarga #${e.numero} de ${bs(RC.monto)} a mi billetera` +
+      ` (${RC.metodo === 'binance' ? 'Binance' : 'QR'}). Mi usuario es ${TU.datos()?.usuario || ''}.`);
+    $('rcPaso2').hidden = true;
+    $('rcPaso3').hidden = false;
+    cargar();
+  } catch (err) {
+    error(err.message || 'No se pudo enviar. Probá de nuevo.');
+  } finally {
+    mandando = false;
+    if ($('rcEnviar')) { $('rcEnviar').disabled = false; $('rcEnviar').textContent = 'Enviar comprobante'; }
+  }
+}
+
+
+// ============================================================
+// CAMBIAR LA CONTRASEÑA
+// ============================================================
+function abrirClave() {
+  abrirHoja('Cambiar contraseña', `
+    <form id="clForm" novalidate>
+      <div class="tu-campos">
+        <div class="tu-campo ancho"><label for="clActual">Contraseña actual</label>
+          <input id="clActual" type="password" autocomplete="current-password" maxlength="72"></div>
+        <div class="tu-campo ancho"><label for="clNueva">Contraseña nueva</label>
+          <input id="clNueva" type="password" autocomplete="new-password" maxlength="72" placeholder="6 o más letras o números"></div>
+      </div>
+      <p class="tu-error" id="clError" role="alert" hidden></p>
+      <div class="tu-botones"><button type="submit" class="tu-ok" id="clOk">Guardar contraseña</button></div>
+    </form>`);
+  $('clForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const err = t => { $('clError').textContent = t; $('clError').hidden = false; };
+    if ($('clNueva').value.length < 6) return err('La contraseña nueva tiene que tener 6 letras o números como mínimo.');
+    $('clOk').disabled = true;
+    try {
+      const r = await TU.rpc('cambiar_clave', { p_sesion: TU.sesion(), p_actual: $('clActual').value, p_nueva: $('clNueva').value });
+      if (!r || !r.ok) {
+        if (r && r.error === 'sesion') { cerrarHoja(); TU.salir(); return; }
+        return err((r && r.error) || 'No se pudo cambiar.');
+      }
+      cerrarHoja();
+      TU.avisar('Listo: tu contraseña cambió. Las otras sesiones se cerraron.');
+    } catch { err('No pudimos conectar. Probá de nuevo.'); }
+    finally { if ($('clOk')) $('clOk').disabled = false; }
+  });
+}
+
+
+// ============================================================
+// ARRANQUE
+// ============================================================
+TU = await usuarioListo();
+document.addEventListener('perfil-cambiado', () => {
+  // Entró o salió (acá o en otra pestaña)
+  if (!TU.datos()) { clearInterval(reloj); ULTIMO = null; pintarInvitacion(); }
+  else if (!ULTIMO || ULTIMO.perfil.usuario !== TU.datos().usuario) cargar();
+});
+cargar();
+</script>
+
+<script src="bg-burbujas.js?v=20261216193445" defer></script>
+</body>
+</html>

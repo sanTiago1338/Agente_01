@@ -18,9 +18,9 @@
      (css/vidrio.css) y, al final del archivo, las burbujas que suben.
      Después, el estilo del panel (css/panel.css): menú, barra y tarjetas
      translúcidos encima de ese fondo. Va último para ganarle a vidrio.css. -->
-<link rel="stylesheet" href="../css/vidrio.css?v=20261119134730">
-<script src="../js/barra-vidrio.js?v=20261119134730" defer></script>
-<link rel="stylesheet" href="css/panel.css?v=20261119134730">
+<link rel="stylesheet" href="../css/vidrio.css?v=20261216193445">
+<script src="../js/barra-vidrio.js?v=20261216193445" defer></script>
+<link rel="stylesheet" href="css/panel.css?v=20261216193445">
 </head>
 <body>
 
@@ -38,6 +38,7 @@
   <symbol id="i-juegos" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/></symbol>
   <symbol id="i-ventas" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><line x1="6" x2="10" y1="15" y2="15"/></symbol>
   <symbol id="i-clientes" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-billetera" viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4z"/></symbol>
   <symbol id="i-stock" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
   <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-tienda" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
@@ -75,6 +76,7 @@
       <div class="menu-titulo">Negocio</div>
       <button class="vista-tab" data-vista="ventas"><svg class="ico"><use href="#i-ventas"/></svg>Ventas<span class="contador" data-contador="ventas" hidden></span></button>
       <button class="vista-tab" data-vista="clientes"><svg class="ico"><use href="#i-clientes"/></svg>Clientes</button>
+      <button class="vista-tab" data-vista="billeteras"><svg class="ico"><use href="#i-billetera"/></svg>Billeteras<span class="contador" data-contador="billeteras" hidden></span></button>
       <button class="vista-tab" data-vista="stock"><svg class="ico"><use href="#i-stock"/></svg>Stock<span class="contador" data-contador="stock" hidden></span></button>
 
       <div class="menu-titulo">Catálogo</div>
@@ -169,6 +171,7 @@
   <div id="vistaInicio"   class="vista" hidden></div>
   <div id="vistaVentas"   class="vista" hidden></div>
   <div id="vistaClientes" class="vista" hidden></div>
+  <div id="vistaBilleteras" class="vista" hidden></div>
   <div id="vistaStock"    class="vista" hidden></div>
   <div id="vistaJuegos"   class="vista" hidden></div>
   <div id="vistaAjustes"  class="vista" hidden></div>
@@ -734,6 +737,7 @@ const VISTAS = {
   inicio:    { titulo: 'Inicio',    grupo: 'General',  sub: 'Cómo viene la tienda' },
   ventas:    { titulo: 'Ventas',    grupo: 'Negocio',  sub: 'Pedidos, pagos y entregas' },
   clientes:  { titulo: 'Clientes',  grupo: 'Negocio',  sub: 'Registrados y compradores, por WhatsApp' },
+  billeteras:{ titulo: 'Billeteras', grupo: 'Negocio', sub: 'Recargas, saldos de los clientes y sus avisos' },
   stock:     { titulo: 'Stock',     grupo: 'Negocio',  sub: 'Cuentas cargadas para la entrega automática' },
   productos: { titulo: 'Productos', grupo: 'Catálogo', sub: 'Plataformas, planes y precios de la tienda' },
   juegos:    { titulo: 'Juegos',    grupo: 'Catálogo', sub: 'Juegos de recarga y sus paquetes' },
@@ -877,34 +881,37 @@ document.addEventListener('keydown', e => {
 </script>
 
 <!-- Inicio: el resumen de ventas, pendientes y stock -->
-<script type="module" src="js/admin-inicio.js?v=20261119134730"></script>
+<script type="module" src="js/admin-inicio.js?v=20261216193445"></script>
 
 <!-- CRUD de productos: se trae su propia interfaz (modales + estilos) -->
-<script type="module" src="js/admin-productos.js?v=20261119134730"></script>
+<script type="module" src="js/admin-productos.js?v=20261216193445"></script>
 
 <!-- Subida de imágenes: se engancha al editor de arriba, va después -->
-<script type="module" src="js/admin-imagenes.js?v=20261119134730"></script>
+<script type="module" src="js/admin-imagenes.js?v=20261216193445"></script>
 
 <!-- Administración de juegos de recarga: construye la vista Juegos -->
-<script type="module" src="js/admin-juegos.js?v=20261119134730"></script>
+<script type="module" src="js/admin-juegos.js?v=20261216193445"></script>
 
 <!-- Ventas y stock: construyen las vistas Ventas y Stock.
      Le hablan a Supabase directo, sin pasar por el puente
      js/panel-datos.js que usan Productos y Juegos. -->
-<script type="module" src="js/admin-ventas.js?v=20261119134730"></script>
-<script type="module" src="js/admin-stock.js?v=20261119134730"></script>
+<script type="module" src="js/admin-ventas.js?v=20261216193445"></script>
+<script type="module" src="js/admin-stock.js?v=20261216193445"></script>
 
 <!-- Clientes: registrados y compradores, por WhatsApp -->
-<script type="module" src="js/admin-clientes.js?v=20261119134730"></script>
+<script type="module" src="js/admin-clientes.js?v=20261216193445"></script>
+<!-- Billeteras: las recargas por revisar (con la foto del comprobante), los
+     saldos de los perfiles y los avisos de la billetera -->
+<script type="module" src="js/admin-billeteras.js?v=20261216193445"></script>
 
 <!-- Ajustes: Telegram y la cuenta -->
-<script type="module" src="js/admin-ajustes.js?v=20261119134730"></script>
+<script type="module" src="js/admin-ajustes.js?v=20261216193445"></script>
 
 <!-- "Probar la tienda": le pone la clave del modo prueba a esos enlaces
      (va después de Ajustes, que también tiene uno) -->
-<script type="module" src="js/admin-prueba.js?v=20261119134730"></script>
+<script type="module" src="js/admin-prueba.js?v=20261216193445"></script>
 
 <!-- Fondo de burbujas de vidrio, el mismo de la tienda -->
-<script src="../bg-burbujas.js?v=20261119134730" defer></script>
+<script src="../bg-burbujas.js?v=20261216193445" defer></script>
 </body>
 </html>

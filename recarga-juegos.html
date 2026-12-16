@@ -134,11 +134,7 @@
       --verde: var(--verde-wa);
       --verde2: #1e9e5a;
       --rosa: #d81b60;
-      /* La barra de abajo flota: su alto, el aire que la separa del borde,
-         y --barra-h, todo lo que la página deja libre abajo. */
-      --barra-alto: 62px;
-      --barra-aire: 10px;
-      --barra-h: calc(var(--barra-alto) + var(--barra-aire) + 4px);
+      /* --barra-alto, --barra-aire y --barra-h: en css/barra-abajo.css */
       --borde: rgba(20,22,26,0.063);
       --borde-dorado: rgba(255,215,0,0.35);
     }
@@ -583,87 +579,9 @@
       /* Sin raya arriba: la foto ya se funde con el nombre (.game-img::after) */
     }
 
-    /* ===== BOTTOM NAV ===== */
-    /* Barra de abajo: liquid glass. Es la misma de css/tienda.css (ahí
-       está explicada): si cambiás una, cambiá la otra. */
-    .bottom-nav {
-      position: fixed;
-      left: 50%;
-      bottom: calc(var(--barra-aire) + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      width: min(calc(100% - 20px), 540px);
-      height: var(--barra-alto);
-      display: flex; align-items: stretch; gap: 2px;
-      padding: 5px;
-      border-radius: 999px;
-      /* Sin relleno ni aclarado, y un 30% más suave: igual que en css/tienda.css */
-      background: transparent;
-      -webkit-backdrop-filter: blur(calc(1.5px + 12.5px * var(--tenido))) saturate(142%);
-      backdrop-filter: blur(calc(1.5px + 12.5px * var(--tenido))) saturate(142%);
-      border: 1px solid rgba(255,255,255,.42);
-      box-shadow:
-        0 12px 32px rgba(20,22,26,.1),
-        0 2px 8px rgba(20,22,26,.042),
-        0 0 0 .5px rgba(20,22,26,.056),
-        inset 0 1px 0 rgba(255,255,255,.52),
-        inset 0 -1px 1px rgba(20,22,26,.035);
-      z-index: 100;
-    }
-    .bottom-nav::before {
-      content: '';
-      position: absolute;
-      inset: 1px 1px 50%;
-      border-radius: 999px 999px 40% 40% / 999px 999px 18px 18px;
-      background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0));
-      pointer-events: none;
-    }
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      .bottom-nav { background: rgba(255,255,255,.96); }
-    }
-    .nav-item {
-      position: relative; isolation: isolate;
-      flex: 1; min-width: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px;
-      border: none; border-radius: 999px; background: none;
-      color: #0b0c0e;
-      font-family: 'Outfit', sans-serif;
-      font-size: clamp(0.6rem, 2.6vw, 0.68rem);
-      font-weight: 700; letter-spacing: 0.1px; white-space: nowrap;
-      text-decoration: none; cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      transition: color .2s, transform .18s cubic-bezier(.3,.7,.4,1.4);
-    }
-    .nav-item::before {
-      content: '';
-      position: absolute; inset: 0; z-index: -1;
-      border-radius: inherit;
-      background: linear-gradient(180deg, rgba(20,22,26,.04), rgba(20,22,26,.085));
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.85),
-        inset 0 0 0 1px rgba(255,255,255,.4),
-        0 1px 3px rgba(20,22,26,.06);
-      opacity: 0; transform: scale(.82);
-      transition: opacity .25s ease, transform .35s cubic-bezier(.3,.7,.4,1.3);
-    }
-    .nav-item .nav-icon { display: block; width: 23px; height: 23px; }
-    .nav-item .nav-icon svg {
-      display: block; width: 100%; height: 100%;
-      fill: none; stroke: currentColor; stroke-width: 2;   /* un poco gruesos: se ven negros aun sin relleno */
-      stroke-linecap: round; stroke-linejoin: round;
-    }
-
-    .nav-item:hover { color: #000; }
-    .nav-item:hover::before { opacity: .45; transform: scale(1); }
-    .nav-item:active { transform: scale(.93); }
-    .nav-item:focus-visible { outline: 2px solid var(--rojo); outline-offset: -2px; }
-    .nav-item.active,
-    .nav-item.active:hover { color: var(--marca-texto); }
-    .nav-item.active::before { opacity: 1; transform: scale(1); }
-    .nav-item.active .nav-icon svg { stroke-width: 2.1; }
-    @media (prefers-reduced-motion: reduce) {
-      .nav-item, .nav-item::before { transition: none; }
-    }
+    /* ===== BARRA DE ABAJO =====
+       La misma en todas las páginas: js/barra-abajo.js la pone y
+       css/barra-abajo.css la pinta. */
 
     /* ===== MODAL ===== */
     .modal-overlay {
@@ -1487,27 +1405,26 @@
   }
   .btn-cancel:hover { background: rgba(255,255,255,.8); }
 
-  /* La burbuja de WhatsApp, arriba de la barra que ahora flota */
-  body .wa-bubble.has-bottom-nav { bottom: calc(var(--barra-h) + 10px); }
-
   </style>
+  <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261216193445">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261119134730">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261216193445">
   <!-- Acabado premium de las tarjetas, todo el año (css/premium.css): solo colores, sombras y reflejos -->
-  <link rel="stylesheet" href="css/premium.css?v=20261119134730">
+  <link rel="stylesheet" href="css/premium.css?v=20261216193445">
   <!-- Efectos (js/efectos.js): nieve al comprar, inclinación 3D al pasar el puntero, el carrito que salta -->
-  <script src="js/efectos.js?v=20261119134730" defer></script>
+  <script src="js/efectos.js?v=20261216193445" defer></script>
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261119134730">
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261216193445">
   <!-- Mariposas y pétalos que flotan (js/mariposas.js): una capa suelta, sin clics -->
-  <script src="js/mariposas.js?v=20261119134730" defer></script>
-  <script src="js/barra-vidrio.js?v=20261119134730" defer></script>
+  <script src="js/mariposas.js?v=20261216193445" defer></script>
+  <script src="js/barra-vidrio.js?v=20261216193445" defer></script>
   <!-- El registro del cliente: usuario y WhatsApp (botón "Usuario") -->
-  <script src="js/usuario.js?v=20261119134730" defer></script>
+  <script src="js/usuario.js?v=20261216193445" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
-  <script src="js/temporada.js?v=20261119134730"></script>
+  <script src="js/temporada.js?v=20261216193445"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261119134730"></script>
+  <script src="js/tenido.js?v=20261216193445"></script>
 </head>
 <body>
 
@@ -1606,33 +1523,10 @@
     <div class="games-grid" id="allGrid"></div>
   </section>
 
-  <!-- BOTTOM NAV -->
-  <nav class="bottom-nav">
-    <a class="nav-item" href="index.html">
-      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-5.5h4v5.5h3.5a1 1 0 0 0 1-1V9"/></svg></span>
-      Plataformas
-    </a>
-    <a class="nav-item active" href="recarga-juegos.html">
-      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><path d="M15.5 11.2h.01M17.8 13.8h.01" stroke-width="2.6"/></svg></span>
-      Juegos
-    </a>
-    <!-- Igual que en index.html: las categorías ya están en las pestañas
-         del catálogo, y el historial no tenía dónde entrar. -->
-    <a class="nav-item" href="mis-compras.html">
-      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 3.5h13v17l-2.6-1.7-2.2 1.7-1.7-1.3-1.7 1.3-2.2-1.7-2.6 1.7z"/><path d="M9 8.5h6M9 12.5h6"/></svg></span>
-      Historial
-    </a>
-    <a class="nav-item" href="contacto.html">
-      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.7z"/></svg></span>
-      Contacto
-    </a>
-    <!-- El registro del cliente (js/usuario.js), igual que en index.html -->
-    <button class="nav-item" type="button" data-usuario>
-      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg></span>
-      <span class="usuario-punto" hidden></span>
-      Usuario
-    </button>
-  </nav>
+  <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
+       La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
+       tiene que estar antes de que arranquen los demás scripts. -->
+  <script src="js/barra-abajo.js?v=20261216193445" data-activa="juegos"></script>
 
   <!-- MODAL -->
   <div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
@@ -2318,7 +2212,7 @@
     );
   </script>
 
-  <script src="wa-bubble.js?v=20261119134730" defer></script>
-  <script src="bg-burbujas.js?v=20261119134730" defer></script>
+  <script src="wa-bubble.js?v=20261216193445" defer></script>
+  <script src="bg-burbujas.js?v=20261216193445" defer></script>
 </body>
 </html>

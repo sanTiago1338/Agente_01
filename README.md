@@ -60,13 +60,14 @@ momento.
 | `planes.html` | Tablas de precios por modalidad |
 | `recarga-juegos.html` | Recargas de juegos, con sus paquetes |
 | `pagar-qr.html` | El QR, y donde le aparece la cuenta al confirmarse el pago |
-| `mis-compras.html` | Su historial, guardado en su propio navegador |
+| `mis-compras.html` | Su historial, guardado en su propio navegador (se entra desde Perfil) |
+| `perfil.html` | Su perfil: saldo, **Recargar mi billetera** (QR o Binance + foto del comprobante), historial, movimientos, cambiar contraseña |
 | `contacto.html` | Contacto |
 
 ### El panel
 
-En `admin/`, con login propio. Siete vistas, en el menú de la izquierda:
-**Inicio** · Negocio (**Ventas**, **Clientes**, **Stock**) · Catálogo
+En `admin/`, con login propio. Ocho vistas, en el menú de la izquierda:
+**Inicio** · Negocio (**Ventas**, **Clientes**, **Billeteras**, **Stock**) · Catálogo
 (**Productos**, **Juegos**) · Sistema (**Ajustes**: Telegram y la cuenta).
 Cada una vive en su archivo de `admin/js/`, salvo Productos, que está en
 `admin/index.html`. El estilo (menú, barra con migas, tarjetas y tablas,
@@ -95,7 +96,9 @@ deja guardar.
 | `js/historial.js`, `js/stock-tienda.js` | Historial del cliente y stock visible en la tienda |
 | `js/pedido-pendiente.js` | "Tenés un pedido esperando el pago → Ver QR", en la tienda y en Mis compras |
 | `js/modo-prueba.js` | El modo prueba de la tienda (lo abre "Probar la tienda" del panel, `admin/js/admin-prueba.js`) |
-| `js/usuario.js` | El registro del cliente: la ventana que pide usuario y WhatsApp, y el botón "Usuario" (punto verde si ya se registró) |
+| `js/usuario.js` | El perfil del cliente: la ventana de **Crear perfil** (usuario, contraseña y WhatsApp) e **Iniciar sesión** (usuario y contraseña), la sesión guardada en el navegador y los botones "Perfil" (punto verde si entró). Sale al agregar algo al carrito y es obligatoria al tocar Pagar |
+| `js/pagar-con-saldo.js` | "Pagar con mi saldo" arriba del QR: con saldo, la compra se paga con un toque y se entrega al instante |
+| `js/barra-abajo.js`, `css/barra-abajo.css` | La barra de abajo, igual en todas las páginas (Plataformas · Juegos · Historial · Carro · Usuario). En el celular, la burbuja de WhatsApp y el botón del vidrio se corren al bajar y vuelven al subir |
 
 ### La base
 
@@ -133,6 +136,10 @@ correr de nuevo sin romper nada.
 | `27-aviso-vencida-con-boton.sql` | El aviso de vencimiento trae el botón "Enviar por WhatsApp a <cliente>" (si Telegram no lo acepta, va el enlace en el texto) y no avisa a los que ya renovaron |
 | `28-correo-del-cliente.sql` | Los productos "a correo de cliente" quedan marcados en el pedido (`pide_correo`), y la página de pago guarda el correo con `guardar_correo_del_cliente()`: en Ventas → Para atender se ve a qué correo activar |
 | `29-que-incluye.sql` | Columna `productos.detalle`: el texto de "Qué incluye" que se carga en el panel (Productos → editar). En la tienda, el cartel de la plataforma suma un botón de vidrio y al tocarlo se da vuelta y muestra ese texto |
+| `30-prender-apagar-avisos.sql` | Interruptores de cada aviso de Telegram en Ajustes |
+| `31-perfiles-y-billetera.sql` | Perfiles con contraseña (bcrypt) y sesiones, el **saldo**, las recargas con foto del comprobante (bucket privado `comprobantes`), pagar con saldo y las funciones del panel (Billeteras) |
+| `32-avisos-de-billetera.sql` | Los avisos de Telegram de recargas y ventas con saldo, con su interruptor |
+| `33-cargar-saldo-a-mano.sql` | Billeteras → "Cargar o descontar saldo": buscar al cliente por WhatsApp y sumarle (como recarga o ajuste) o restarle saldo |
 | `functions/webhook-pago/` | La puerta para que la pasarela confirme sola |
 | `functions/telegram-boton/` | Recibe los toques de los botones de Telegram (solo con la clave y desde tu chat) |
 

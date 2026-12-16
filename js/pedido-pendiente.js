@@ -54,8 +54,10 @@ const ICONO_QR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function estilos() {
   const css = document.createElement('style');
   css.textContent = `
-    /* Abajo, arriba de la burbuja de WhatsApp, igual que el aviso de
-       instalar la app (que mientras tanto se esconde: este es más importante) */
+    /* Abajo, justo arriba de la barra, igual que el aviso de instalar la
+       app (que mientras tanto se esconde: este es más importante). En el
+       celular la burbuja de WhatsApp y el botón del vidrio se corren
+       mientras está (body.con-pendiente, css/barra-abajo.css). */
     .pendiente-aviso {
       position: fixed;
       left: 10px; right: 10px;
@@ -74,7 +76,7 @@ function estilos() {
       transform: translateY(20px); opacity: 0; pointer-events: none;
       transition: transform .35s cubic-bezier(.3,.7,.4,1.2), opacity .25s ease;
     }
-    .pendiente-aviso.con-barra { bottom: calc(var(--barra-h, 76px) + 76px + env(safe-area-inset-bottom)); }
+    .pendiente-aviso.con-barra { bottom: calc(var(--barra-h, 76px) + 6px + env(safe-area-inset-bottom)); }
     .pendiente-aviso.visible { transform: none; opacity: 1; pointer-events: auto; }
     @media (min-width: 701px) {
       .pendiente-aviso,

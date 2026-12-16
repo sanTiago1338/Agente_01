@@ -252,7 +252,12 @@ async function cargar() {
     return;
   }
 
-  const { data, error } = await sbAdmin.rpc('estado_telegram');
+  // Los avisos de la billetera (supabase/32-avisos-de-billetera.sql) van
+  // con los demás. Si esa parte de la base falta, simplemente no salen.
+  const [{ data, error }, billetera] = await Promise.all([
+    sbAdmin.rpc('estado_telegram'),
+    Promise.resolve(sbAdmin.rpc('estado_billeteras')).catch(() => ({ data: null }))
+  ]);
   cargando = false;
 
   if (error) {
@@ -269,6 +274,7 @@ async function cargar() {
   }
 
   ESTADO = data || {};
+  ESTADO.billetera = billetera && !billetera.error && billetera.data ? billetera.data.avisos : null;
   dibujar();
 }
 
@@ -334,6 +340,20 @@ function dibujar() {
       : 'Apagado: los avisos llegan sin botones y "Sin pagar desde ayer" no manda nada'}</small>
     <span class="aj-der">${interruptor('botones', !!e.clave_botones)}</span></li>`);
 
+  // Los dos de la billetera: llegan en el momento, sin reloj
+  if (e.billetera) {
+    const filaBilletera = (cual, nombre, prendido, si, no) =>
+      `<li class="${prendido ? '' : 'apagado'}"><b id="ajAv-billetera:${cual}">${nombre}</b>
+        <small>${prendido ? si : no}</small>
+        <span class="aj-der">${interruptor('billetera:' + cual, prendido)}</span></li>`;
+    filas.push(filaBilletera('recargas', 'Recargas de billetera', !!e.billetera.recargas,
+      'En el momento: monto, cómo pagó y quién es. Se aprueban en Billeteras',
+      'Apagado: las recargas las ves solo en Billeteras'));
+    filas.push(filaBilletera('ventas_saldo', 'Ventas con saldo', !!e.billetera.ventas_saldo,
+      'En el momento: cada compra pagada con saldo, y si quedó sin stock',
+      'Apagado: igual te llega el aviso de pedido nuevo'));
+  }
+
   $('ajCuerpo').innerHTML = `
     ${e.error ? `<p class="aj-error">${escapar(e.error)}</p>` : ''}
     ${!e.configurado ? `<p class="aj-error" style="background:#f9fafb;color:var(--tinta-media);border-color:var(--separador)">
@@ -398,7 +418,11 @@ async function cambiarAviso(btn) {
   btn.disabled = true;
   btn.setAttribute('aria-checked', String(prender));   // se ve en el acto
 
-  const { data, error } = await sbAdmin.rpc('poner_aviso_telegram', { p_aviso: cual, p_prendido: prender });
+  // Los de la billetera tienen su propia función (32-avisos-de-billetera.sql)
+  const deBilletera = cual.startsWith('billetera:');
+  const { data, error } = deBilletera
+    ? await sbAdmin.rpc('poner_aviso_billetera', { p_aviso: cual.slice(10), p_prendido: prender })
+    : await sbAdmin.rpc('poner_aviso_telegram', { p_aviso: cual, p_prendido: prender });
   if (error) {
     btn.setAttribute('aria-checked', String(!prender));
     btn.disabled = false;

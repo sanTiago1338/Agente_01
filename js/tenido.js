@@ -191,22 +191,27 @@
     // arriba). Sin montarse sobre la barra de abajo si le queda debajo
     // (en el celular la barra ocupa todo el ancho). La burbuja la pone
     // wa-bubble.js, que puede llegar después: se vuelve a mirar al
-    // terminar de cargar y al cambiar el ancho.
+    // terminar de cargar y al cambiar el ancho. Sin burbuja (Mis compras)
+    // igual se sube por encima de la barra, si la hay.
     const BAJAR = 10;
     function alinear() {
+      let px = null;
       const wa = document.querySelector('.wa-bubble');
-      if (!wa) return;
-      const abajo = parseFloat(getComputedStyle(wa).bottom);
-      if (!(abajo >= 0)) return;
-      let px = Math.max(abajo - BAJAR, 8);
+      if (wa) {
+        const abajo = parseFloat(getComputedStyle(wa).bottom);
+        if (abajo >= 0) px = Math.max(abajo - BAJAR, 8);
+      }
       const barra = document.querySelector('.bottom-nav');
       if (barra) {
         const b = barra.getBoundingClientRect();
-        const c = boton.getBoundingClientRect();
-        const debajo = b.left < c.right + 4 && b.right > c.left - 4;
-        if (debajo) px = Math.max(px, Math.round(window.innerHeight - b.top + 6));
+        // Dónde está la caja sin contar si está corrida a un costado
+        // (al bajar por la página, css/barra-abajo.css): offsetLeft no
+        // mira el transform
+        const izq = caja.offsetLeft, der = izq + caja.offsetWidth;
+        const debajo = b.left < der + 4 && b.right > izq - 4;
+        if (debajo) px = Math.max(px || 0, Math.round(window.innerHeight - b.top + 6));
       }
-      caja.style.bottom = px + 'px';
+      if (px !== null) caja.style.bottom = px + 'px';
     }
     alinear();
     window.addEventListener('load', alinear);

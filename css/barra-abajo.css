@@ -1,0 +1,209 @@
+/* ============================================================
+   TIAGO STORE · La barra de abajo (y lo que flota encima)
+   ============================================================
+   La pone js/barra-abajo.js, igual en todas las páginas: Plataformas ·
+   Juegos · Historial · Carro · Usuario. Antes estaba escrita dos veces
+   (css/tienda.css y recarga-juegos.html, "si cambiás una, cambiá la
+   otra"); ahora vive solo acá.
+
+   Se carga ANTES de css/vidrio.css: el vidrio le pone encima la lente
+   de la pestaña activa y el tinte de "Transparente o teñido".
+   ============================================================ */
+
+/* La barra flota: su alto más el aire que la separa del borde.
+   --barra-h es todo lo que ocupa, y es lo que la página deja libre abajo
+   para que nada quede tapado (lo usan también los avisos de abajo). */
+:root {
+  --barra-alto: 62px;
+  --barra-aire: 10px;
+  --barra-h: calc(var(--barra-alto) + var(--barra-aire) + 4px);
+}
+
+/* Lo último de la página no queda debajo de la barra */
+html.con-barra-abajo body {
+  padding-bottom: calc(var(--barra-h) + 1rem + env(safe-area-inset-bottom));
+}
+
+/* ===== LIQUID GLASS =====
+   Una píldora de vidrio que flota sobre la página: deja ver lo que pasa
+   por detrás, esmerilado (backdrop-filter), con un brillo arriba como el
+   borde de un vidrio. La pestaña activa lleva su propia "lente" más
+   clara, y al tocar se hunde un poco. */
+.bottom-nav {
+  position: fixed;
+  /* Planes y Contacto tienen reglas para cualquier <nav> (styles.css,
+     "nav" y "body > nav": el menú de arriba, pegado arriba). Sin esto la
+     barra se les iba arriba de todo, con márgenes y en dos renglones. */
+  top: auto;
+  right: auto;
+  margin: 0;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  left: 50%;
+  bottom: calc(var(--barra-aire) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100% - 20px), 540px);
+  height: var(--barra-alto);
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  /* La barra más transparente del sitio: sin relleno ni aclarado, se ve
+     por el canto claro y lo esmerilado de atrás. Letras negras. El
+     esmerilado sigue al control de transparente o teñido (--tenido,
+     css/vidrio.css). */
+  background: transparent;
+  -webkit-backdrop-filter: blur(calc(1.5px + 12.5px * var(--tenido, 0))) saturate(142%);
+  backdrop-filter: blur(calc(1.5px + 12.5px * var(--tenido, 0))) saturate(142%);
+  border: 1px solid rgba(255,255,255,.42);
+  box-shadow:
+    0 12px 32px rgba(20,22,26,.1),
+    0 2px 8px rgba(20,22,26,.042),
+    0 0 0 .5px rgba(20,22,26,.056),
+    inset 0 1px 0 rgba(255,255,255,.52),
+    inset 0 -1px 1px rgba(20,22,26,.035);
+  z-index: 100;
+}
+
+/* El reflejo de arriba, lo que hace que parezca vidrio y no plástico */
+.bottom-nav::before {
+  content: '';
+  position: absolute;
+  inset: 1px 1px 50%;
+  border-radius: 999px 999px 40% 40% / 999px 999px 18px 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0));
+  pointer-events: none;
+}
+
+/* Sin vidrio esmerilado (navegadores viejos) queda casi opaca, para que
+   el texto de atrás no se mezcle con los nombres */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bottom-nav { background: rgba(255,255,255,.96); }
+}
+
+.nav-item {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: #0b0c0e;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(0.6rem, 2.6vw, 0.68rem);
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .2s, transform .18s cubic-bezier(.3,.7,.4,1.4);
+}
+
+/* La lente de la pestaña activa: vidrio un poco más claro, con su
+   propio brillo arriba */
+.nav-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(20,22,26,.04), rgba(20,22,26,.085));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 0 0 1px rgba(255,255,255,.4),
+    0 1px 3px rgba(20,22,26,.06);
+  opacity: 0;
+  transform: scale(.82);
+  transition: opacity .25s ease, transform .35s cubic-bezier(.3,.7,.4,1.3);
+}
+
+.nav-item .nav-icon { display: block; width: 23px; height: 23px; }
+.nav-item .nav-icon svg {
+  display: block; width: 100%; height: 100%;
+  fill: none; stroke: currentColor; stroke-width: 2;   /* un poco gruesos: se ven negros aun sin relleno */
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.nav-item:hover { color: #000; }
+.nav-item:hover::before { opacity: .45; transform: scale(1); }
+.nav-item:active { transform: scale(.93); }
+.nav-item:focus-visible { outline: 2px solid var(--rojo, #f472b6); outline-offset: -2px; }
+
+.nav-item.active,
+.nav-item.active:hover { color: var(--marca-texto, #db2777); }
+.nav-item.active::before { opacity: 1; transform: scale(1); }
+.nav-item.active .nav-icon svg { stroke-width: 2.1; }
+
+.nav-cart-wrap { position: relative; }
+
+.nav-cart-badge {
+  position: absolute;
+  top: -5px; right: -9px;
+  min-width: 16px; height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--rojo, #f472b6);
+  color: var(--marca-tinta, #500724);
+  font-size: 0.58rem;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  /* El aro blanco lo despega del ícono, como en los avisos de iOS */
+  box-shadow: 0 0 0 2px rgba(255,255,255,.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item, .nav-item::before { transition: none; }
+}
+
+
+/* ============================================================
+   LO QUE FLOTA ENCIMA
+   ============================================================
+   La burbuja de WhatsApp (wa-bubble.js) sube para no tapar la barra.
+   El botón de Transparente o teñido se acomoda solo (js/tenido.js). */
+body .wa-bubble.has-bottom-nav { bottom: calc(var(--barra-h) + 10px + env(safe-area-inset-bottom)); }
+
+/* En el celular la burbuja y el botón del vidrio tapaban productos:
+   al bajar por el catálogo se corren a los costados, y al subir vuelven
+   (js/barra-abajo.js pone html.flotantes-fuera). También se corren
+   mientras hay un aviso abajo (instalar la app, un pedido sin pagar),
+   que así baja hasta la barra en lugar de quedar apilado arriba de la
+   burbuja. Abierto, el control del vidrio no se mueve. */
+@media (max-width: 700px) {
+  body .wa-bubble { width: 50px; height: 50px; }
+  body .wa-bubble svg { width: 28px; height: 28px; }
+
+  body .wa-bubble,
+  .tenido-control {
+    transition: transform .3s cubic-bezier(.3,.7,.4,1), opacity .22s ease;
+  }
+  html.flotantes-fuera .wa-bubble,
+  body.con-pendiente .wa-bubble,
+  body.con-aviso-app .wa-bubble {
+    transform: translateX(80px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  html.flotantes-fuera .tenido-control:not(.abierto),
+  body.con-pendiente .tenido-control:not(.abierto),
+  body.con-aviso-app .tenido-control:not(.abierto) {
+    transform: translateX(-70px);
+    opacity: 0;
+  }
+  html.flotantes-fuera .tenido-control:not(.abierto) .tenido-boton,
+  body.con-pendiente .tenido-control:not(.abierto) .tenido-boton,
+  body.con-aviso-app .tenido-control:not(.abierto) .tenido-boton {
+    pointer-events: none;
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  body .wa-bubble, .tenido-control { transition: opacity .2s ease; }
+}

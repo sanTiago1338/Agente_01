@@ -143,6 +143,36 @@ css.textContent = `
                  border-right: 1px solid var(--separador); background: var(--superficie-2); }
   .bi-tel input { flex: 1; min-width: 0; border: none; outline: none; background: none; padding: 0 12px;
                   font: inherit; font-size: 16px; letter-spacing: .04em; color: var(--tinta); }
+  /* Al saltar acá desde una fila, que no quede tapado por la barra de arriba */
+  #biCargar { scroll-margin-top: 76px; }
+  /* El número y el botón Buscar, en el mismo renglón */
+  .bi-buscar-fila { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; max-width: 460px; }
+  .bi-buscar-fila .bi-tel { flex: 1 1 220px; max-width: none; }
+  .bi-buscar-fila .btn { height: 44px; padding: 0 20px; }
+  .bi-sugeridos > small { display: block; font-size: 12.5px; color: var(--tinta-suave); margin-bottom: 6px; }
+  /* + Sumar / − Restar en cada fila de la tabla de perfiles */
+  .bi-acc { white-space: nowrap; text-align: right; }
+  .bi-mini { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 10px;
+             border-radius: 8px; border: 1px solid var(--separador-2); background: #fff; font: inherit; font-size: 12.5px;
+             font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .bi-mini + .bi-mini { margin-left: 6px; }
+  .bi-mini.sumar { color: #15803d; }
+  .bi-mini.restar { color: var(--marca-texto); }
+  .bi-mini:hover { border-color: currentColor; }
+  /* Pantallas que no son anchas: solo + y −, y sin la última columna,
+     así la tabla entra sin desplazarse de costado */
+  @media (max-width: 1199px) {
+    .bi-mini { width: 34px; padding: 0; font-size: 17px; }
+    .bi-mini .bi-txt { display: none; }
+    .bi-oculto-medio { display: none; }
+  }
+  .bi-wa { white-space: nowrap; }
+  /* Celular angosto: el número va debajo del nombre, así entran el saldo y + − */
+  .bi-wa-chico { display: none; font-size: 12px; color: var(--tinta-suave); white-space: nowrap; }
+  @media (max-width: 420px) {
+    .bi-tabla .bi-wa { display: none; }
+    .bi-wa-chico { display: block; }
+  }
   .bi-res { margin-top: 12px; }
   .bi-res .bi-vacio { padding: 10px 0; text-align: left; }
   .bi-elegir { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -197,10 +227,14 @@ $('vistaBilleteras').innerHTML = `
 
     <section class="bi-caja" aria-labelledby="biCarTit" id="biCargar">
       <div class="bi-cab"><div><h3 id="biCarTit">Cargar o descontar saldo</h3>
-        <p>Buscá al cliente por su WhatsApp. Tiene que haber creado su perfil en la tienda.</p></div></div>
-      <div class="bi-tel"><span>+591</span>
-        <input id="biTel" type="tel" inputmode="numeric" maxlength="16" placeholder="7 123 4567" autocomplete="off"
-               aria-label="WhatsApp del cliente"></div>
+        <p>Escribí el WhatsApp del cliente y tocá Buscar: te aparece con su saldo para sumarle o restarle.
+           Tiene que haber creado su perfil en la tienda.</p></div></div>
+      <div class="bi-buscar-fila">
+        <div class="bi-tel"><span>+591</span>
+          <input id="biTel" type="tel" inputmode="numeric" maxlength="16" placeholder="7 123 4567" autocomplete="off"
+                 aria-label="WhatsApp del cliente"></div>
+        <button type="button" class="btn btn-primario" id="biBuscarTel">Buscar</button>
+      </div>
       <div class="bi-res" id="biEncontrado"></div>
     </section>
 
@@ -228,7 +262,7 @@ $('vistaBilleteras').innerHTML = `
 
     <section class="bi-caja" aria-labelledby="biPerTit" style="padding-bottom:0">
       <div class="bi-cab">
-        <div><h3 id="biPerTit">Perfiles y saldos</h3><p>Tocá un perfil para ver sus movimientos, cargarle o descontarle saldo o darle una contraseña nueva.</p></div>
+        <div><h3 id="biPerTit">Perfiles y saldos</h3><p>Con + o − le sumás o restás saldo. Tocá el perfil para ver sus movimientos o darle una contraseña nueva.</p></div>
         <div class="buscador" id="biCajaBuscar" style="flex-basis:240px">
           <span class="lupa"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
           <input type="search" id="biBuscar" placeholder="Buscar usuario o WhatsApp…" autocomplete="off">
@@ -237,11 +271,11 @@ $('vistaBilleteras').innerHTML = `
       <div class="tabla-scroll" style="margin:0 -16px">
         <table class="bi-tabla">
           <thead><tr>
-            <th>Usuario</th><th>WhatsApp</th><th class="bi-der">Saldo</th>
+            <th>Usuario</th><th class="bi-wa">WhatsApp</th><th class="bi-der">Saldo</th>
             <th class="bi-der bi-oculto-movil">Recargado</th><th class="bi-der bi-oculto-movil">Gastado</th>
-            <th class="bi-oculto-movil">Último ingreso</th>
+            <th class="bi-oculto-movil bi-oculto-medio">Último ingreso</th><th class="bi-acc">Cargar</th>
           </tr></thead>
-          <tbody id="biPerfiles"><tr><td colspan="6"><div class="bi-vacio">Cargando…</div></td></tr></tbody>
+          <tbody id="biPerfiles"><tr><td colspan="7"><div class="bi-vacio">Cargando…</div></td></tr></tbody>
         </table>
       </div>
     </section>
@@ -286,7 +320,7 @@ async function cargar() {
     pintarAvisos();
     await pintarRecargas();
     pintarPerfiles();
-    if (!CAR.id && $('biTel').value) pintarCarga();
+    if (!CAR.id) pintarCarga();
   } catch (e) {
     const falta = e.code === 'PGRST202' || /could not find the function|does not exist/i.test(e.message || '');
     $('biRecargas').innerHTML = `<div class="bi-vacio">${falta
@@ -377,20 +411,26 @@ function pintarPerfiles() {
   const lista = PERFILES.filter(p => !q ||
     String(p.usuario).toLowerCase().includes(q) || String(p.whatsapp).includes(q.replace(/\D/g, '') || '~'));
   if (!lista.length) {
-    $('biPerfiles').innerHTML = `<tr><td colspan="6"><div class="bi-vacio">${PERFILES.length
+    $('biPerfiles').innerHTML = `<tr><td colspan="7"><div class="bi-vacio">${PERFILES.length
       ? 'Ningún perfil con esa búsqueda.' : 'Todavía nadie creó su perfil.'}</div></td></tr>`;
     return;
   }
   $('biPerfiles').innerHTML = lista.map(p => {
     const abiertaAca = abierto === p.id;
     return `<tr class="bi-fila${abiertaAca ? ' abierta' : ''}" data-perfil="${escapar(p.id)}" tabindex="0" aria-expanded="${abiertaAca}">
-        <td><b>${escapar(p.usuario)}</b>${p.bloqueado ? ' <span class="bi-chip" style="color:#b91c1c;background:#fef2f2">Bloqueado 15 min</span>' : ''}</td>
-        <td>${escapar(telLindo(p.whatsapp))}</td>
+        <td><b>${escapar(p.usuario)}</b>${p.bloqueado ? ' <span class="bi-chip" style="color:#b91c1c;background:#fef2f2">Bloqueado 15 min</span>' : ''}
+          <small class="bi-wa-chico">${escapar(telLindo(p.whatsapp))}</small></td>
+        <td class="bi-wa">${escapar(telLindo(p.whatsapp))}</td>
         <td class="bi-der bi-saldo">${bs(p.saldo)}</td>
         <td class="bi-der bi-oculto-movil">${bs(p.recargado)}</td>
         <td class="bi-der bi-oculto-movil">${bs(p.gastado)}</td>
-        <td class="bi-oculto-movil">${cuando(p.ultimo_ingreso)}</td>
-      </tr>${abiertaAca ? `<tr class="bi-detalle"><td colspan="6" id="biDetalle">Cargando…</td></tr>` : ''}`;
+        <td class="bi-oculto-movil bi-oculto-medio">${cuando(p.ultimo_ingreso)}</td>
+        <td class="bi-acc">
+          <button type="button" class="bi-mini sumar" data-cargar="sumar" title="Sumarle saldo a ${escapar(p.usuario)}"
+                  aria-label="Sumarle saldo a ${escapar(p.usuario)}">+<span class="bi-txt">Sumar</span></button><button
+                  type="button" class="bi-mini restar" data-cargar="restar" title="Restarle saldo a ${escapar(p.usuario)}"
+                  aria-label="Restarle saldo a ${escapar(p.usuario)}">−<span class="bi-txt">Restar</span></button></td>
+      </tr>${abiertaAca ? `<tr class="bi-detalle"><td colspan="7" id="biDetalle">Cargando…</td></tr>` : ''}`;
   }).join('');
   if (abierto && lista.some(p => p.id === abierto)) pintarDetalle(abierto);
 }
@@ -464,7 +504,22 @@ function pintarCarga() {
   const elegido = CAR.id ? PERFILES.find(p => p.id === CAR.id) : null;
 
   if (!elegido) {
-    if (d.length < 3) { caja.innerHTML = ''; return; }
+    if (d.length < 3) {
+      if (!cargado) { caja.innerHTML = ''; return; }
+      if (!PERFILES.length) {
+        caja.innerHTML = '<div class="bi-vacio">Todavía nadie creó su perfil. Cuando lo creen, los buscás acá por su número.</div>';
+        return;
+      }
+      // Los que entraron hace poco primero: suelen ser los que te escriben
+      const recientes = [...PERFILES]
+        .sort((a, b) => String(b.ultimo_ingreso || '').localeCompare(String(a.ultimo_ingreso || '')))
+        .slice(0, 6);
+      caja.innerHTML = `<div class="bi-sugeridos"><small>O tocá uno de tus clientes:</small>
+        <div class="bi-elegir" role="list">${recientes.map(p =>
+          `<button type="button" role="listitem" data-elegir="${escapar(p.id)}"><b>${escapar(p.usuario)}</b> · ${escapar(telLindo(p.whatsapp))} · ${bs(p.saldo)}</button>`).join('')}
+        </div></div>`;
+      return;
+    }
     if (!cargado) { caja.innerHTML = '<div class="bi-vacio">Cargando los perfiles…</div>'; return; }
     const hay = PERFILES.filter(p => String(p.whatsapp).slice(3).includes(d));
     if (hay.length === 1 && (d.length >= 8 || hay[0].whatsapp.endsWith(d))) {
@@ -565,11 +620,27 @@ async function aplicarCarga() {
   pintarCarga();
 }
 
+// El botón Buscar (y Enter en el número)
+function buscarTel() {
+  if (CAR.id) { $('biMonto')?.focus(); return; }
+  const d = soloDigitos($('biTel').value);
+  if (d.length < 3) {
+    aviso('Escribí el WhatsApp del cliente', 'error');
+    $('biTel').focus();
+    return;
+  }
+  // Tocó Buscar: si un solo cliente tiene esos números, es ese
+  const hay = PERFILES.filter(p => String(p.whatsapp).slice(3).includes(d));
+  if (hay.length === 1) CAR = { id: hay[0].id, modo: 'sumar', hecho: null };
+  pintarCarga();
+  if (CAR.id) setTimeout(() => $('biMonto')?.focus(), 50);
+}
+
 // Desde la fila de un perfil: lo pone en el recuadro de arriba
-function cargarA(id) {
+function cargarA(id, modo = 'sumar') {
   const p = PERFILES.find(x => x.id === id);
   if (!p) return;
-  CAR = { id, modo: 'sumar', hecho: null };
+  CAR = { id, modo: modo === 'restar' ? 'restar' : 'sumar', hecho: null };
   $('biTel').value = telLindo(p.whatsapp);
   pintarCarga();
   $('biCargar').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -626,6 +697,9 @@ $('vistaBilleteras').addEventListener('click', e => {
   }
   const sw = t.closest('[data-aviso-billetera]');
   if (sw) { cambiarAviso(sw); return; }
+  const rapido = t.closest('[data-cargar]');
+  if (rapido) { const f = rapido.closest('.bi-fila'); if (f) cargarA(f.dataset.perfil, rapido.dataset.cargar); return; }
+  if (t.closest('#biBuscarTel')) { buscarTel(); return; }
   const rec = t.closest('[data-recarga]');
   if (rec && t.closest('[data-acreditar]')) { acreditar(rec.dataset.recarga, t.closest('button')); return; }
   if (rec && t.closest('[data-rechazar]')) { rechazar(rec.dataset.recarga, t.closest('button')); return; }
@@ -653,7 +727,7 @@ $('vistaBilleteras').addEventListener('keydown', e => {
 $('biBuscar').addEventListener('input', e => { busqueda = e.target.value; pintarPerfiles(); });
 $('biTel').addEventListener('input', () => { CAR = { id: null, modo: 'sumar', hecho: null }; pintarCarga(); });
 $('biTel').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); $('biMonto')?.focus(); }
+  if (e.key === 'Enter') { e.preventDefault(); buscarTel(); }
 });
 
 

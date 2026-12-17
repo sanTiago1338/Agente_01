@@ -8,11 +8,11 @@ de la tienda. Se prende solo el **4 de noviembre** y se apaga solo después del
 
 | Adorno | Dónde |
 |---|---|
-| Mañana nevada: cielo celeste claro, velo champán, brillitos dorados (la tienda sigue clara) | Fondo de todas las páginas |
+| Vidriera de invierno: cielo de escarcha que baja a marfil y champán, con luces doradas, rosadas y de hielo desenfocadas en las esquinas de arriba (la tienda sigue clara) | Fondo de todas las páginas |
 | Estrella de Belén que late | Arriba a la derecha del cielo |
 | Nieve que cae, con polvo de oro y copos dorados (menos en el celular) | Detrás del contenido |
-| El pueblo nevado de día: montañas, pinos, casitas claras, iglesia y el árbol con luces | Abajo de todo, detrás del contenido |
-| Escarcha fina sobre el canto de las barras y guirnalda de perlas de luz en tonos de oro, que respiran despacio | Menú de arriba de cada página (y nieve en la barra de abajo) |
+| Colinas de nieve suaves y pinos nevados solo en las esquinas (el grande con microluces y estrella); el centro queda limpio detrás de los productos | Abajo de todo, detrás del contenido |
+| Escarcha fina sobre el canto de las barras y un hilo de microluces cálidas (marfil, oro y miel) que respiran despacio | Menú de arriba de cada página (y nieve en la barra de abajo) |
 | Destello dorado de cuatro puntas que titila | Logo del menú, del pago, de Mis compras y del pie |
 | Verde pino con destellos en las puntas y un filo de oro abajo | Franja de arriba |
 | "OFERTAS NAVIDEÑAS" en oro laminado con reflejo, y una esfera dorada que cuelga | Título de las ofertas (index.html, `data-navidad`) |
@@ -26,7 +26,11 @@ La caja del QR del pago sigue blanca a propósito: el banco lee mejor el código
   todo empieza con `html.navidad` o `.nv-`: fuera de fecha no toca nada.
 - `navidad.js`: lo que se mueve (el cielo, la nieve, las luces de las barras).
   Lo pide `js/temporada.js` solo en fecha; fuera de fecha no se descarga.
-- `fondos/pueblo-de-dia.svg`: el pueblo nevado de día, abajo.
+- `fondos/colinas.svg`: las colinas de nieve, abajo (se estiran al ancho).
+- `fondos/pinos.svg`: el grupo de pinos de las esquinas (el de la derecha es
+  el mismo, dado vuelta).
+- `fondos/pueblo-de-dia.svg`: el pueblo nevado de antes. Ya no se usa; queda
+  por si se quiere volver (en `navidad.css`, `.nv-pueblo`).
 - `adornos/`: el destello, la esfera, el copo y la estrella.
 
 ## Sin mover nada

@@ -616,8 +616,11 @@
     })();
     const hayBinance = () => !!COBRO.binanceQr;
     const enUsdt     = () => MONEDA === 'USDT' && hayBinance();
-    // 'qr' o 'binance': lo que se paga con lo elegido
-    const metodoActual = () => (enUsdt() ? 'binance' : 'qr');
+    // "Mi saldo" en el paso Pagar: se paga con la billetera del perfil
+    // (supabase/31-perfiles-y-billetera.sql), siempre en Bs
+    let usarSaldo = false;
+    // 'saldo', 'qr' o 'binance': lo que se paga con lo elegido
+    const metodoActual = () => (usarSaldo ? 'saldo' : enUsdt() ? 'binance' : 'qr');
     const aUsdt      = nBs => Math.ceil(Number(((Number(nBs) || 0) / COBRO.usdtBs * 100).toFixed(6))) / 100;
     const moneda     = () => (enUsdt() ? 'USDT' : 'Bs');
 
@@ -658,6 +661,7 @@
       qr:       '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
       moneda:   '<circle cx="12" cy="12" r="9"/><path d="M8 8h8M12 8v9"/><path d="M8.5 11.5c0 1 1.6 1.7 3.5 1.7s3.5-.7 3.5-1.7"/>',
       check:    '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+      billetera:'<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4z"/>',
       info:     '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
       texto:    '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'
     };
@@ -2398,14 +2402,23 @@
         <section class="cr-paso" id="crPaso3" hidden>
           <div class="cr-scroll">
             ${renovando && recien ? `<div class="cr-agregado" role="status">${icono('renovar')} Renovás <b>${escaparHtml(recien.name)}</b>: elegí cómo pagar y listo.</div>` : ''}
-            <!-- Cómo paga: QR del banco en Bs, o Binance Pay en USDT (esa
-                 tarjeta aparece cuando cargaste tu QR en el panel). Tarjetas
-                 cuadradas, una al lado de la otra. Elegir una cambia los
-                 montos a esa moneda y el botón de abajo; la página de pago
-                 muestra solo la elegida. -->
+            <!-- Cómo paga: con su saldo (la billetera de su perfil), QR del
+                 banco en Bs, o Binance Pay en USDT (esa tarjeta aparece
+                 cuando cargaste tu QR en el panel). Tarjetas cuadradas, una
+                 al lado de la otra. Elegir una cambia los montos a esa
+                 moneda y el botón de abajo; la página de pago muestra solo
+                 la elegida. La de saldo dice cuánto tiene (pintarTotales). -->
             <div class="ck-caja cr-metodos">
               <b class="cr-metodos-tit">Seleccioná una opción de pago</b>
               <div class="cr-metodos-op" role="radiogroup" aria-label="Método de pago">
+                <button type="button" class="cr-metodo" data-metodo="saldo" role="radio"
+                        onclick="elegirMetodo('saldo')">
+                  <span class="cr-metodo-check" aria-hidden="true">${icono('check')}</span>
+                  <span class="cr-metodo-img saldo">${icono('billetera')}<small>Saldo</small></span>
+                  <span class="cr-metodo-nombre">Mi saldo</span>
+                  <span class="cr-metodo-sub" data-saldo-sub>Se entrega al instante</span>
+                  <span class="cr-metodo-monto" data-monto="saldo"></span>
+                </button>
                 <button type="button" class="cr-metodo" data-metodo="qr" role="radio"
                         onclick="elegirMetodo('qr')">
                   <span class="cr-metodo-check" aria-hidden="true">${icono('check')}</span>
@@ -2490,7 +2503,14 @@
       document.getElementById('crPasos').innerHTML = pasosHtml(n);
       const titulo = document.getElementById('crTitulo');
       titulo.textContent = n === 3 ? 'Pagar' : 'Tu carrito';
-      if (n === 3) { pintarResumen(); anotarPaso('pago'); }
+      if (n === 3) {
+        pintarResumen();
+        anotarPaso('pago');
+        // El saldo de la base, por si recargó o gastó desde otro lado
+        if (window.tiagoUsuario && window.tiagoUsuario.datos()) {
+          window.tiagoUsuario.refrescar().catch(() => {});
+        }
+      }
 
       pasoActual = n;
       if (antes && antes !== n) {
@@ -2614,7 +2634,9 @@
       el('crPagarMonto').textContent = '· ' + fmtBsCarrito(total);
 
       // Las tarjetas de "Elegí cómo pagar": cada una con el total en su
-      // moneda, la elegida marcada, y el botón dice con cuál se paga
+      // moneda, la elegida marcada, y el botón dice con cuál se paga.
+      // Primero la de saldo: si ya no le alcanza, deja de estar elegida.
+      pintarSaldo(total);
       const metodo = metodoActual();
       document.querySelectorAll('.cr-metodo').forEach(b => {
         const elegido = b.dataset.metodo === metodo;
@@ -2624,7 +2646,13 @@
       document.querySelectorAll('[data-monto="qr"]').forEach(e => { e.textContent = textoBs(total); });
       document.querySelectorAll('[data-monto="binance"]').forEach(e => { e.textContent = textoUsdt(total); });
       if (el('crPagarTexto')) {
-        el('crPagarTexto').textContent = metodo === 'binance' ? 'Pagar con Binance Pay' : 'Pagar con QR Bolivia';
+        el('crPagarTexto').textContent = metodo === 'saldo' ? 'Pagar con mi saldo'
+          : metodo === 'binance' ? 'Pagar con Binance Pay' : 'Pagar con QR Bolivia';
+      }
+      if (el('crAvisoPagar')) {
+        el('crAvisoPagar').textContent = metodo === 'saldo'
+          ? 'Se descuenta de tu saldo y la cuenta se entrega al instante.'
+          : 'Te llevamos al QR para completar el pago.';
       }
 
       // Con 2 o más: el descuento aplicado. Con 1: la invitación a sumar otro.
@@ -2637,11 +2665,57 @@
       }
     }
 
-    // Elegir cómo pagar en el paso 3: es lo mismo que el selector de
-    // moneda de arriba (QR Bolivia = Bs, Binance Pay = USDT)
+    // Elegir cómo pagar en el paso 3: QR Bolivia y Binance Pay son lo
+    // mismo que el selector de moneda de arriba (Bs o USDT). Mi saldo paga
+    // en Bs con la billetera: sin perfil abre "Iniciar sesión", y si no
+    // le alcanza lo lleva a recargar (el carrito queda guardado).
     function elegirMetodo(metodo) {
+      if (metodo === 'saldo') {
+        const tu = window.tiagoUsuario;
+        const yo = tu && tu.datos();
+        if (!yo) { if (tu) tu.abrir('entrar'); return; }
+        if (yo.saldo + 0.001 < cuentasDelCarrito().total) {
+          window.location.href = 'perfil.html#recargar';
+          return;
+        }
+        usarSaldo = true;
+        cambiarMoneda('Bs');
+        pintarTotales();
+        return;
+      }
+      usarSaldo = false;
       cambiarMoneda(metodo === 'binance' ? 'USDT' : 'Bs');
+      pintarTotales();
     }
+
+    // La tarjeta "Mi saldo": cuánto tiene, o qué le falta para usarla
+    function pintarSaldo(total) {
+      const tu = window.tiagoUsuario;
+      const yo = tu && tu.datos();
+      const alcanza = !!yo && yo.saldo + 0.001 >= total;
+      // Si ya no le alcanza (cambió el carrito o gastó en otra pestaña), se
+      // vuelve al QR
+      if (usarSaldo && !alcanza) usarSaldo = false;
+      document.querySelectorAll('.cr-metodo[data-metodo="saldo"]').forEach(b => {
+        const sub = b.querySelector('[data-saldo-sub]');
+        const monto = b.querySelector('[data-monto="saldo"]');
+        b.classList.toggle('sin-saldo', !alcanza);
+        if (!yo) {
+          sub.textContent = 'Entrá a tu perfil para usar tu saldo';
+          monto.textContent = 'Iniciar sesión';
+        } else if (!alcanza) {
+          sub.textContent = `Tenés ${textoBs(yo.saldo)} · te faltan ${textoBs(total - yo.saldo)}`;
+          monto.textContent = 'Recargar →';
+        } else {
+          sub.textContent = `Tenés ${textoBs(yo.saldo)} · se entrega al instante`;
+          monto.textContent = textoBs(total);
+        }
+      });
+    }
+
+    // El saldo al día al entrar a "Pagar", y si entra o sale de su perfil
+    // con el carrito abierto
+    document.addEventListener('perfil-cambiado', () => pintarTotales());
 
     // Los montos de la ventana del carrito, en la moneda nueva, sin
     // redibujarla (así no se pierden los términos tildados ni el número)
@@ -2662,6 +2736,7 @@
     // ofertas, las sugerencias, la ventana de planes y el carrito
     function cambiarMoneda(nueva) {
       MONEDA = nueva === 'USDT' ? 'USDT' : 'Bs';
+      if (MONEDA === 'USDT') usarSaldo = false;
       try { localStorage.setItem('tiago-moneda', MONEDA); } catch (e) { /* da igual */ }
       cerrarMenuMoneda();
       repintarMoneda();
@@ -2914,6 +2989,17 @@
       });
       // Cómo eligió pagar: la página de pago muestra solo ese ('qr' o
       // 'binance'). El total viaja siempre en Bs, que es lo que cobra la base.
+      // Con 'saldo' se paga ACÁ, en el carrito, sin ir al QR. Solo si
+      // algún producto necesita el correo del cliente va a la página de
+      // pago (que es donde se pide), y ahí se paga sola con el saldo.
+      if (metodoActual() === 'saldo') {
+        const yo = registro && registro.datos();
+        if (!yo || yo.saldo + 0.001 < total) { usarSaldo = false; pintarTotales(); return; }
+        if (!cart.some(i => productFlags(i).needsEmail)) {
+          pagarConSaldoEnElCarrito(wa);
+          return;
+        }
+      }
       params.set('metodo', metodoActual());
       // El número del registro viaja siempre (lo lee pagar-qr.html), y con
       // él el aviso de vencimiento: a todos les avisamos
@@ -2923,6 +3009,119 @@
       }
       anotarPaso('qr');
       window.location.href = `pagar-qr.html?${params.toString()}`;
+    }
+
+    // ===== PAGAR CON SALDO, EN EL CARRITO =====
+    // Arma el pedido (crear_compra, como la página de pago), lo paga con
+    // la billetera (pagar_con_saldo: descuenta y entrega al instante) y
+    // muestra los accesos acá mismo. Si algo falla, el carrito queda como
+    // estaba y lo dice; si el pedido ya se había armado, ofrece pagarlo
+    // con el QR. Los módulos de la entrega se traen recién ahora, con la
+    // misma dirección con la que los cargan las páginas.
+    let pagandoConSaldo = false;
+    async function pagarConSaldoEnElCarrito(wa) {
+      if (pagandoConSaldo) return;
+      const tu = window.tiagoUsuario;
+      const yo = tu && tu.datos();
+      if (!yo) return;
+      const btn = document.getElementById('cartPagarQR');
+      const aviso = document.getElementById('crAvisoPagar');
+      const texto = document.getElementById('crPagarTexto');
+      const fallo = (msj, token) => {
+        pagandoConSaldo = false;
+        if (btn) btn.disabled = false;
+        if (texto) texto.textContent = 'Pagar con mi saldo';
+        if (aviso) {
+          aviso.classList.add('error');
+          aviso.innerHTML = escaparHtml(msj) + (token
+            ? ` <a href="pagar-qr.html#t=${encodeURIComponent(token)}">Pagar ese pedido con QR</a>` : '');
+        }
+      };
+
+      pagandoConSaldo = true;
+      if (btn) btn.disabled = true;
+      if (texto) texto.textContent = 'Pagando con tu saldo…';
+      if (aviso) { aviso.classList.remove('error'); aviso.textContent = 'Un momento: estamos armando y pagando tu pedido.'; }
+
+      let token = null;
+      try {
+        const base = document.baseURI;
+        const [pa, hi, ac] = await Promise.all([
+          import(new URL('js/pedido-automatico.js', base).href),
+          import(new URL('js/historial.js', base).href),
+          import(new URL('js/accesos.js', base).href)
+        ]);
+
+        const lineas = pa.lineasEntregables(cart.map(i => ({ fid: i.fid, qty: i.qty })));
+        if (!lineas) return fallo('Uno de los productos no se puede pagar con saldo: pagalo con QR.');
+
+        anotarPaso('qr');
+        const compra = await pa.crearCompra(lineas, {
+          nombre: yo.usuario, whatsapp: wa || yo.whatsappCompleto, renovar: !!(wa || yo.whatsappCompleto)
+        });
+        // crearCompra deja el pedido en la dirección (#t=…): acá no hace falta
+        try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* da igual */ }
+        if (!compra) return fallo('No pudimos armar el pedido. Probá de nuevo en un momento.');
+        token = compra.token;
+
+        const r = await tu.rpc('pagar_con_saldo', { p_sesion: tu.sesion(), p_token: token });
+        if (!r || !r.ok) {
+          if (r && r.error === 'sesion') { tu.salir(); return fallo('Tu sesión venció: entrá de nuevo a tu perfil.', token); }
+          if (r && r.error === 'saldo') { tu.refrescar().catch(() => {}); return fallo(`Te faltan ${textoBs(r.falta)} de saldo.`, token); }
+          return fallo((r && r.error) || 'No se pudo pagar con tu saldo.', token);
+        }
+
+        // Pagado: se vacía el carrito, se guarda en su historial y se
+        // muestran los accesos
+        const completa = await pa.mirarPedido(token);
+        if (completa) hi.guardarCompra(token, completa);
+        cart = [];
+        guardarCarrito();
+        updateCartCount();
+        usarSaldo = false;
+        tu.refrescar().catch(() => {});
+        pagandoConSaldo = false;
+        mostrarPagadoConSaldo({ token, compra: completa, saldo: r.saldo, sinStock: r.sin_stock, ac });
+      } catch (e) {
+        console.error('Pagar con saldo:', e);
+        fallo('No pudimos conectar. Revisá tu internet y probá de nuevo.', token);
+      }
+    }
+
+    // La pantalla de "¡Pagado!", en la misma ventana del carrito
+    function mostrarPagadoConSaldo({ token, compra, saldo, sinStock, ac }) {
+      // Los estilos de "Tus accesos" (los mismos de la página de pago)
+      if (!document.querySelector('link[href*="css/accesos.css"]')) {
+        const l = document.createElement('link');
+        l.rel = 'stylesheet';
+        const v = (document.querySelector('link[href*="css/tienda.css"]')?.getAttribute('href') || '').split('?')[1];
+        l.href = 'css/accesos.css' + (v ? '?' + v : '');
+        document.head.appendChild(l);
+      }
+      const lineas = (compra && compra.lineas) || [];
+      const entregadas = lineas.filter(l => l.estado === 'entregado').length;
+      const faltan = Number(sinStock) || Math.max(0, lineas.length - entregadas);
+      const accesos = ac && compra ? ac.htmlDeAccesos(lineas) : '';
+      const cuerpo = document.getElementById('10');
+      cuerpo.innerHTML = `
+        <div class="ck-cab">
+          <h3>Pago listo</h3>
+          <button class="ck-cerrar" onclick="closeModal()" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="cr-listo">
+          <div class="cr-listo-sello" aria-hidden="true">${icono('check')}</div>
+          <b class="cr-listo-tit">¡Pagado con tu saldo!</b>
+          <p class="cr-listo-txt">${compra ? `Pedido #${escaparHtml(compra.numero)} · ` : ''}te quedan <b>${textoBs(saldo)}</b> de saldo.</p>
+          ${faltan ? `<p class="cr-listo-aviso">${faltan === 1 ? 'Uno de los productos se agotó justo ahora' : `${faltan} productos se agotaron justo ahora`}: te ${faltan === 1 ? 'lo' : 'los'} mandamos por WhatsApp en un rato.</p>` : ''}
+          ${accesos ? `<div class="cr-listo-accesos" id="crAccesos">${accesos}</div>` : ''}
+          <div class="cr-listo-botones">
+            <a class="ck-pagar" href="mis-compras.html#pedido=${encodeURIComponent(token)}">Ver en Mis compras</a>
+            <button type="button" class="cr-atras" onclick="closeModal(null, goHome)">Seguir comprando</button>
+          </div>
+        </div>`;
+      if (accesos && ac) ac.activarAccesos(document.getElementById('crAccesos'));
+      const hoja = document.getElementById('9');
+      if (hoja) hoja.scrollTop = 0;
     }
 
     // Init

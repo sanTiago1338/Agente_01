@@ -488,20 +488,20 @@
   }
 </style>
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261216193445">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261217013340">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261216193445">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261217013340">
   <!-- Los accesos de cada cuenta (css/accesos.css): los mismos de la página de pago -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261216193445">
+  <link rel="stylesheet" href="css/accesos.css?v=20261217013340">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261216193445">
-  <script src="js/barra-vidrio.js?v=20261216193445" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261217013340">
+  <script src="js/barra-vidrio.js?v=20261217013340" defer></script>
   <!-- El perfil del cliente (botón "Perfil" de arriba): js/usuario.js -->
-  <script src="js/usuario.js?v=20261216193445" defer></script>
+  <script src="js/usuario.js?v=20261217013340" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
-  <script src="js/temporada.js?v=20261216193445"></script>
+  <script src="js/temporada.js?v=20261217013340"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261216193445"></script>
+  <script src="js/tenido.js?v=20261217013340"></script>
 </head>
 <body>
 
@@ -570,7 +570,9 @@ function fecha(iso) {
          `${p(h % 12 || 12)}:${p(d.getMinutes())} ${h < 12 ? 'AM' : 'PM'}`;
 }
 const bs = n => `${(Number(n) || 0).toFixed(2)} Bs`;
-const NOMBRE_METODO = { qr: 'QR Bolivia', binance: 'Binance (USDT)', bsc: 'USDT · red BSC' };
+// La billetera, para las compras pagadas con saldo
+const ICONO_SALDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4z"/></svg>';
+const NOMBRE_METODO = { qr: 'QR Bolivia', binance: 'Binance (USDT)', bsc: 'USDT · red BSC', saldo: 'Mi saldo' };
 
 // Días que le quedan a la suscripción ("2026-11-29" → 30). null sin fecha.
 function diasQuedan(vence) {
@@ -1037,7 +1039,7 @@ function pintarDetalle(token) {
         ${metodo ? `
         <h3>Pago</h3>
         <div class="mc-pago">
-          <div class="mc-pago-met"><span>${p.metodo === 'qr' ? ICONO.qr : ICONO.usdt}</span>${metodo}</div>
+          <div class="mc-pago-met"><span>${p.metodo === 'qr' ? ICONO.qr : p.metodo === 'saldo' ? ICONO_SALDO : ICONO.usdt}</span>${metodo}</div>
           <span class="mc-estado ${pagado ? 'entregado' : p.estado === 'cancelado' ? 'cancelado' : 'esperando'}">${pagado ? 'Pagado' : p.estado === 'cancelado' ? 'Sin pago' : 'Pendiente'}</span>
           <strong>${bs(p.total)}</strong>
         </div>` : ''}
@@ -1137,7 +1139,7 @@ cargar();
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261216193445" data-activa="perfil"></script>
-<script src="bg-burbujas.js?v=20261216193445" defer></script>
+  <script src="js/barra-abajo.js?v=20261217013340" data-activa="perfil"></script>
+<script src="bg-burbujas.js?v=20261217013340" defer></script>
 </body>
 </html>

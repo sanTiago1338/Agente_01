@@ -15,6 +15,17 @@
 // página cada vez que lo dibuja; cuando deja de esperar el pago (lo pagó
 // por QR, se canceló, ya se entregó), la tarjeta se va sola.
 // Sin perfil o en modo prueba no aparece nada.
+//
+// ELIGIÓ "MI SALDO" EN EL CARRITO (pagar-qr.html?...&metodo=saldo)
+//   Casi siempre el carrito paga con saldo ahí mismo, sin venir acá
+//   (pagarConSaldoEnElCarrito en js/tienda.js). Llega acá solo cuando
+//   algún producto necesita el correo del cliente, que se pide en esta
+//   página. Ya dijo cómo paga: apenas el pedido existe se paga solo, sin otro
+//   toque, y mientras tanto el QR se esconde. Una sola vez por pedido (si
+//   recarga la página no se vuelve a intentar). Si algo falla, vuelve el
+//   QR para pagar como siempre.
+//
+// Una compra ya pagada con saldo dice "Mi saldo" en el detalle del pago.
 // ============================================================
 
 const css = document.createElement('style');
@@ -50,6 +61,27 @@ let token = null;
 let total = 0;
 let pagando = false;
 let saldoLeido = null;      // el saldo de la base en esta visita
+
+// ¿Eligió "Mi saldo" en el carrito? Entonces se paga solo
+const ELIGIO_SALDO = new URLSearchParams(location.search).get('metodo') === 'saldo';
+const LLAVE_AUTO = 'tiago-saldo-intentado';
+function yaIntentado(t) {
+  try { return sessionStorage.getItem(LLAVE_AUTO) === t; } catch { return false; }
+}
+function anotarIntento(t) {
+  try { sessionStorage.setItem(LLAVE_AUTO, t); } catch { /* da igual */ }
+}
+// Mientras se paga solo, el QR no se muestra (y vuelve si falla)
+function esconderQr(si) {
+  const qr = document.getElementById('qrCard');
+  if (qr) qr.style.display = si ? 'none' : '';
+}
+
+// En el detalle del pago, "Mi saldo" en vez de "QR Bolivia"
+function marcarPagadoConSaldo() {
+  const det = document.getElementById('detMetodo');
+  if (det) det.textContent = 'Mi saldo';
+}
 
 function usuario() { return window.tiagoUsuario || null; }
 
@@ -87,26 +119,29 @@ function dibujar(saldo) {
   if (btn) btn.addEventListener('click', pagar);
 }
 
-async function pagar() {
+async function pagar({ sinPreguntar = false } = {}) {
   const tu = usuario();
   if (pagando || !tu || !token) return;
   const btn = document.getElementById('ppSaldoPagar');
   const err = document.getElementById('ppSaldoError');
-  if (!confirm(`¿Pagar ${bs(total)} con tu saldo?`)) return;
+  if (!btn) return;
+  // Si lo eligió en el carrito ya lo confirmó ahí
+  if (!sinPreguntar && !confirm(`¿Pagar ${bs(total)} con tu saldo?`)) return;
 
   pagando = true;
   btn.disabled = true;
-  btn.textContent = 'Pagando…';
+  btn.textContent = 'Pagando con tu saldo…';
   err.hidden = true;
   try {
     const r = await tu.rpc('pagar_con_saldo', { p_sesion: tu.sesion(), p_token: token });
     if (!r || !r.ok) {
-      if (r && r.error === 'sesion') { tu.salir(); esconder(); return; }
-      if (r && r.error === 'saldo') { saldoLeido = Number(r.saldo) || 0; dibujar(saldoLeido); return; }
+      if (r && r.error === 'sesion') { tu.salir(); esconder(); esconderQr(false); return; }
+      if (r && r.error === 'saldo') { saldoLeido = Number(r.saldo) || 0; dibujar(saldoLeido); esconderQr(false); return; }
       throw new Error((r && r.error) || 'No se pudo pagar.');
     }
     // Listo: el saldo nuevo y, enseguida, la entrega en pantalla
     tu.refrescar().catch(() => {});
+    marcarPagadoConSaldo();
     tarjeta.innerHTML = `<span class="pp-saldo-cab">${ICONO}Mi billetera</span>
       <p><b>¡Pagado con tu saldo!</b> Te quedan ${bs(r.saldo)}.${r.sin_stock ? ' Uno de los productos se agotó: te lo mandamos por WhatsApp.' : ''}</p>`;
     // Que la página pregunte ya por el pedido, sin esperar su vuelta
@@ -115,6 +150,7 @@ async function pagar() {
   } catch (e) {
     err.textContent = e.message || 'No pudimos conectar. Probá de nuevo.';
     err.hidden = false;
+    esconderQr(false);          // que pueda pagar con el QR
   } finally {
     pagando = false;
     if (btn.isConnected) { btn.disabled = false; btn.textContent = `Pagar ${bs(total)} con mi saldo`; }
@@ -123,6 +159,7 @@ async function pagar() {
 
 async function alPintar(e) {
   const { token: t, compra } = e.detail || {};
+  if (compra && compra.metodo === 'saldo') marcarPagadoConSaldo();
   const tu = usuario();
   const lineas = (compra && compra.lineas) || [];
   const espera = lineas.filter(l => l.estado === 'esperando_pago');
@@ -145,6 +182,25 @@ async function alPintar(e) {
     }
   }
   dibujar(saldoLeido);
+
+  // Eligió "Mi saldo" en el carrito: se paga solo, una vez por pedido
+  if (ELIGIO_SALDO && !yaIntentado(t) && saldoLeido + 0.001 >= total) {
+    anotarIntento(t);
+    esconderQr(true);
+    pagar({ sinPreguntar: true });
+  }
+}
+
+// Eligió saldo y tiene sesión: desde el primer momento, en vez del QR,
+// "Preparando tu pago". Si el pedido no llega a armarse, vuelve el QR.
+if (ELIGIO_SALDO && usuario() && usuario().sesion() && !window.__compraPintada) {
+  const t = crearTarjeta();
+  if (t) {
+    t.innerHTML = `<span class="pp-saldo-cab">${ICONO}Mi billetera</span><p>Preparando tu pago con saldo…</p>`;
+    t.hidden = false;
+    esconderQr(true);
+    setTimeout(() => { if (!token && !pagando) { esconderQr(false); esconder(); } }, 12000);
+  }
 }
 
 document.addEventListener('compra-pintada', alPintar);

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 220" preserveAspectRatio="none">
+  <!-- TIAGO STORE · Navidad: colinas de nieve, abajo de todo.
+       Se estira al ancho de la pantalla (preserveAspectRatio="none"): son
+       curvas suaves, estiradas siguen viéndose como lomas de nieve.
+       Tres capas: la de atrás en azul escarcha, la del medio hielo y la de
+       adelante blanca con un tibio champán abajo. -->
+  <defs>
+    <linearGradient id="lejos" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9dbee"/>
+      <stop offset="1" stop-color="#e6eff9"/>
+    </linearGradient>
+    <linearGradient id="medio" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dde9f6"/>
+      <stop offset="1" stop-color="#f4f8fc"/>
+    </linearGradient>
+    <linearGradient id="cerca" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".7" stop-color="#fdfcfa"/>
+      <stop offset="1" stop-color="#fbf5ea"/>
+    </linearGradient>
+    <!-- El brillo de la nieve en la cresta de adelante -->
+    <linearGradient id="filo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset=".7" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#lejos)" d="M0 96 C170 62 330 66 480 86 S770 124 930 100 S1210 50 1370 66 S1550 96 1600 88 V220 H0Z"/>
+  <path fill="url(#medio)" d="M0 134 C150 112 300 112 460 128 S760 156 940 138 S1240 102 1410 118 S1570 142 1600 136 V220 H0Z"/>
+  <path fill="url(#cerca)" d="M0 168 C210 150 390 152 570 164 S910 182 1090 168 S1410 148 1600 162 V220 H0Z"/>
+  <path fill="none" stroke="url(#filo)" stroke-width="1.6" d="M0 168 C210 150 390 152 570 164 S910 182 1090 168 S1410 148 1600 162"/>
+</svg>

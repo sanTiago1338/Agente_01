@@ -73,7 +73,10 @@ let cargando = false;
 // ============================================================
 const css = document.createElement('style');
 css.textContent = `
-  .bi-wrap { display: grid; gap: 18px; }
+  /* minmax(0, 1fr): sin esto la columna se estiraba al ancho de la tabla
+     de perfiles y en el celular toda la sección quedaba más ancha que la
+     pantalla. Así la tabla se desplaza dentro de su caja. */
+  .bi-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .bi-wrap .resumen { margin-bottom: 0; }
   .bi-caja {
     background: var(--capa-tarjeta); -webkit-backdrop-filter: var(--capa-blur); backdrop-filter: var(--capa-blur);
@@ -83,12 +86,18 @@ css.textContent = `
   .bi-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
   .bi-cab h3 { font-size: 15px; font-weight: 700; color: var(--tinta); }
   .bi-cab p { font-size: 12.5px; color: var(--tinta-suave); margin-top: 2px; }
-  .bi-seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--superficie-2); }
-  .bi-seg button { border: none; background: none; padding: 6px 11px; border-radius: 8px; font: inherit; font-size: 13px;
-                   font-weight: 600; color: var(--tinta-suave); cursor: pointer; }
+  /* Los filtros y el botón de actualizar: en el celular bajan a su
+     propio renglón y, si no entran, los filtros se deslizan de costado */
+  .bi-filtros { display: flex; gap: 8px; align-items: center; max-width: 100%; }
+  .bi-seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--superficie-2);
+            max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .bi-seg::-webkit-scrollbar { display: none; }
+  .bi-seg button { flex: none; white-space: nowrap; border: none; background: none; padding: 6px 11px; border-radius: 8px;
+                   font: inherit; font-size: 13px; font-weight: 600; color: var(--tinta-suave); cursor: pointer; }
+  .bi-filtros .btn { flex: none; }
   .bi-seg button.on { background: #fff; color: var(--tinta); box-shadow: 0 1px 3px rgba(20,22,26,.12); }
 
-  .bi-avisos { list-style: none; display: grid; gap: 10px; }
+  .bi-avisos { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
   .bi-avisos li { display: flex; align-items: center; gap: 12px; }
   .bi-avisos li > div { flex: 1; min-width: 0; }
   .bi-avisos b { display: block; font-size: 14px; color: var(--tinta); }
@@ -204,7 +213,7 @@ $('vistaBilleteras').innerHTML = `
     <section class="bi-caja" aria-labelledby="biRecTit">
       <div class="bi-cab">
         <div><h3 id="biRecTit">Recargas</h3><p>Mirá el comprobante y acreditá: el saldo le aparece al cliente en su perfil.</p></div>
-        <div style="display:flex;gap:8px;align-items:center">
+        <div class="bi-filtros">
           <div class="bi-seg" role="tablist" aria-label="Filtrar recargas">
             <button type="button" data-filtro="revisando" class="on">Por revisar</button>
             <button type="button" data-filtro="acreditada">Acreditadas</button>

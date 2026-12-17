@@ -3,12 +3,12 @@
 // ============================================================
 // Arma los adornos de Navidad de NAVIDAD/navidad.css:
 //
-//   · el cielo de atrás (.nv-cielo): estrellas, la aurora, la estrella
-//     de Belén y el pueblo nevado
+//   · el cielo de atrás (.nv-cielo): brillitos, las luces desenfocadas,
+//     la estrella de Belén, las colinas de nieve y los pinos de las esquinas
 //   · la nieve que cae (.nv-nieve), por delante del contenido
 //   · en cada barra de arriba (el menú de la tienda, de Planes, de
 //     Contacto, de Recargas, del pago y de Mis compras): nieve apoyada
-//     sobre el canto y una guirnalda de luces que cuelga por debajo
+//     sobre el canto y una guirnalda de microluces que cuelga por debajo
 //   · en la barra de abajo: nieve sobre el canto
 //
 // Lo carga js/temporada.js solo cuando el tema de Navidad está prendido
@@ -60,7 +60,9 @@
       '<div class="nv-estrellas"></div>' +
       '<div class="nv-aurora"></div>' +
       '<div class="nv-belen"></div>' +
-      '<div class="nv-pueblo"></div>';
+      '<div class="nv-pueblo"></div>' +
+      '<div class="nv-pinos izq"></div>' +
+      '<div class="nv-pinos der"></div>';
     document.body.appendChild(cielo);
 
     // La nieve cae POR DELANTE del contenido, en su propia capa (sin
@@ -107,31 +109,28 @@
            `<g fill="url(#nvN)"><path d="${d}"/>${gotas}</g></svg>`;
   }
 
-  // ---------- La guirnalda de luces ----------
-  // El cable cae en curvas entre los clavos y de cada curva cuelgan dos
-  // focos, en cinco colores que se turnan. Titilan en tres turnos (CSS).
-  const COLORES = ['oro', 'rojo', 'verde', 'azul', 'rosa'];
+  // ---------- La guirnalda de microluces ----------
+  // Un hilo finito que cae en curvas suaves entre los clavos, con cuatro
+  // microluces por curva en tres tonos que se turnan. Respiran en tres
+  // turnos (CSS): nunca se apagan todas juntas.
+  const TONOS = ['marfil', 'oro', 'miel'];
   function svgLuces(ancho, radio) {
     const x0 = Math.max(14, radio * .6), x1 = ancho - x0;
-    const tramos = Math.max(3, Math.round((x1 - x0) / 74));
-    const largo = (x1 - x0) / tramos, cae = 7;
+    const tramos = Math.max(3, Math.round((x1 - x0) / 88));
+    const largo = (x1 - x0) / tramos, cae = 5;
     let cable = `M${x0.toFixed(1)} 0`, focos = '', n = 0;
     for (let i = 0; i < tramos; i++) {
       const a = x0 + i * largo;
       cable += ` Q${(a + largo / 2).toFixed(1)} ${cae * 2} ${(a + largo).toFixed(1)} 0`;
-      for (const t of [.3, .7]) {
+      for (const t of [.2, .4, .6, .8]) {
         const x = a + t * largo;
-        const y = 4 * cae * t * (1 - t);                  // la altura del cable ahí
-        const giro = (1 - 2 * t) * -14;                    // el foco sigue la curva
-        focos +=
-          `<g class="nv-foco ${COLORES[n % 5]} t${n % 3 + 1}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${giro.toFixed(0)})">` +
-          `<rect x="-1.7" y="-.5" width="3.4" height="3.2" rx=".8" fill="#2a3d30"/>` +
-          `<ellipse cx="0" cy="6.2" rx="2.7" ry="4"/></g>`;
+        const y = 4 * cae * t * (1 - t);                  // la altura del hilo ahí
+        focos += `<circle class="nv-foco ${TONOS[n % 3]} t${n % 3 + 1}" cx="${x.toFixed(1)}" cy="${(y + 1.6).toFixed(1)}" r="1.7"/>`;
         n++;
       }
     }
-    return `<svg class="nv-luces" width="${ancho.toFixed(0)}" height="24" viewBox="0 0 ${ancho.toFixed(1)} 24" aria-hidden="true">` +
-           `<path d="${cable}" fill="none" stroke="#173322" stroke-width="1.3"/>${focos}</svg>`;
+    return `<svg class="nv-luces" width="${ancho.toFixed(0)}" height="16" viewBox="0 0 ${ancho.toFixed(1)} 16" aria-hidden="true">` +
+           `<path d="${cable}" fill="none"/>${focos}</svg>`;
   }
 
   // Cada barra adornada deja acá cómo volver a medirse

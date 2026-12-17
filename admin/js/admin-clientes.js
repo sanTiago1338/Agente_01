@@ -152,6 +152,9 @@ css.textContent = `
     .cl-tabla td.c-acc {
       grid-area: acc; text-align: left;
       margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--separador);
+      /* WhatsApp, Copiar y Borrar: si no entran en el celular más angosto,
+         bajan de renglón en vez de salirse de la tarjeta */
+      display: flex; flex-wrap: wrap; gap: 6px; white-space: normal;
     }
     .cl-tabla td .solo-movil { display: inline; }
     .cl-tabla > tbody > tr.cl-detalle { display: block; }

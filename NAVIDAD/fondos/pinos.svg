@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 440 280">
+  <!-- TIAGO STORE · Navidad: un grupo de pinos nevados para las esquinas de
+       abajo (el de la derecha es este mismo, dado vuelta con CSS).
+       Pinos estilizados de tres pisos con nieve en cada filo; los de atrás
+       se pierden en la bruma azul, el grande tiene microluces doradas y
+       una estrella. Va en .nv-pinos (NAVIDAD/navidad.css). -->
+  <defs>
+    <!-- Verde pino con volumen: más claro a la izquierda, de donde viene la luz -->
+    <linearGradient id="verde" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a8a70"/>
+      <stop offset=".55" stop-color="#24624f"/>
+      <stop offset="1" stop-color="#173f35"/>
+    </linearGradient>
+    <!-- Los de atrás, en la bruma -->
+    <linearGradient id="bruma" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9dbdd3"/>
+      <stop offset="1" stop-color="#7c9fba"/>
+    </linearGradient>
+    <linearGradient id="nieve" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbe8f5"/>
+    </linearGradient>
+    <linearGradient id="suelo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f6f1e8"/>
+    </linearGradient>
+    <radialGradient id="luz">
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset=".35" stop-color="#ffd27a"/>
+      <stop offset="1" stop-color="#f0b429" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Un pino: punta en (0,0), base del follaje en y=144, tronco hasta 162 -->
+    <g id="copa">
+      <path d="M0 0 C6 18 14 34 24 46 L14 46 C22 62 32 78 40 92 L28 92 C38 110 48 128 54 144 L-54 144 C-48 128 -38 110 -28 92 L-40 92 C-32 78 -22 62 -14 46 L-24 46 C-14 34 -6 18 0 0Z"/>
+    </g>
+    <g id="nevado">
+      <path fill="url(#nieve)" d="M-24 46 Q-12 52 0 47 Q12 53 24 46 L18 42 Q9 47 0 43 Q-9 47 -18 42Z"/>
+      <path fill="url(#nieve)" d="M-40 92 Q-26 99 -12 93 Q0 99 12 93 Q26 100 40 92 L33 87 Q20 93 8 88 Q-4 94 -16 88 Q-26 93 -33 87Z"/>
+      <path fill="url(#nieve)" d="M-54 144 Q-38 151 -22 145 Q-8 151 6 145 Q22 152 38 145 Q47 149 54 144 L47 138 Q34 145 20 139 Q6 145 -8 139 Q-24 145 -36 139 Q-45 143 -47 138Z"/>
+      <path fill="#fff" d="M0 0 C3 8 6 14 9 19 Q4 21 0 18 Q-4 21 -9 19 C-6 14 -3 8 0 0Z"/>
+    </g>
+    <g id="pino">
+      <rect x="-6" y="140" width="12" height="22" rx="2" fill="#5e4a3b"/>
+      <use xlink:href="#copa" href="#copa" fill="url(#verde)"/>
+      <use xlink:href="#nevado" href="#nevado"/>
+    </g>
+    <g id="pino-lejos">
+      <use xlink:href="#copa" href="#copa" fill="url(#bruma)"/>
+      <use xlink:href="#nevado" href="#nevado" opacity=".75"/>
+    </g>
+  </defs>
+
+  <!-- Atrás, en la bruma -->
+  <use xlink:href="#pino-lejos" href="#pino-lejos" transform="translate(64 86) scale(1.08)" opacity=".55"/>
+  <use xlink:href="#pino-lejos" href="#pino-lejos" transform="translate(232 98) scale(1.02)" opacity=".45"/>
+
+  <!-- Adelante -->
+  <use xlink:href="#pino" href="#pino" transform="translate(24 182) scale(.56)"/>
+  <use xlink:href="#pino" href="#pino" transform="translate(150 34) scale(1.47)"/>
+  <use xlink:href="#pino" href="#pino" transform="translate(262 116) scale(.95)"/>
+  <use xlink:href="#pino" href="#pino" transform="translate(338 176) scale(.6)"/>
+
+  <!-- Microluces doradas en el pino grande, siguiendo una guirnalda en diagonal -->
+  <g fill="url(#luz)">
+    <circle cx="140" cy="82"  r="4.2"/><circle cx="158" cy="92"  r="3.6"/><circle cx="173" cy="99"  r="4.2"/>
+    <circle cx="122" cy="146" r="4.2"/><circle cx="141" cy="153" r="3.6"/><circle cx="160" cy="161" r="4.2"/><circle cx="180" cy="168" r="3.6"/>
+    <circle cx="108" cy="215" r="4.2"/><circle cx="128" cy="222" r="3.6"/><circle cx="150" cy="228" r="4.2"/><circle cx="172" cy="234" r="3.6"/><circle cx="193" cy="238" r="4.2"/>
+  </g>
+
+  <!-- La estrella de la punta -->
+  <g transform="translate(150 30)">
+    <circle r="13" fill="url(#luz)" opacity=".8"/>
+    <path fill="#f3c24f" stroke="#c48e1c" stroke-width=".6" d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2Z"/>
+  </g>
+
+  <!-- La nieve del suelo, donde se apoyan -->
+  <path fill="url(#suelo)" d="M0 252 C70 238 160 240 236 250 S380 264 440 258 V280 H0Z"/>
+  <path fill="none" stroke="#fff" stroke-width="1.4" opacity=".9" d="M0 252 C70 238 160 240 236 250 S380 264 440 258"/>
+</svg>

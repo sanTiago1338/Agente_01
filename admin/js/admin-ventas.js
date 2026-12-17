@@ -648,8 +648,9 @@ $('vistaVentas').innerHTML = `
       <!-- Solo aparece si el navegador todavía no tiene permiso: pedirlo
            hace falta que salga de un toque tuyo, no se puede solo. -->
       <button class="vt-filtro" id="vtAvisos" hidden style="margin-left:auto;">Activar avisos</button>
-      <!-- Juntos: si no entran en el renglón, bajan los dos -->
-      <span style="margin-left:auto; display:flex; gap:10px;">
+      <!-- Juntos: si no entran en el renglón, bajan; y en el celular más
+           angosto se acomodan en dos renglones en vez de salirse -->
+      <span style="margin-left:auto; display:flex; flex-wrap:wrap; gap:10px;">
         <button class="btn btn-fantasma" id="vtCobros">Cobros</button>
         <button class="btn btn-fantasma" id="vtExportar">Exportar a Excel</button>
         <button class="btn btn-fantasma" id="vtRefrescar">↻ Actualizar</button>
@@ -1671,6 +1672,8 @@ function pintarCompra(c) {
         <span class="vt-precio" title="Lo que paga el cliente${c.descuento > 0 ? ', ya con el descuento combo' : ''}">${bsTxt(c.total)}</span>
         ${usdtDe(c) ? `<span class="vt-usdt" title="Eligió pagar en USDT">${metodoUsdt(c)} · ${usdtDe(c)}${
           confirmadoSolo(c) ? ' · confirmado solo' : ''}</span>` : ''}
+        ${c.lineas.some(o => o.metodo_pago === 'saldo')
+          ? '<span class="vt-usdt" title="Lo pagó con el saldo de su billetera (Billeteras)">Pagado con saldo · entregado solo</span>' : ''}
         ${cartel}
         ${acciones}
       </div>

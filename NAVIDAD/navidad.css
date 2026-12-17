@@ -1,10 +1,13 @@
 /* ============================================================
    TIAGO STORE · NAVIDAD (tema de temporada)
    ============================================================
-   "Mañana nevada": la tienda clara de siempre, con un cielo celeste de
-   invierno, nieve que cae, el pueblo nevado de día abajo, y adornos en
-   oro y verde pino. La marca sigue en su rosa. El vidrio sigue siendo el vidrio
-   claro de la tienda: blanco, con su canto y su brillo.
+   "Vidriera de invierno": la tienda clara de siempre sobre un cielo de
+   escarcha que baja a marfil y champán, con luces doradas y rosadas
+   desenfocadas (como el bokeh de una foto), nieve que cae, colinas de
+   nieve abajo y pinos nevados solo en las esquinas, para que el centro,
+   detrás de los productos, quede limpio. Adornos en oro y verde pino; la
+   marca sigue en su rosa. El vidrio sigue siendo el vidrio claro de la
+   tienda: blanco, con su canto y su brillo.
 
    Lo prende js/temporada.js del 4 de noviembre al 6 de enero (pone la
    clase "navidad" en <html>). Todo lo de este archivo empieza con
@@ -21,7 +24,7 @@
 
    Orden:
      1. los tonos (la marca queda en su rosa)
-     2. el cielo (fondo, aurora, estrella, pueblo, nieve)
+     2. el cielo (fondo, luces desenfocadas, estrella, colinas, pinos, nieve)
      3. la marca y los adornos (destello, franja, esfera, nieve y luces
         de las barras)
      4. las cintas navideñas (verde pino)
@@ -41,23 +44,24 @@ html.navidad {
    2. EL CIELO
    ============================================================
    La capa de atrás que ya tenían todas las páginas (body::before, la de
-   las manchas de color) pasa a ser una mañana de invierno: celeste
-   arriba, blanco nieve al medio y un marfil tibio abajo, con el
-   resplandor dorado de la estrella arriba a la derecha. Lo que va
-   encima (brillos, aurora, la estrella, el pueblo y la nieve) lo arma
-   NAVIDAD/navidad.js en .nv-cielo. */
+   las manchas de color) pasa a ser un cielo de invierno: azul escarcha
+   arriba, marfil al medio y champán tibio abajo, con el resplandor
+   dorado de la estrella arriba a la derecha. Lo que va encima (brillos,
+   luces desenfocadas, la estrella, las colinas, los pinos y la nieve) lo
+   arma NAVIDAD/navidad.js en .nv-cielo. */
 html.navidad body { background-color: #f3f7fc; }
 
 html.navidad body::before {
   background:
     /* El resplandor dorado de la estrella de Belén */
-    radial-gradient(circle at 84% 9%, rgba(255,214,120,.38) 0, rgba(255,214,120,.12) 90px, transparent 200px),
-    /* El cielo celeste y un velo champán */
-    radial-gradient(60rem 26rem at 16% -6%, rgba(168,204,240,.6), transparent 70%),
-    radial-gradient(50rem 22rem at 72% -4%, rgba(255,230,186,.5), transparent 70%),
-    /* La luz tibia de abajo, sobre la nieve */
-    radial-gradient(70rem 24rem at 50% 112%, rgba(255,238,206,.6), transparent 70%),
-    linear-gradient(180deg, #e3eefa 0%, #f1f6fc 38%, #fbfcfe 68%, #fff9f0 100%);
+    radial-gradient(circle at 84% 9%, rgba(255,214,120,.34) 0, rgba(255,214,120,.1) 90px, transparent 210px),
+    /* Luz fría arriba a la izquierda, tibia a la derecha */
+    radial-gradient(62rem 28rem at 12% -8%, rgba(176,206,238,.55), transparent 70%),
+    radial-gradient(52rem 24rem at 78% -6%, rgba(255,226,180,.45), transparent 70%),
+    /* El tibio de abajo, sobre la nieve */
+    radial-gradient(80rem 26rem at 50% 115%, rgba(255,236,204,.55), transparent 70%),
+    /* Escarcha → marfil → champán */
+    linear-gradient(180deg, #dde8f4 0%, #edf3fa 30%, #f9f8f6 62%, #fdf6eb 100%);
 }
 
 /* Las burbujas rosadas no van en Navidad (y así hay menos que mover) */
@@ -104,23 +108,34 @@ html.navidad .bg-burbujas { display: none; }
 }
 @keyframes nv-titila-cielo { from { opacity: .5; } to { opacity: 1; } }
 
-/* La aurora de día: un velo celeste y champán que ondula muy despacio */
+/* Las luces desenfocadas: círculos de luz dorada, rosada y de hielo,
+   con el borde suave, como las luces de un árbol fuera de foco en una
+   foto. Arriba, donde no hay productos, y se van apagando hacia abajo.
+   En la compu suben y bajan muy despacio; en el celular quedan quietas
+   (ver al final). Son degradés: no cuestan nada de dibujar. */
 .nv-aurora {
   position: absolute;
-  top: -12vh;
-  left: -20%;
-  width: 140%;
-  height: 46vh;
+  inset: 0 0 30%;
   background:
-    radial-gradient(40% 55% at 30% 60%, rgba(255,226,170,.32), transparent 70%),
-    radial-gradient(35% 50% at 62% 50%, rgba(160,200,245,.34), transparent 70%),
-    radial-gradient(30% 45% at 85% 64%, rgba(255,236,200,.28), transparent 70%);
-  animation: nv-aurora 28s ease-in-out infinite alternate;
+    /* Grandes y muy suaves, en las esquinas de arriba */
+    radial-gradient(circle at 5% 16%,  rgba(255,214,140,.26) 0 38px, rgba(255,214,140,.10) 58px, transparent 92px),
+    radial-gradient(circle at 17% 6%,  rgba(176,206,240,.26) 0 22px, rgba(176,206,240,.08) 36px, transparent 54px),
+    radial-gradient(circle at 95% 13%, rgba(176,206,240,.22) 0 34px, rgba(176,206,240,.08) 54px, transparent 84px),
+    radial-gradient(circle at 81% 27%, rgba(255,214,140,.20) 0 18px, rgba(255,214,140,.07) 30px, transparent 46px),
+    radial-gradient(circle at 67% 9%,  rgba(244,114,182,.11) 0 30px, rgba(244,114,182,.04) 48px, transparent 70px),
+    /* Unas pocas chiquitas, como chispas de luz */
+    radial-gradient(circle at 31% 22%, rgba(255,226,170,.22) 0 7px, transparent 15px),
+    radial-gradient(circle at 51% 5%,  rgba(255,242,214,.32) 0 6px, transparent 13px),
+    radial-gradient(circle at 12% 40%, rgba(255,214,140,.12) 0 14px, transparent 30px),
+    radial-gradient(circle at 89% 44%, rgba(244,114,182,.08) 0 20px, transparent 40px);
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent);
+          mask-image: linear-gradient(180deg, #000 40%, transparent);
+  animation: nv-aurora 30s ease-in-out infinite alternate;
   will-change: transform;
 }
 @keyframes nv-aurora {
-  from { transform: translate3d(-5%, 0, 0) skewY(-3deg); opacity: .75; }
-  to   { transform: translate3d(5%, 2vh, 0) skewY(2deg); opacity: 1; }
+  from { transform: translate3d(0, 0, 0); opacity: .8; }
+  to   { transform: translate3d(0, -16px, 0); opacity: 1; }
 }
 
 /* La estrella de Belén, arriba a la derecha: late despacio */
@@ -139,19 +154,40 @@ html.navidad .bg-burbujas { display: none; }
   to   { transform: scale(1.06) rotate(4deg); opacity: 1; }
 }
 
-/* El pueblo nevado de día, abajo de todo (fondos/pueblo-de-dia.svg) */
+/* Abajo de todo, colinas de nieve suaves (fondos/colinas.svg): se
+   estiran al ancho y son bajas, así no compiten con los productos que
+   pasan por delante. Arriba se funden con el cielo.
+   (Antes iba el pueblo nevado, fondos/pueblo-de-dia.svg: sigue en la
+   carpeta por si se quiere volver.) */
 .nv-pueblo {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: clamp(190px, 22vw, 330px);
-  background: url('fondos/pueblo-de-dia.svg') center bottom / cover no-repeat;
-  /* El cielo se funde arriba: los títulos y precios que pasan por
-     delante se siguen leyendo */
-  opacity: .8;
-  -webkit-mask-image: linear-gradient(to top, #000 72%, transparent);
-          mask-image: linear-gradient(to top, #000 72%, transparent);
+  height: clamp(80px, 10vw, 160px);
+  background: url('fondos/colinas.svg') center bottom / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
+          mask-image: linear-gradient(to top, #000 55%, transparent);
+}
+
+/* Pinos nevados solo en las esquinas (fondos/pinos.svg; el de la derecha
+   es el mismo, dado vuelta). El centro queda limpio. */
+.nv-pinos {
+  position: absolute;
+  bottom: 0;
+  height: clamp(110px, 12.5vw, 200px);
+  aspect-ratio: 440 / 280;
+  background: url('fondos/pinos.svg') left bottom / contain no-repeat;
+  /* Un poco transparentes: los títulos que pasan por delante (los de la
+     izquierda) se siguen leyendo */
+  opacity: .82;
+}
+.nv-pinos.izq { left: 0; }
+.nv-pinos.der { right: 0; transform: scaleX(-1); }
+/* En el celular, más chicos: quedan en las esquinas, sin juntarse en el
+   medio, y asoman apenas por encima de la barra de abajo */
+@media (max-width: 700px) {
+  .nv-pinos { height: 78px; opacity: .75; }
 }
 
 /* La nieve: cada copo baja (.nv-copo) y se mece de costado (su <i>).
@@ -194,6 +230,7 @@ html.navidad .bg-burbujas { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .nv-copo { display: none; }
+  .nv-aurora { animation: none; }
   .nv-estrellas, .nv-aurora, .nv-belen { animation: none; }
 }
 @media print { .nv-cielo { display: none; } }
@@ -332,25 +369,17 @@ html.navidad .ofertas-title::after {
   filter: drop-shadow(0 1px 1.2px rgba(70,105,150,.4));
 }
 .nv-barra .nv-luces { top: calc(100% - 3px); }
-/* La guirnalda de lujo: hilo de oro finito y perlas de luz en cinco
-   tonos de oro (oro, champán, miel, ámbar y oro rosa), más chicas, con
-   un canto fino para que se vean sobre el claro */
-.nv-barra .nv-luces path { stroke: rgba(176,128,32,.7); stroke-width: .7; }
-.nv-foco rect { fill: #a07a32; transform: scale(.78); transform-box: fill-box; transform-origin: 50% 0; }
-.nv-foco ellipse {
+/* La guirnalda: un hilo de oro finito con microluces cálidas, como las
+   de una vidriera. Chiquitas y seguidas, en tres tonos (marfil, oro
+   claro y miel), con su halo para que brillen sobre el claro. */
+.nv-barra .nv-luces path { stroke: rgba(176,128,32,.55); stroke-width: .6; }
+.nv-foco {
   fill: var(--c);
-  stroke: rgba(130,82,0,.35);
-  stroke-width: .5;
-  transform: scale(.74);
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  filter: drop-shadow(0 0 2px var(--c)) drop-shadow(0 0 5px color-mix(in srgb, var(--c) 70%, transparent));
+  filter: drop-shadow(0 0 1.5px var(--c)) drop-shadow(0 0 4px color-mix(in srgb, var(--c) 75%, transparent));
 }
-.nv-foco.oro   { --c: #f0b429; }
-.nv-foco.rojo  { --c: #e8bd62; }   /* champán */
-.nv-foco.verde { --c: #f6cf6a; }   /* miel */
-.nv-foco.azul  { --c: #e09a1c; }   /* ámbar */
-.nv-foco.rosa  { --c: #e9a77a; }   /* oro rosa */
+.nv-foco.marfil { --c: #fff1c9; }
+.nv-foco.oro    { --c: #f6c453; }
+.nv-foco.miel   { --c: #f2a93b; }
 /* Respiran despacio en tres turnos, como velas: nunca se apagan todas
    juntas y ninguna parpadea */
 .nv-foco { animation: nv-foco 4.2s ease-in-out infinite alternate; }

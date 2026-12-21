@@ -373,16 +373,11 @@ html.navidad .ofertas-title::after {
    de una vidriera. Chiquitas y seguidas, en tres tonos (marfil, oro
    claro y miel), con su halo para que brillen sobre el claro. */
 .nv-barra .nv-luces path { stroke: rgba(176,128,32,.55); stroke-width: .6; }
-.nv-foco {
-  fill: var(--c);
-  filter: drop-shadow(0 0 1.5px var(--c)) drop-shadow(0 0 4px color-mix(in srgb, var(--c) 75%, transparent));
-}
-.nv-foco.marfil { --c: #fff1c9; }
-.nv-foco.oro    { --c: #f6c453; }
-.nv-foco.miel   { --c: #f2a93b; }
-/* Respiran despacio en tres turnos, como velas: nunca se apagan todas
+/* Cada tono es un dibujo aparte (navidad.js) y el resplandor es un
+   degradé: tres capas que solo cambian de opacidad, sin filtros.
+   Respiran despacio en tres turnos, como velas: nunca se apagan todas
    juntas y ninguna parpadea */
-.nv-foco { animation: nv-foco 4.2s ease-in-out infinite alternate; }
+.nv-foco { animation: nv-foco 4.2s ease-in-out infinite alternate; will-change: opacity; }
 .nv-foco.t2 { animation-delay: -1.4s; }
 .nv-foco.t3 { animation-delay: -2.8s; }
 @keyframes nv-foco { from { opacity: .62; } to { opacity: 1; } }

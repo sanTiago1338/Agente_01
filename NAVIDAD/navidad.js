@@ -113,24 +113,42 @@
   // Un hilo finito que cae en curvas suaves entre los clavos, con cuatro
   // microluces por curva en tres tonos que se turnan. Respiran en tres
   // turnos (CSS): nunca se apagan todas juntas.
-  const TONOS = ['marfil', 'oro', 'miel'];
+  //
+  // Cada tono es un turno, y cada turno va en su propio dibujo: así son
+  // tres capas que solo cambian de opacidad (las mueve la placa de video)
+  // y no 56 lucecitas sueltas, cada una con dos filtros de resplandor, que
+  // había que redibujar en cada cuadro al bajar por la página: en una
+  // tablet en vertical la tienda iba a 40 cuadros por segundo y sin eso va
+  // a 60. El resplandor es un degradé con la misma curva que daban los
+  // filtros (medida punto por punto): brilla igual.
+  const TONOS = [['marfil', '#fff1c9'], ['oro', '#f6c453'], ['miel', '#f2a93b']];
+  const BRILLO = [[0, .36], [1.7, .35], [2, .314], [2.5, .239], [3, .169], [3.5, .122], [4, .086],
+                  [5, .051], [6, .035], [7, .024], [8, .016], [9, .008], [10.5, 0]];
+  let guirnaldas = 0;
   function svgLuces(ancho, radio) {
     const x0 = Math.max(14, radio * .6), x1 = ancho - x0;
     const tramos = Math.max(3, Math.round((x1 - x0) / 88));
     const largo = (x1 - x0) / tramos, cae = 5;
-    let cable = `M${x0.toFixed(1)} 0`, focos = '', n = 0;
+    let cable = `M${x0.toFixed(1)} 0`, n = 0;
+    const focos = ['', '', ''], serie = ++guirnaldas;
     for (let i = 0; i < tramos; i++) {
       const a = x0 + i * largo;
       cable += ` Q${(a + largo / 2).toFixed(1)} ${cae * 2} ${(a + largo).toFixed(1)} 0`;
       for (const t of [.2, .4, .6, .8]) {
         const x = a + t * largo;
         const y = 4 * cae * t * (1 - t);                  // la altura del hilo ahí
-        focos += `<circle class="nv-foco ${TONOS[n % 3]} t${n % 3 + 1}" cx="${x.toFixed(1)}" cy="${(y + 1.6).toFixed(1)}" r="1.7"/>`;
+        const c = `cx="${x.toFixed(1)}" cy="${(y + 1.6).toFixed(1)}"`;
+        focos[n % 3] += `<circle ${c} r="10.5" fill="url(#nvF${serie}-${n % 3})"/><circle ${c} r="1.7" fill="${TONOS[n % 3][1]}"/>`;
         n++;
       }
     }
-    return `<svg class="nv-luces" width="${ancho.toFixed(0)}" height="16" viewBox="0 0 ${ancho.toFixed(1)} 16" aria-hidden="true">` +
-           `<path d="${cable}" fill="none"/>${focos}</svg>`;
+    const lienzo = (clase, dentro) =>
+      `<svg class="nv-luces${clase}" width="${ancho.toFixed(0)}" height="16" viewBox="0 0 ${ancho.toFixed(1)} 16" aria-hidden="true">${dentro}</svg>`;
+    return lienzo('', `<path d="${cable}" fill="none"/>`) + TONOS.map(([tono, color], i) =>
+      lienzo(` nv-foco ${tono} t${i + 1}`,
+        `<defs><radialGradient id="nvF${serie}-${i}">` +
+        BRILLO.map(([r, a]) => `<stop offset="${(r / 10.5).toFixed(3)}" stop-color="${color}" stop-opacity="${a}"/>`).join('') +
+        `</radialGradient></defs>${focos[i]}`)).join('');
   }
 
   // Cada barra adornada deja acá cómo volver a medirse

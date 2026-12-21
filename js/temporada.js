@@ -53,8 +53,15 @@
       : md >= t.desde || md <= t.hasta);        // de noviembre a enero
   }
 
+  // Lo que elegiste en el panel (Mi tienda → Tema): "auto" va por las
+  // fechas, "navidad" la deja siempre y "normal" la apaga. El ?tema= de la
+  // dirección gana igual, para mirar cómo queda.
+  const delPanel = (window.tiagoConfig && window.tiagoConfig.tema) || 'auto';
   const pedido = elegido();
-  const activa = pedido ? TEMPORADAS.find(t => t.tema === pedido) : porFecha();
+  const activa = pedido ? TEMPORADAS.find(t => t.tema === pedido)
+    : delPanel === 'normal' ? null
+    : delPanel !== 'auto' ? TEMPORADAS.find(t => t.tema === delPanel)
+    : porFecha();
   if (!activa) return;
 
   raiz.classList.add(activa.tema);

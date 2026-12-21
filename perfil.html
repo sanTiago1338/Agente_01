@@ -65,7 +65,8 @@
   js/usuario.js).
 
   RECARGAR MI BILLETERA (supabase/31-perfiles-y-billetera.sql)
-    1. Elige el monto (10 a 2000 Bs) y si paga por QR o por Binance.
+    1. Elige el monto (los montos y los límites salen de Mi tienda, en el
+       panel; de fábrica, 10 a 2000 Bs) y si paga por QR o por Binance.
     2. Ve tu QR, paga, y sube la foto del comprobante (y el ID si quiere).
        La foto se achica acá antes de subirla, a un bucket privado.
     3. Te llega el aviso por Telegram y la aprobás en el panel →
@@ -300,17 +301,20 @@
   .rc-listo p { font-size: .9rem; line-height: 1.55; color: var(--tinta-media); margin: .4rem auto 0; max-width: 26rem; }
 </style>
   <!-- El vidrio común a todas las páginas: va después de los estilos propios -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261220234909">
-  <link rel="stylesheet" href="css/vidrio.css?v=20261220234909">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261221001135">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261221001135">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261220234909">
-  <script src="js/barra-vidrio.js?v=20261220234909" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261221001135">
+  <script src="js/barra-vidrio.js?v=20261221001135" defer></script>
   <!-- El perfil del cliente: crear perfil, iniciar sesión, la sesión -->
-  <script src="js/usuario.js?v=20261220234909" defer></script>
+  <script src="js/usuario.js?v=20261221001135" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
-  <script src="js/temporada.js?v=20261220234909"></script>
+  <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
+       se cambian desde el panel. Sin defer y antes del tema. -->
+  <script src="js/config-tienda.js?v=20261221001135"></script>
+  <script src="js/temporada.js?v=20261221001135"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261220234909"></script>
+  <script src="js/tenido.js?v=20261221001135"></script>
 </head>
 <body>
 
@@ -325,7 +329,7 @@
 <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
      La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
      tiene que estar antes de que arranquen los demás scripts. -->
-<script src="js/barra-abajo.js?v=20261220234909" data-activa="perfil"></script>
+<script src="js/barra-abajo.js?v=20261221001135" data-activa="perfil"></script>
 
 <script type="module">
 import { misCompras, traerComprasDelPerfil } from './js/historial.js';
@@ -334,8 +338,9 @@ import { sb } from './js/supabase-base.js';
 
 const $ = id => document.getElementById(id);
 const caja = $('caja');
-const WA_TIENDA = '59157707335';
-const QR_BS = 'Img/QR%20Bolivianos.jpg';
+// El WhatsApp y el QR del banco: los de Mi tienda (js/config-tienda.js)
+const waTienda = () => (window.tiagoConfig && window.tiagoConfig.whatsapp) || '59157707335';
+const qrBs = () => (window.qrTienda ? window.qrTienda() : 'Img/QR%20Bolivianos.jpg');
 
 const bs = n => `${(Number(n) || 0).toFixed(2)} Bs`;
 const telLindo = wa => {
@@ -489,7 +494,7 @@ function pintarPerfil(r) {
       <div class="pf-titulo"><h2 id="pfCuenta">Mi cuenta</h2></div>
       <div class="pf-cuenta">
         <button type="button" class="pf-btn" id="btnClave">${SVG.candado}Cambiar contraseña</button>
-        <a class="pf-btn" href="https://wa.me/${WA_TIENDA}?text=${encodeURIComponent('Hola Tiago Store, soy ' + p.usuario + '. ')}" target="_blank" rel="noopener">${SVG.wa}Ayuda por WhatsApp</a>
+        <a class="pf-btn" href="https://wa.me/${waTienda()}?text=${encodeURIComponent('Hola Tiago Store, soy ' + p.usuario + '. ')}" target="_blank" rel="noopener">${SVG.wa}Ayuda por WhatsApp</a>
         <button type="button" class="pf-btn" id="btnSalir">${SVG.salir}Cerrar sesión</button>
       </div>
     </section>`;
@@ -595,22 +600,36 @@ async function datosDeCobro() {
   return COBRO;
 }
 
-const MONTOS = [10, 20, 50, 100, 200];
+// Montos sugeridos y límites: los de Mi tienda (js/config-tienda.js). La
+// base controla lo mismo (crear_recarga, supabase/38-mi-tienda.sql).
+function reglasBilletera() {
+  const b = (window.tiagoConfig && window.tiagoConfig.billetera) || {};
+  const minimo = Number(b.minimo) > 0 ? Number(b.minimo) : 10;
+  const maximo = Number(b.maximo) >= minimo ? Number(b.maximo) : 2000;
+  const montos = (Array.isArray(b.montos) ? b.montos : [10, 20, 50, 100, 200])
+    .map(Number).filter(m => m >= minimo && m <= maximo);
+  return { minimo, maximo, montos: montos.length ? montos : [minimo] };
+}
+const numBs = n => String(Math.round(n * 100) / 100);
 let RC = null;       // lo que va eligiendo: { monto, metodo, foto, id }
 
 function abrirRecarga() {
-  RC = { monto: 50, metodo: 'qr', foto: null, id: null, numero: null };
+  const REG = reglasBilletera();
+  const MONTOS = REG.montos;
+  // De entrada, el del medio (con 10·20·50·100·200, el de 50)
+  const inicial = MONTOS[Math.floor((MONTOS.length - 1) / 2)];
+  RC = { monto: inicial, metodo: 'qr', foto: null, id: null, numero: null };
   const h = abrirHoja('Recargar mi billetera', `
     <div class="rc-paso" id="rcPaso1">
       <div class="tu-ico">${SVG.billetera.replace('<svg', '<svg aria-hidden="true"')}</div>
       <h2>¿Cuánto querés cargar?</h2>
-      <p class="tu-sub">De 10 a 2000 Bs. Lo usás para pagar tus compras al instante.</p>
+      <p class="tu-sub">De ${numBs(REG.minimo)} a ${numBs(REG.maximo)} Bs. Lo usás para pagar tus compras al instante.</p>
       <div class="rc-montos" role="group" aria-label="Monto">
-        ${MONTOS.map(m => `<button type="button" class="rc-monto" data-monto="${m}" aria-pressed="${m === 50}">${m}</button>`).join('')}
+        ${MONTOS.map(m => `<button type="button" class="rc-monto" data-monto="${m}" aria-pressed="${m === inicial}">${m}</button>`).join('')}
       </div>
       <div class="tu-campo rc-otro">
         <label for="rcOtro">Otro monto (Bs)</label>
-        <input id="rcOtro" type="number" inputmode="decimal" min="10" max="2000" step="1" placeholder="Ej: 35">
+        <input id="rcOtro" type="number" inputmode="decimal" min="${REG.minimo}" max="${REG.maximo}" step="1" placeholder="Ej: 35">
       </div>
       <label style="margin-top:1rem">Cómo vas a pagar</label>
       <div class="tu-tabs" role="tablist" aria-label="Cómo vas a pagar" style="margin-bottom:0">
@@ -680,8 +699,9 @@ function abrirRecarga() {
 
 async function pasoQr() {
   const m = Math.round(Number(RC.monto) * 100) / 100;
-  if (!(m >= 10 && m <= 2000)) {
-    $('rcError1').textContent = 'La recarga va de 10 a 2000 Bs.';
+  const REG = reglasBilletera();
+  if (!(m >= REG.minimo && m <= REG.maximo)) {
+    $('rcError1').textContent = `La recarga va de ${numBs(REG.minimo)} a ${numBs(REG.maximo)} Bs.`;
     $('rcError1').hidden = false;
     return;
   }
@@ -699,9 +719,9 @@ async function pasoQr() {
   $('rcPagar').innerHTML = binance
     ? `Escaneá con Binance y enviá exactamente<b>${usdt ? usdt.toFixed(2) + ' USDT' : bs(m)}</b>${usdt ? `(${bs(m)} · 1 USDT = ${tasa} Bs)` : ''}`
     : `Escaneá con la app de tu banco y pagá exactamente<b>${bs(m)}</b>`;
-  $('rcQr').src = binance ? cobro.binance_qr : QR_BS;
+  $('rcQr').src = binance ? cobro.binance_qr : qrBs();
   $('rcQr').alt = binance ? 'QR de Binance de Tiago Store' : 'QR de Tiago Store para pagar en Bolivianos';
-  $('rcBajar').href = binance ? cobro.binance_qr : QR_BS;
+  $('rcBajar').href = binance ? cobro.binance_qr : qrBs();
   $('rcBajar').setAttribute('download', binance ? 'QR-Binance-Tiago-Store' : 'QR-Tiago-Store.jpg');
   $('rcPaso1').hidden = true;
   $('rcPaso2').hidden = false;
@@ -802,7 +822,7 @@ async function enviarRecarga() {
     if (!e || !e.ok) throw new Error((e && e.error) || 'No se pudo enviar.');
 
     $('rcListoTit').textContent = `¡Recibimos tu recarga #${e.numero}!`;
-    $('rcAvisar').href = `https://wa.me/${WA_TIENDA}?text=` + encodeURIComponent(
+    $('rcAvisar').href = `https://wa.me/${waTienda()}?text=` + encodeURIComponent(
       `Hola Tiago Store, hice la recarga #${e.numero} de ${bs(RC.monto)} a mi billetera` +
       ` (${RC.metodo === 'binance' ? 'Binance' : 'QR'}). Mi usuario es ${TU.datos()?.usuario || ''}.`);
     $('rcPaso2').hidden = true;
@@ -863,6 +883,6 @@ document.addEventListener('perfil-cambiado', () => {
 cargar();
 </script>
 
-<script src="bg-burbujas.js?v=20261220234909" defer></script>
+<script src="bg-burbujas.js?v=20261221001135" defer></script>
 </body>
 </html>

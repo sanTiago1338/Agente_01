@@ -488,20 +488,23 @@
   }
 </style>
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261220234909">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261221001135">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261220234909">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261221001135">
   <!-- Los accesos de cada cuenta (css/accesos.css): los mismos de la página de pago -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261220234909">
+  <link rel="stylesheet" href="css/accesos.css?v=20261221001135">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261220234909">
-  <script src="js/barra-vidrio.js?v=20261220234909" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261221001135">
+  <script src="js/barra-vidrio.js?v=20261221001135" defer></script>
   <!-- El perfil del cliente (botón "Perfil" de arriba): js/usuario.js -->
-  <script src="js/usuario.js?v=20261220234909" defer></script>
+  <script src="js/usuario.js?v=20261221001135" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
-  <script src="js/temporada.js?v=20261220234909"></script>
+  <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
+       se cambian desde el panel. Sin defer y antes del tema. -->
+  <script src="js/config-tienda.js?v=20261221001135"></script>
+  <script src="js/temporada.js?v=20261221001135"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261220234909"></script>
+  <script src="js/tenido.js?v=20261221001135"></script>
 </head>
 <body>
 
@@ -545,7 +548,7 @@ import { htmlDeAccesos, activarAccesos, escapar, fechaCorta } from './js/accesos
 import { sb } from './js/supabase-base.js';
 
 // El WhatsApp de la tienda, el mismo del botón verde
-const WA_TIENDA = '59157707335';
+const waTienda = () => (window.tiagoConfig && window.tiagoConfig.whatsapp) || '59157707335';
 
 const $ = id => document.getElementById(id);
 
@@ -1104,7 +1107,7 @@ function escribirPorProblema(p) {
     ...lineas,
     '¿Me ayudan?'
   ].join('\n');
-  window.open(`https://wa.me/${WA_TIENDA}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  window.open(`https://wa.me/${waTienda()}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
 }
 
 // ------------------------------------------------------------
@@ -1169,7 +1172,7 @@ cargar();
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261220234909" data-activa="perfil"></script>
-<script src="bg-burbujas.js?v=20261220234909" defer></script>
+  <script src="js/barra-abajo.js?v=20261221001135" data-activa="perfil"></script>
+<script src="bg-burbujas.js?v=20261221001135" defer></script>
 </body>
 </html>

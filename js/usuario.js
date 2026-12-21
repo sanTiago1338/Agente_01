@@ -48,7 +48,8 @@
   var LLAVE_ULT  = 'tiago-perfil-ultimo';      // el último usuario que entró acá
   var LLAVE_NO   = 'tiago-usuario-ahora-no';   // en sessionStorage: esta visita
   var ESPERA_MS  = 600;    // después de agregar: primero se ve el carrito
-  var WA_TIENDA  = '59157707335';
+  // El WhatsApp de la tienda: el de Mi tienda (js/config-tienda.js)
+  function waTienda() { return (window.tiagoConfig && window.tiagoConfig.whatsapp) || '59157707335'; }
 
   var yo = document.currentScript;
   var conVentana = !(yo && yo.getAttribute('data-ventana') === 'no');
@@ -405,7 +406,7 @@
       '</div>';
     document.body.appendChild(fondo);
 
-    $('tuOlvido').href = 'https://wa.me/' + WA_TIENDA + '?text=' +
+    $('tuOlvido').href = 'https://wa.me/' + waTienda() + '?text=' +
       encodeURIComponent('Hola Tiago Store, olvidé la contraseña de mi perfil. Mi usuario es: ');
 
     $('tuForm').addEventListener('submit', function (e) { e.preventDefault(); enviar(); });

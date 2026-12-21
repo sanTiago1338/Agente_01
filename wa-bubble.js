@@ -16,7 +16,13 @@
    OJO: si un administrador usa "Restablecer enlace" dentro de WhatsApp,
    el enlace anterior deja de servir en el acto y hay que repetir esto. */
 (function () {
-  var GRUPO = 'https://chat.whatsapp.com/IeIoTUORughHVdRPwDahYl';
+  // Desde el panel (Mi tienda → Grupo de WhatsApp, js/config-tienda.js).
+  // Este es el de siempre, por si todavía no cargó.
+  var GRUPO_VIEJO = 'https://chat.whatsapp.com/IeIoTUORughHVdRPwDahYl';
+  function grupo() {
+    var c = window.tiagoConfig;
+    return c && typeof c.grupo === 'string' ? c.grupo : GRUPO_VIEJO;
+  }
 
   var css = document.createElement('style');
   css.textContent = [
@@ -48,13 +54,14 @@
        GRUPO, así no queda una invitación vieja suelta por ahí cuando se
        renueva. Esto no cambia nada de lo que se ve: solo el destino. */
     var enlaces = document.querySelectorAll('[data-wa-grupo]');
-    for (var i = 0; i < enlaces.length; i++) enlaces[i].href = GRUPO;
+    for (var i = 0; i < enlaces.length; i++) if (grupo()) enlaces[i].href = grupo();
 
-    if (document.querySelector('.wa-bubble')) return;
+    // Sin grupo puesto en el panel, no hay burbuja
+    if (document.querySelector('.wa-bubble') || !grupo()) return;
 
     var a = document.createElement('a');
     a.className = 'wa-bubble';
-    a.href = GRUPO;
+    a.href = grupo();
     a.target = '_blank';
     a.rel = 'noopener';
     a.setAttribute('aria-label', 'Unirme al grupo de WhatsApp');

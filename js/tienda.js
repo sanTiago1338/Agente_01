@@ -1261,7 +1261,7 @@
 
     function waAyuda(nombre) {
       const texto = `*TIAGO STORE BOLIVIA*\n\nHola, necesito ayuda con:\n\n*${nombre}*\n\nGracias.`;
-      return `https://wa.me/59157707335?text=${encodeURIComponent(texto)}`;
+      return `https://wa.me/${(window.tiagoConfig && window.tiagoConfig.whatsapp) || '59157707335'}?text=${encodeURIComponent(texto)}`;
     }
 
     // "También te puede interesar": el plan más barato de otras plataformas
@@ -1576,7 +1576,7 @@
 
     function waConsulta(nombre) {
       const texto = `*TIAGO STORE BOLIVIA*\n\nHola, quiero consultar el precio y la disponibilidad de:\n\n*${nombre}*\n\nGracias.`;
-      return `https://wa.me/59157707335?text=${encodeURIComponent(texto)}`;
+      return `https://wa.me/${(window.tiagoConfig && window.tiagoConfig.whatsapp) || '59157707335'}?text=${encodeURIComponent(texto)}`;
     }
 
     // ---------- Términos del servicio ----------
@@ -1636,17 +1636,20 @@
     const MAX_POR_PRODUCTO = 10;
 
     // Descuento combo: con 2 productos o más en el carrito (cualquiera,
-    // aunque sea el mismo repetido) se descuentan 4 Bs del total, lleve 2
-    // o 10. El que cobra es la base (crear_compra en supabase/05-cobros.sql:
-    // se lo resta al pedido más caro); acá solo se muestra, con la MISMA
-    // cuenta. Si cambiás el monto, cambialo en los dos lados.
-    const DESCUENTO_COMBO = 4;
+    // aunque sea el mismo repetido) se descuentan los Bs fijos que pusiste
+    // en el panel (Mi tienda → Descuento combo; 0 = sin descuento), lleve 2
+    // o 10. El que cobra es la base (crear_compra, supabase/38-mi-tienda.sql,
+    // que lee el mismo número); acá solo se muestra, con la MISMA cuenta.
+    const descuentoCombo = () => {
+      const n = Number(window.tiagoConfig && window.tiagoConfig.combo);
+      return Number.isFinite(n) && n >= 0 ? n : 4;
+    };
 
     function cuentasDelCarrito() {
       const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const unidades = cart.reduce((s, i) => s + i.qty, 0);
-      const descuento = unidades >= 2
-        ? Math.min(DESCUENTO_COMBO, Math.max(...cart.map(i => i.price)))
+      const descuento = unidades >= 2 && descuentoCombo() > 0
+        ? Math.min(descuentoCombo(), Math.max(...cart.map(i => i.price)))
         : 0;
       return { subtotal, unidades, descuento, total: subtotal - descuento };
     }
@@ -2659,9 +2662,11 @@
       const combo = el('crCombo');
       if (combo) {
         combo.classList.toggle('aplicado', descuento > 0);
+        // Sin descuento combo (0 en el panel), no se invita a nada
+        combo.style.display = descuentoCombo() > 0 ? '' : 'none';
         combo.innerHTML = descuento > 0
           ? `<span><b>Descuento combo</b> por llevar ${unidades} productos</span><b class="cr-combo-monto">−${fmtBsCarrito(descuento)}</b>`
-          : `<span>Sumá otro producto y ahorrá <b>${fmtBsCarrito(DESCUENTO_COMBO)}</b> con el descuento combo</span>`;
+          : `<span>Sumá otro producto y ahorrá <b>${fmtBsCarrito(descuentoCombo())}</b> con el descuento combo</span>`;
       }
     }
 
@@ -3373,13 +3378,55 @@
 
     // Los juegos no son parte del catálogo: los manda aparte
     // js/tienda-catalogo.js, solo para los banners de recargas.
+    let juegosCarrusel = [];
     window.__aplicarJuegosCarrusel = function (juegos) {
+      juegosCarrusel = juegos || [];
       document.querySelectorAll('#heroTrack .hero-slide[data-juego]').forEach(slide => {
         const buscado = sinTildes(slide.dataset.juego);
         const j = juegos.find(x => sinTildes(x.nombre) === buscado);
         if (j && j.logo) ponerFotoBanner(slide, imgOptimizada(j.logo));
       });
     };
+
+    // ===== BANNERS DESDE EL PANEL (Mi tienda → Banners del inicio) =====
+    // Sin banners guardados quedan los escritos en index.html. Con banners,
+    // se arman acá con los datos del panel: la foto sale igual que siempre
+    // de la plataforma o del juego que nombra cada uno.
+    const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    function oscuro(hex, f) {
+      const n = parseInt(String(hex).slice(1), 16);
+      if (!Number.isFinite(n)) return '#1a0033';
+      const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => Math.round(v * f));
+      return `rgb(${c.join(',')})`;
+    }
+    const escB = t => String(t ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    function htmlDeBanners(lista) {
+      return lista.map((b, i) => {
+        const color = /^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : '#4a0080';
+        const dato = b.tipo === 'juego' ? `data-juego="${escB(b.nombre)}"` : `data-plataforma="${escB(b.nombre)}"`;
+        const img = i === 0
+          ? `<img src="${PIXEL}" alt="${escB(b.nombre)}" class="hero-slide-img" fetchpriority="high">`
+          : `<img data-src="${PIXEL}" alt="${escB(b.nombre)}" class="hero-slide-img" decoding="async">`;
+        const boton = b.tipo === 'juego'
+          ? `<a href="recarga-juegos.html" class="hero-cta">${escB(b.boton || 'Recargar ahora')} →</a>`
+          : `<a href="#" class="hero-cta" data-buscar="${escB(b.buscar || b.nombre)}">${escB(b.boton || 'Ver más')} →</a>`;
+        return `
+      <div class="hero-slide" ${dato} style="--bg: linear-gradient(135deg, ${color} 0%, ${oscuro(color, .35)} 60%, #0d0d0d 100%);">
+        ${img}
+        <div class="hero-slide-info">
+          ${b.etiqueta ? `<span class="hero-tag${b.destacada ? ' hero-tag--new' : ''}">${escB(b.etiqueta)}</span>` : ''}
+          <div class="hero-title">${escB(b.titulo || b.nombre)}${b.titulo2 ? ` <span>${escB(b.titulo2)}</span>` : ''}</div>
+          ${b.texto ? `<div class="hero-sub">${escB(b.texto)}</div>` : ''}
+          ${boton}
+        </div>
+      </div>`;
+      }).join('');
+    }
+    // Los banners del panel, si hay; null = los de index.html
+    function bannersDelPanel() {
+      const l = window.tiagoConfig && window.tiagoConfig.banners;
+      return Array.isArray(l) ? l.filter(b => b && b.activo !== false && b.nombre) : null;
+    }
 
     // ===== HERO CAROUSEL =====
     (function() {
@@ -3388,19 +3435,55 @@
       const carousel = document.getElementById('heroCarousel');
       if (!track || !dotsWrap || !carousel) return;
       const slides = track.children;
-      const total = slides.length;
+      let total = slides.length;
       let current = 0;
       let timer = null;
       const INTERVAL = 5000;
 
-      // Build dots
-      for (let i = 0; i < total; i++) {
-        const dot = document.createElement('button');
-        dot.className = 'hero-dot' + (i === 0 ? ' active' : '');
-        dot.setAttribute('aria-label', 'Ir al slide ' + (i + 1));
-        dot.addEventListener('click', () => goTo(i));
-        dotsWrap.appendChild(dot);
+      // "Ver más" de los banners del panel: busca esa plataforma
+      track.addEventListener('click', e => {
+        const a = e.target.closest('[data-buscar]');
+        if (!a) return;
+        e.preventDefault();
+        const buscador = document.getElementById('2');
+        if (buscador) { buscador.value = a.dataset.buscar; filterProducts(); }
+      });
+
+      // Los puntitos de abajo, uno por banner
+      function armarPuntos() {
+        dotsWrap.innerHTML = '';
+        total = slides.length;
+        for (let i = 0; i < total; i++) {
+          const dot = document.createElement('button');
+          dot.className = 'hero-dot' + (i === current ? ' active' : '');
+          dot.setAttribute('aria-label', 'Ir al slide ' + (i + 1));
+          dot.addEventListener('click', () => goTo(i));
+          dotsWrap.appendChild(dot);
+        }
+        // Sin banners no hay carrusel; con uno solo, sin puntitos
+        carousel.style.display = total ? '' : 'none';
+        dotsWrap.style.display = total > 1 ? '' : 'none';
       }
+
+      // Pone los banners del panel (si hay) y deja todo listo de nuevo
+      function ponerBannersDelPanel() {
+        const lista = bannersDelPanel();
+        if (!lista) return false;
+        track.innerHTML = htmlDeBanners(lista);
+        current = 0;
+        track.style.transform = '';
+        armarPuntos();
+        // Las fotos: las de su plataforma o su juego
+        try { actualizarCarrusel(agruparEnPlataformas(PRODUCTS)); } catch (e) { /* llega con el catálogo */ }
+        if (juegosCarrusel.length) window.__aplicarJuegosCarrusel(juegosCarrusel);
+        return true;
+      }
+      ponerBannersDelPanel();
+      armarPuntos();
+      // Cambiaste los banners en el panel mientras la página estaba abierta
+      document.addEventListener('config-tienda', () => {
+        if (ponerBannersDelPanel()) { precargar(0); restart(); }
+      });
 
       // Carga diferida de las diapositivas.
       // Solo la primera trae src en el HTML; las demás traen data-src y se
@@ -3420,6 +3503,7 @@
       function precargar(i) { cargarSlide(i); cargarSlide((i + 1) % total); }
 
       function goTo(idx) {
+        if (!total) return;
         current = (idx + total) % total;
         precargar(current);
         track.style.transform = `translateX(-${current * 100}%)`;

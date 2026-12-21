@@ -1634,18 +1634,29 @@
     /* ---------- Términos ---------- */
     /* La caja late en rojo hasta que el cliente tilda la casilla,
        que es lo único que separa la compra del pago. */
-    .ck-terminos-caja { transition: border-color .15s, background .15s, box-shadow .3s; }
-    .ck-terminos-caja:not(:has(input:checked)) {
+    .ck-terminos-caja { position: relative; transition: border-color .15s, background .15s, box-shadow .3s; }
+    /* El latido: el borde rosa y su aureola van en una capa encima que
+       aparece y se va (solo opacidad). Antes se animaban el borde y la
+       sombra de la caja, que el celular tenía que redibujar en cada cuadro;
+       así se ve igual y lo mueve sin esfuerzo, también a 90 o 120 Hz. */
+    .ck-terminos-caja:not(:has(input:checked))::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      border: 1px solid rgba(var(--marca-rgb),.65);
+      box-shadow: 0 0 0 5px rgba(var(--marca-rgb),.13);
+      opacity: 0;
+      pointer-events: none;
       animation: ck-latido 1.7s ease-in-out infinite;
     }
     .ck-terminos-caja:has(input:checked) {
       border-color: rgba(var(--marca-rgb),.35);
       background: rgba(var(--marca-rgb),.03);
-      animation: none;
     }
     @keyframes ck-latido {
-      0%, 100% { border-color: var(--borde);      box-shadow: 0 0 0 0   rgba(var(--marca-rgb),0);   }
-      50%      { border-color: rgba(var(--marca-rgb),.65); box-shadow: 0 0 0 5px rgba(var(--marca-rgb),.13); }
+      0%, 100% { opacity: 0; }
+      50%      { opacity: 1; }
     }
     /* La casilla también se marca en rojo mientras siga vacía */
     .ck-terminos-caja:not(:has(input:checked)) .ck-terminos input {
@@ -1653,7 +1664,7 @@
       outline-offset: 2px;
     }
     @media (prefers-reduced-motion: reduce) {
-      .ck-terminos-caja { animation: none !important; }
+      .ck-terminos-caja, .ck-terminos-caja::after { animation: none !important; }
     }
 
     .ck-terminos {

@@ -31,20 +31,25 @@
     '  display:flex; align-items:center; justify-content:center;',
     '  width:56px; height:56px; border-radius:50%;',
     '  background:#25D366; color:#fff; text-decoration:none;',
-    '  box-shadow:0 6px 22px rgba(0,0,0,0.45), 0 0 0 rgba(37,211,102,0.5);',
-    '  animation:wa-bubble-pulse 2.6s ease-out infinite;',
+    '  box-shadow:0 6px 22px rgba(0,0,0,0.45);',
     '  transition:transform .2s ease, background .2s ease;',
     '}',
     '.wa-bubble:hover{ background:#1fbe5b; transform:scale(1.06); }',
     '.wa-bubble svg{ width:32px; height:32px; }',
     /* En páginas con barra inferior fija, subimos la burbuja para no taparla */
     '.wa-bubble.has-bottom-nav{ bottom:76px; }',
+    /* El pulso: un círculo verde detrás que crece y se desvanece (escala y
+       opacidad). Antes era la sombra que se agrandaba, y el celular tenía
+       que redibujarla en cada cuadro; así se ve igual y no cuesta nada. */
+    '.wa-bubble::before{ content:""; position:absolute; inset:0; border-radius:50%;',
+    '  background:rgba(37,211,102,0.45); z-index:-1; pointer-events:none;',
+    '  animation:wa-bubble-pulse 2.6s ease-out infinite; }',
     '@keyframes wa-bubble-pulse{',
-    '  0%{ box-shadow:0 6px 22px rgba(0,0,0,0.45), 0 0 0 0 rgba(37,211,102,0.45); }',
-    '  70%{ box-shadow:0 6px 22px rgba(0,0,0,0.45), 0 0 0 16px rgba(37,211,102,0); }',
-    '  100%{ box-shadow:0 6px 22px rgba(0,0,0,0.45), 0 0 0 0 rgba(37,211,102,0); }',
+    '  0%{ transform:scale(1); opacity:1; }',
+    '  70%{ transform:scale(1.57); opacity:0; }',
+    '  100%{ transform:scale(1.57); opacity:0; }',
     '}',
-    '@media (prefers-reduced-motion:reduce){ .wa-bubble{ animation:none; } }'
+    '@media (prefers-reduced-motion:reduce){ .wa-bubble::before{ animation:none; opacity:0; } }'
   ].join('\n');
   document.head.appendChild(css);
 

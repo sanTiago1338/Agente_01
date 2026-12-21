@@ -225,6 +225,11 @@
     let pedido = false;
     function apartar() {
       pedido = false;
+      // En casi todas las páginas no hay nada marcado: no se mide nada
+      if (!document.querySelector('[data-sin-tenido]')) {
+        if (caja.classList.contains('apartado')) caja.classList.remove('apartado');
+        return;
+      }
       // Dónde está el botón en su lugar de siempre: offsetLeft/offsetTop
       // no cuentan el corrimiento. Medirlo ya corrido lo hacía volver,
       // taparlo otra vez y correrse de nuevo, sin parar.

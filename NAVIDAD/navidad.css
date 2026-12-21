@@ -426,7 +426,13 @@ html.navidad .hero-tag--new {
 html.fx-quieto .nv-cielo,
 html.fx-quieto .nv-cielo *,
 html.fx-quieto .nv-nieve *,
-html.fx-quieto .nv-barra * { animation-play-state: paused !important; }
+html.fx-quieto .nv-barra *,
+/* El dorado del título de ofertas, su esfera y el destello de los logos:
+   seguían moviéndose detrás de la ventana y la hacían esmerilar todo de
+   nuevo en cada cuadro (el carrito abierto iba a 42 cuadros en la compu) */
+html.fx-quieto .ofertas-title,
+html.fx-quieto .ofertas-title::after,
+html.fx-quieto :is(.nav-marca, .nav-logo, .header-logo, .pie-logo, .pay-header a, header a.logo)::after { animation-play-state: paused !important; }
 html.fx-liviano .nv-copo:nth-child(2n) { display: none; }
 html.fx-liviano .nv-aurora,
 html.fx-liviano .nv-estrellas,

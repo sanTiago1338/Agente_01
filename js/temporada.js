@@ -137,16 +137,28 @@
   // Una ventana está abierta si alguna de estas se ve
   const VENTANAS = '.modal-overlay, .tu-fondo';
   let pendiente = 0;
+  let reintentos = 0;
   function revisar() {
     pendiente = 0;
+    let apareciendo = false;
     const abierta = [...document.querySelectorAll(VENTANAS)].some(v => {
       const s = getComputedStyle(v);
-      return s.display !== 'none' && s.visibility !== 'hidden' && parseFloat(s.opacity || '1') > 0.05;
+      if (s.display === 'none' || s.visibility === 'hidden') return false;
+      if (parseFloat(s.opacity || '1') <= 0.05) { apareciendo = true; return false; }
+      return true;
     });
     raiz.classList.toggle('fx-quieto', abierta);
+    // Una ventana que recién se abre aparece desde transparente (la del
+    // perfil, por ejemplo): en el primer cuadro no cuenta como abierta y,
+    // sin otro cambio, no se volvía a mirar y el fondo seguía moviéndose
+    // detrás. Se vuelve a mirar cuando terminó de aparecer (unas veces).
+    if (apareciendo && !abierta && reintentos < 4) {
+      reintentos++;
+      setTimeout(() => { if (!pendiente) pendiente = requestAnimationFrame(revisar); }, 300);
+    }
   }
   function vigilar() {
-    new MutationObserver(() => { if (!pendiente) pendiente = requestAnimationFrame(revisar); })
+    new MutationObserver(() => { reintentos = 0; if (!pendiente) pendiente = requestAnimationFrame(revisar); })
       .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
     revisar();
   }

@@ -642,6 +642,9 @@ html:not(.tenido) .header-logo { text-shadow: none; }
   .etiqueta-vidrio-desc, .etiqueta-vidrio-agotado, .etiqueta-vidrio-oro,
   .btn-wa, .btn-primary, .btn-modal, .btn-tienda, .wa-bubble,
   .plan-comprar, .ck-pagar, .btn-comprar, .pkg-tab,
+  /* Los paquetes de la ventana de un juego: eran 26 vidrios esmerilando
+     el vidrio de la ventana, lo que más costaba en el celular */
+  .pkg-card, .pkg-res-ico,
   .pl-incluye, .cr-pasos span, .cr-cant, .cr-editar, .cr-total, .app-aviso-si {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -674,3 +677,11 @@ html:not(.tenido) .header-logo { text-shadow: none; }
 .bottom-nav .nav-item .nav-icon svg {
   filter: drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 5px rgba(255,255,255,.8));
 }
+
+/* Con una ventana abierta (ficha, carrito, perfil, la de un juego) lo que
+   queda detrás se queda quieto: si algo se mueve atrás, el vidrio de la
+   ventana tiene que volver a esmerilar toda la pantalla en cada cuadro.
+   La clase fx-quieto la pone js/temporada.js. Acá: el brillo que cruza
+   las etiquetas de descuento (48 a la vez) y el pulso de la burbuja. */
+html.fx-quieto .oferta-desc::after,
+html.fx-quieto .wa-bubble::before { animation-play-state: paused !important; }

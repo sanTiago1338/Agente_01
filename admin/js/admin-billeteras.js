@@ -321,6 +321,14 @@ async function cargar() {
     await pintarRecargas();
     pintarPerfiles();
     if (!CAR.id) pintarCarga();
+    // Llegó desde Clientes ("Saldo"): ese cliente, ya elegido
+    if (pendienteWa) {
+      const wa = pendienteWa;
+      pendienteWa = null;
+      const p = PERFILES.find(x => String(x.whatsapp) === String(wa));
+      if (p) cargarA(p.id);
+      else { $('biTel').value = String(wa).replace(/^591/, ''); CAR = { id: null, modo: 'sumar', hecho: null }; pintarCarga(); }
+    }
   } catch (e) {
     const falta = e.code === 'PGRST202' || /could not find the function|does not exist/i.test(e.message || '');
     $('biRecargas').innerHTML = `<div class="bi-vacio">${falta
@@ -737,6 +745,15 @@ $('biTel').addEventListener('keydown', e => {
 document.addEventListener('vista-cambiada', e => {
   if (e.detail.vista === 'billeteras') cargar();
 });
+
+// Desde otra sección (Clientes → "Saldo"): abre Billeteras con ese
+// WhatsApp ya elegido en "Cargar o descontar saldo"
+let pendienteWa = null;
+window.billeteraCargarA = wa => {
+  pendienteWa = String(wa || '').replace(/\D/g, '');
+  if (window.abrirVistaAdmin) window.abrirVistaAdmin('billeteras');
+  else location.hash = '#billeteras';
+};
 // Si entraste directo a #billeteras
 if (location.hash === '#billeteras') cargar();
 

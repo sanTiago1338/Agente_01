@@ -1407,24 +1407,24 @@
 
   </style>
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261217015405">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261220234909">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261217015405">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261220234909">
   <!-- Acabado premium de las tarjetas, todo el año (css/premium.css): solo colores, sombras y reflejos -->
-  <link rel="stylesheet" href="css/premium.css?v=20261217015405">
+  <link rel="stylesheet" href="css/premium.css?v=20261220234909">
   <!-- Efectos (js/efectos.js): nieve al comprar, inclinación 3D al pasar el puntero, el carrito que salta -->
-  <script src="js/efectos.js?v=20261217015405" defer></script>
+  <script src="js/efectos.js?v=20261220234909" defer></script>
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261217015405">
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261220234909">
   <!-- Mariposas y pétalos que flotan (js/mariposas.js): una capa suelta, sin clics -->
-  <script src="js/mariposas.js?v=20261217015405" defer></script>
-  <script src="js/barra-vidrio.js?v=20261217015405" defer></script>
+  <script src="js/mariposas.js?v=20261220234909" defer></script>
+  <script src="js/barra-vidrio.js?v=20261220234909" defer></script>
   <!-- El registro del cliente: usuario y WhatsApp (botón "Usuario") -->
-  <script src="js/usuario.js?v=20261217015405" defer></script>
+  <script src="js/usuario.js?v=20261220234909" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
-  <script src="js/temporada.js?v=20261217015405"></script>
+  <script src="js/temporada.js?v=20261220234909"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261217015405"></script>
+  <script src="js/tenido.js?v=20261220234909"></script>
 </head>
 <body>
 
@@ -1526,7 +1526,7 @@
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261217015405" data-activa="juegos"></script>
+  <script src="js/barra-abajo.js?v=20261220234909" data-activa="juegos"></script>
 
   <!-- MODAL -->
   <div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
@@ -1841,7 +1841,51 @@
       el.parentElement.querySelectorAll('.pay-method').forEach(c => c.classList.remove('selected'));
       el.classList.add('selected');
     }
-    function comprarAhora() {
+    // ---- La recarga como pedido (supabase/37-recargas-de-juegos.sql) ----
+    // Se arma en la base, con el precio de la base: el navegador solo dice
+    // qué juego, qué paquete y el ID. Así entra a Ventas como cualquier
+    // pedido, se puede pagar con el saldo del perfil y el precio no se
+    // puede tocar desde el link. Devuelve { token } o { error }; null si
+    // no hubo forma de hablar con la base (entonces va el camino de antes).
+    async function crearPedidoJuego(pkg, datos) {
+      try {
+        const base = document.baseURI;
+        const [{ sb }, prueba] = await Promise.all([
+          import(new URL('js/supabase-base.js', base).href),
+          import(new URL('js/modo-prueba.js', base).href).catch(() => null)
+        ]);
+        const tu = window.tiagoUsuario && window.tiagoUsuario.datos && window.tiagoUsuario.datos();
+        let wa = tu ? tu.whatsappCompleto : '';
+        if (!wa) { try { wa = (localStorage.getItem('tiago-whatsapp') || '').replace(/\D/g, ''); } catch (e) { /* nada */ } }
+        const clave = prueba && prueba.clavePrueba ? prueba.clavePrueba() : null;
+        const { data, error } = await sb.rpc('crear_pedido_juego', {
+          p_juego:    CURRENT_GAME.id,
+          p_grupo:    pkg.tab || '',
+          p_paquete:  pkg.label || '',
+          p_id:       datos.id || null,
+          p_servidor: datos.servidor || null,
+          p_correo:   datos.correo || null,
+          p_nombre:   tu ? tu.usuario : '',
+          p_whatsapp: wa || '',
+          ...(clave ? { p_prueba: clave } : {})
+        });
+        if (error) {
+          // Lo que la base explica (un ID mal escrito, un paquete que ya no
+          // está) se le dice al cliente; lo demás, camino de antes
+          return /^(22023|54000)$/.test(error.code || '') ? { error: error.message } : null;
+        }
+        const fila = Array.isArray(data) ? data[0] : data;
+        if (!fila || !fila.token) return null;
+        // Con la sesión del perfil abierta, la recarga queda en su perfil
+        import(new URL('js/historial.js', base).href).then(h => h.ligarCompra(fila.token)).catch(() => {});
+        return { token: fila.token };
+      } catch (e) {
+        console.warn('Recarga como pedido no disponible:', e && e.message);
+        return null;
+      }
+    }
+
+    async function comprarAhora() {
       if (!CURRENT_GAME) return;
       const selPkg = document.querySelector('.pkg-card.selected');
       if (!selPkg) return;
@@ -1898,6 +1942,22 @@
         return;
       }
 
+      // Primero, como pedido de verdad: a la página de pago de ese pedido
+      const btn = document.getElementById('btnComprar');
+      const textoBoton = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Preparando tu pedido…'; }
+      const pedido = await crearPedidoJuego(p, needsAccount ? { correo: accountEmail }
+        : needsServerId ? { id: playerId, servidor: serverId }
+        : idLabel === 'Correo' ? { correo: playerId }
+        : { id: playerId });
+      if (pedido && pedido.token) {
+        window.location.href = `pagar-qr.html#t=${pedido.token}`;
+        return;
+      }
+      if (btn) { btn.disabled = false; btn.textContent = textoBoton; }
+      if (pedido && pedido.error) { alert(pedido.error); return; }
+
+      // Sin conexión con la base: el camino de antes (el pedido por WhatsApp)
       const detail = needsServerId
         ? `[ID: ${playerId} | Servidor: ${serverId}]`
         : `[${idLabel}: ${playerId}]`;
@@ -2212,7 +2272,7 @@
     );
   </script>
 
-  <script src="wa-bubble.js?v=20261217015405" defer></script>
-  <script src="bg-burbujas.js?v=20261217015405" defer></script>
+  <script src="wa-bubble.js?v=20261220234909" defer></script>
+  <script src="bg-burbujas.js?v=20261220234909" defer></script>
 </body>
 </html>

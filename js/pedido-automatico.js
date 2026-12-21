@@ -30,6 +30,7 @@
 
 import { sb } from './supabase-base.js';
 import { clavePrueba } from './modo-prueba.js';
+import { ligarCompra } from './historial.js';
 
 // Cada cuánto se le pregunta a la base si ya confirmaron el pago.
 // 4 segundos es un equilibrio: más rápido no aporta nada (el pago lo
@@ -125,6 +126,9 @@ export async function crearCompra(lineas, cliente = {}) {
     // Se recuerda con la huella del carrito, no con un producto: así al
     // volver se sabe si el carrito de ahora es el mismo de antes.
     recordar(compra.token, huellaDeCarrito(lineas));
+    // Con la sesión del perfil abierta, la compra queda en su perfil
+    // (supabase/34-compras-en-el-perfil.sql): la ve en cualquier celular
+    ligarCompra(compra.token);
     return compra;
 
   } catch (e) {
@@ -213,7 +217,11 @@ export function resumirCompra(compra) {
     entregadas,
     faltan: lineas.length - entregadas.length,
     numero: compra.numero,
-    total:  compra.total
+    total:  compra.total,
+    // Recarga de juego (supabase/37-recargas-de-juegos.sql): no hay cuenta
+    // que mostrar, la recarga la hace la tienda a mano
+    juego:  lineas.every(l => l.juego === true),
+    pideClave: lineas.some(l => l.pide_clave === true)
   };
 }
 

@@ -247,6 +247,9 @@ css.textContent = `
   .ini-tabla .t { color: var(--tinta-tenue); white-space: nowrap; }
   .ini-tabla th.b { text-align: right; }
   .ini-combo { font-size: 11px; }
+  /* En el celular más angosto "combo" va debajo del monto: al lado, la
+     columna no entraba y la pantalla se corría de costado */
+  @media (max-width: 480px) { .ini-combo { display: block; line-height: 1.1; } }
 
   .ini-vacio { padding: 26px 8px; text-align: center; color: var(--tinta-suave); font-size: 13.5px; }
   .ini-vacio b { display: block; color: var(--tinta); font-size: 14.5px; margin-bottom: 3px; }

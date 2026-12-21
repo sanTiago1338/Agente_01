@@ -119,6 +119,9 @@ function dibujar(saldo) {
   if (btn) btn.addEventListener('click', pagar);
 }
 
+// La compra es una recarga de juego (supabase/37): se hace a mano
+let esJuego = false;
+
 async function pagar({ sinPreguntar = false } = {}) {
   const tu = usuario();
   if (pagando || !tu || !token) return;
@@ -143,7 +146,9 @@ async function pagar({ sinPreguntar = false } = {}) {
     tu.refrescar().catch(() => {});
     marcarPagadoConSaldo();
     tarjeta.innerHTML = `<span class="pp-saldo-cab">${ICONO}Mi billetera</span>
-      <p><b>¡Pagado con tu saldo!</b> Te quedan ${bs(r.saldo)}.${r.sin_stock ? ' Uno de los productos se agotó: te lo mandamos por WhatsApp.' : ''}</p>`;
+      <p><b>¡Pagado con tu saldo!</b> Te quedan ${bs(r.saldo)}.${!r.sin_stock ? ''
+        : esJuego ? ' Estamos haciendo tu recarga: en 5 a 30 minutos la tenés en tu juego.'
+        : ' Uno de los productos se agotó: te lo mandamos por WhatsApp.'}</p>`;
     // Que la página pregunte ya por el pedido, sin esperar su vuelta
     const consultar = document.getElementById('btnConsultar');
     if (consultar && typeof window.consultarEstado === 'function') window.consultarEstado(consultar);
@@ -162,6 +167,7 @@ async function alPintar(e) {
   if (compra && compra.metodo === 'saldo') marcarPagadoConSaldo();
   const tu = usuario();
   const lineas = (compra && compra.lineas) || [];
+  esJuego = lineas.length > 0 && lineas.every(l => l.juego === true);
   const espera = lineas.filter(l => l.estado === 'esperando_pago');
   if (!t || !tu || !tu.sesion() || compra.prueba || !espera.length) {
     if (!pagando) esconder();

@@ -924,19 +924,19 @@
 
   </style>
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261217015405">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261220234909">
   <!-- Los accesos de la cuenta entregada (css/accesos.css): los mismos de Mis compras -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261217015405">
+  <link rel="stylesheet" href="css/accesos.css?v=20261220234909">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261217015405">
-  <script src="js/barra-vidrio.js?v=20261217015405" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261220234909">
+  <script src="js/barra-vidrio.js?v=20261220234909" defer></script>
   <!-- El usuario registrado (js/usuario.js), para que el pedido salga a su
        nombre. Sin la ventana: acá no se interrumpe a nadie que está pagando. -->
-  <script src="js/usuario.js?v=20261217015405" defer data-ventana="no"></script>
+  <script src="js/usuario.js?v=20261220234909" defer data-ventana="no"></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
-  <script src="js/temporada.js?v=20261217015405"></script>
+  <script src="js/temporada.js?v=20261220234909"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261217015405"></script>
+  <script src="js/tenido.js?v=20261220234909"></script>
 </head>
 <body>
 
@@ -1223,7 +1223,7 @@
       <!-- Boton Ya Pague -->
       <!-- Arranca oculto: aparece solo si falta stock (la cuenta no llega
            sola en esta página) o si no se puede saber. Ver mostrarYaPague(). -->
-      <a href="#" id="btnYaPague" onclick="irAWhatsApp(event)" style="
+      <a href="#" id="btnYaPague" data-sin-tenido onclick="irAWhatsApp(event)" style="
         display:none; align-items:center; justify-content:center; gap:0.6rem;
         width:100%; padding:1rem; margin-bottom:0.5rem;
         background:linear-gradient(135deg,#25D366,#128C7E); color:white;
@@ -1934,6 +1934,9 @@
     const sinStock  = r.estado === 'sin_stock';
     // Lo dimos de baja desde el panel: no hay nada que esperar ni que pagar.
     const cancelado = r.estado === 'cancelado';
+    // Una recarga de juego: no hay cuenta que entregar, la hacemos a mano
+    // (para el sistema, pagada y sin entregar es "sin_stock")
+    const esJuego   = !!r.juego;
 
     $('pedidoEsperando').style.display = esperando ? 'block' : 'none';
     $('pedidoEntregado').style.display = listo     ? 'block' : 'none';
@@ -1974,6 +1977,10 @@
         ? 'Pasó bastante tiempo desde que armaste este pedido. ' +
           fuerte('Si ya pagaste, mandanos el comprobante por WhatsApp') +
           ' y te lo entregamos igual.'
+        : esJuego
+          ? fuerte('Tu recarga la hacemos nosotros') + ' apenas veamos tu pago, en 5 a 30 minutos. ' +
+            fuerte('Tocá YA PAGUÉ y mandanos tu comprobante por WhatsApp') +
+            (r.pideClave ? ': ahí también te pedimos la contraseña de tu cuenta del juego.' : '.')
         : !hayEntregaAlInstante()
           // Ninguna tiene stock: se dice derecho.
           ? fuerte('No hay cuentas subidas por el momento') +
@@ -2004,6 +2011,8 @@
       if (latido) {
         latido.textContent = vencido
           ? 'Seguimos atentos a tu pedido'
+          : esJuego
+            ? 'Te avisamos apenas esté hecha'
           : hayEntregaAlInstante()
             ? 'Revisando cada pocos segundos…'
             : 'Si conseguimos una antes, te aparece acá';
@@ -2017,7 +2026,19 @@
     //
     // Pero cuando HAY stock su cuenta va a aparecer en esta misma pantalla,
     // y echarlo seria sacarlo justo del lugar donde le llega lo que compro.
-    if (esperando && hayEntregaAlInstante()) apagarReloj();
+    if (esperando && hayEntregaAlInstante() && !esJuego) apagarReloj();
+    // Pagada: con una recarga, el recuadro dice que la estamos haciendo
+    if (sinStock) {
+      const caja = $('pedidoSinStock');
+      const texto = caja && caja.querySelector('.pp-res-texto');
+      if (texto) texto.textContent = esJuego
+        ? 'Estamos haciendo tu recarga: en 5 a 30 minutos la tenés en tu juego. Te avisamos por WhatsApp.'
+        : 'Justo se nos agotó este producto. Te la mandamos por WhatsApp apenas la tengamos, hoy mismo. Tu pago está registrado.';
+      const wa = caja && caja.querySelector('.pp-btn-wa');
+      if (wa) wa.href = 'https://wa.me/59157707335?text=' + encodeURIComponent(esJuego
+        ? `Hola, ya pagué mi recarga (pedido #${r.numero})`
+        : 'Hola, ya pagué mi pedido y espero mi cuenta');
+    }
     if (listo || sinStock) {
       apagarReloj();
       avisarArriba(listo, r);
@@ -2049,14 +2070,17 @@
 
     // Entregada a mano (sin datos guardados): no hay accesos que mostrar
     $('pedidoProducto').textContent = !conAlguna
-      ? 'Tu pedido te lo entregamos por WhatsApp.'
+      ? (r.juego ? '¡Tu recarga ya está hecha! Entrá a tu juego y fijate.' : 'Tu pedido te lo entregamos por WhatsApp.')
       : r.faltan > 0
         ? 'Parte de tu pedido ya fue entregada. Estos son tus accesos:'
         : 'Tu pedido fue entregado automáticamente. Estos son tus accesos:';
 
     // Cada cuenta en su tarjeta oscura, con sus botones de copiar y el ojo
     // para la contraseña (js/accesos.js, el mismo dibujo de Mis compras)
-    $('pedidoCreds').innerHTML = htmlDeCuentas(r.entregadas);
+    // Una recarga no tiene cuenta que mostrar: la tarjeta de accesos sobra
+    $('pedidoCreds').innerHTML = r.juego ? '' : htmlDeCuentas(r.entregadas);
+    const cajaAccesos = document.querySelector('#pedidoEntregado .pp-accesos');
+    if (cajaAccesos) cajaAccesos.style.display = r.juego ? 'none' : '';
 
     // Sin datos en pantalla no hay nada que copiar: el botón sobra y
     // encima haría dudar de si copió algo.
@@ -2081,7 +2105,8 @@
     }
 
     // El navegador lo resalta en la pestana aunque el cliente este en otra app
-    document.title = r.entregadas.length > 1
+    document.title = r.juego ? 'Tu recarga está hecha - Tiago Store'
+      : r.entregadas.length > 1
       ? 'Tus cuentas están listas - Tiago Store'
       : 'Tu cuenta está lista - Tiago Store';
   }
@@ -2122,10 +2147,10 @@
       ? (!r.entregadas.some(conDatos)
            // Entregado a mano: mandarlo a mirar abajo seria mandarlo a un
            // recuadro que no tiene su cuenta.
-           ? 'Pago confirmado. Te lo entregamos por WhatsApp'
+           ? (r.juego ? 'Pago confirmado. Tu recarga está hecha' : 'Pago confirmado. Te lo entregamos por WhatsApp')
            : r.entregadas.length > 1 ? 'Pago confirmado. Tus cuentas están abajo'
                                      : 'Pago confirmado. Tu cuenta está abajo')
-      : 'Pago recibido. Te contactamos por WhatsApp';
+      : (r.juego ? 'Pago recibido. Estamos haciendo tu recarga' : 'Pago recibido. Te contactamos por WhatsApp');
   }
 
   // Los botones de cada dato: copiar y el ojo de la contraseña
@@ -2248,6 +2273,8 @@
       name: l.producto, price: (Number(l.precio) || 0) + (Number(l.descuento) || 0), qty: 1,
       // Los días que se le prometieron (menos que el plan si estaba rebajado)
       dias: Number(l.dias) || null, diasPlan: Number(l.dias_plan) || null,
+      // Recarga con cuenta del juego: el chat le pide la contraseña
+      ...(l.pide_clave ? { needsPassword: true } : {}),
       ...(desdeCarrito ? {
         fid: l.producto_id,
         needsEmail:    !!desdeCarrito.needsEmail,
@@ -2368,8 +2395,8 @@
 
   <!-- "Pagar con mi saldo": con perfil y saldo, se paga con un toque y se
        entrega al instante (supabase/31-perfiles-y-billetera.sql) -->
-  <script type="module" src="js/pagar-con-saldo.js?v=20261217015405"></script>
+  <script type="module" src="js/pagar-con-saldo.js?v=20261220234909"></script>
 
-  <script src="bg-burbujas.js?v=20261217015405" defer></script>
+  <script src="bg-burbujas.js?v=20261220234909" defer></script>
 </body>
 </html>

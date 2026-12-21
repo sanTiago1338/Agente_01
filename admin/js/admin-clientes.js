@@ -3,23 +3,26 @@
 // ============================================================
 // Quién te compra, por WhatsApp: una fila por número.
 //
-//   · Los REGISTRADOS: los que dejaron su usuario y su WhatsApp en la
-//     ventana de la tienda (js/usuario.js), aunque todavía no compraron.
-//   · Los que COMPRARON sin registrarse: el WhatsApp que dejaron al pagar.
+//   · Los que tienen PERFIL (usuario y contraseña, js/usuario.js), con su
+//     saldo, aunque todavía no compraron.
+//   · Los que COMPRARON sin perfil: el WhatsApp que dejaron al pagar.
+//   · Los del REGISTRO VIEJO (antes de los perfiles, sin contraseña) que
+//     no crearon su perfil: quedan como contactos.
 //
 // De cada uno: cuántas compras, cuánto gastó, la última compra y cómo
 // está su suscripción (activa, vence en X días, vencida). Tocando la
 // fila se abre el detalle con todos sus pedidos.
 //
 // Los datos los arma la base en una sola llamada, clientes_panel() (ver
-// supabase/26-registro-de-clientes.sql): junta los pedidos por WhatsApp
+// supabase/36-clientes-con-perfil.sql): junta los pedidos por WhatsApp
 // aunque estén escritos distinto ("71234567", "+591 7123 4567"), y una
 // suscripción que se renovó cuenta por la renovación, no como vencida.
 // Las compras de prueba no cuentan.
 //
 // Se puede: buscar, filtrar, ordenar, escribirle por WhatsApp, copiar
-// el número, borrar el registro (sus compras no se tocan) y exportar la
-// lista a Excel (CSV).
+// el número, ir a cargarle o descontarle saldo (Billeteras), borrar a
+// uno del registro viejo (sus compras no se tocan) y exportar la lista a
+// Excel (CSV).
 // ============================================================
 
 import { sbAdmin } from '../../js/supabase-config.js';
@@ -83,6 +86,7 @@ css.textContent = `
   }
   .cl-chip.reg      { background: #ecfdf3; color: #15803d; }
   .cl-chip.noreg    { background: #f3f4f6; color: #6b7280; }
+  .cl-chip.viejo    { background: #f3f4f6; color: #6b7280; font-weight: 600; }
   .cl-chip.activa   { background: #ecfdf3; color: #15803d; }
   .cl-chip.porvencer{ background: #fffbeb; color: #b45309; }
   .cl-chip.vencida  { background: #fdf2f8; color: #db2777; }
@@ -178,6 +182,7 @@ const ICO = {
   wa:     '<svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.9 7.1L3 20l1.4-4.9A8.4 8.4 0 1 1 21 11.5z"/></svg>',
   copiar: '<svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   borrar: '<svg class="ico"><use href="#i-borrar"/></svg>',
+  saldo:  '<svg class="ico"><use href="#i-billetera"/></svg>',
   bajar:  '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
   actualizar: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
   personas: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
@@ -187,9 +192,9 @@ $('vistaClientes').innerHTML = `
   <div class="cl-wrap">
     <section class="resumen" aria-label="Resumen de clientes">
       <button type="button" class="metrica" data-filtro="registrados">
-        <div class="metrica-n" id="clMReg">–</div><div class="metrica-l">Registrados</div></button>
+        <div class="metrica-n" id="clMReg">–</div><div class="metrica-l">Con perfil</div></button>
       <button type="button" class="metrica" data-filtro="sin-registro">
-        <div class="metrica-n info" id="clMSin">–</div><div class="metrica-l">Compraron sin registrarse</div></button>
+        <div class="metrica-n info" id="clMSin">–</div><div class="metrica-l">Compraron sin perfil</div></button>
       <button type="button" class="metrica" data-filtro="activas">
         <div class="metrica-n ok" id="clMAct">–</div><div class="metrica-l">Con suscripción activa</div></button>
       <button type="button" class="metrica" data-filtro="por-vencer">
@@ -201,13 +206,15 @@ $('vistaClientes').innerHTML = `
     <section class="herramientas">
       <div class="buscador" id="clCajaBuscar">
         <span class="lupa"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-        <input type="search" id="clBuscar" placeholder="Buscar por nombre, usuario o WhatsApp…" autocomplete="off">
+        <input type="search" id="clBuscar" placeholder="Buscar por nombre, usuario del perfil o WhatsApp…" autocomplete="off">
         <button class="limpiar" id="clLimpiar" type="button" aria-label="Limpiar búsqueda">✕</button>
       </div>
       <select id="clFiltro" aria-label="Filtrar clientes">
         <option value="">Todos los clientes</option>
-        <option value="registrados">Registrados</option>
-        <option value="sin-registro">Compraron sin registrarse</option>
+        <option value="registrados">Con perfil</option>
+        <option value="con-saldo">Con saldo</option>
+        <option value="sin-registro">Compraron sin perfil</option>
+        <option value="viejo">Registro viejo (sin perfil)</option>
         <option value="activas">Con suscripción activa</option>
         <option value="por-vencer">Por vencer (${POR_VENCER} días)</option>
         <option value="vencidas">Con suscripción vencida</option>
@@ -217,7 +224,8 @@ $('vistaClientes').innerHTML = `
         <option value="gastado">Más gastado</option>
         <option value="compras">Más compras</option>
         <option value="vence">Vence primero</option>
-        <option value="registro">Recién registrados</option>
+        <option value="registro">Perfiles nuevos</option>
+        <option value="saldo">Más saldo</option>
         <option value="nombre">Nombre (A-Z)</option>
       </select>
       <button class="btn btn-fantasma" id="clExportar" type="button">${ICO.bajar}Exportar a Excel</button>
@@ -299,7 +307,7 @@ function telLindo(wa) {
 
 const sinTildes = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-/** Cómo se lo llama: el usuario del registro, o el nombre de su último pedido */
+/** Cómo se lo llama: el usuario de su perfil, o el nombre de su último pedido */
 const nombreDe = c => c.usuario || c.nombre || '';
 const primerNombre = c => (nombreDe(c).trim().split(/\s+/)[0] || '');
 
@@ -377,7 +385,7 @@ async function cargar() {
       <div class="emo">${ICO.personas}</div>
       <h3>${falta ? 'Falta preparar la base' : 'No se pudieron leer los clientes'}</h3>
       <p>${falta
-        ? 'Corré <code>supabase/26-registro-de-clientes.sql</code> en Supabase → SQL Editor y tocá Actualizar.'
+        ? 'Corré <code>supabase/36-clientes-con-perfil.sql</code> en Supabase → SQL Editor y tocá Actualizar.'
         : escapar(error.message)}</p></div></td></tr>`;
     $('clPaginacion').innerHTML = '';
     console.error('Clientes:', error);
@@ -390,6 +398,7 @@ async function cargar() {
       ...c,
       gastado: Number(c.gastado || 0),
       compras: Number(c.compras || 0),
+      saldo:   c.usuario ? Number(c.saldo || 0) : null,
       _sub: sub,
       _busca: sinTildes([c.usuario, c.nombre, c.whatsapp, String(c.whatsapp || '').slice(3)].join(' '))
     };
@@ -418,7 +427,9 @@ function esqueletos() {
 // ============================================================
 const FILTROS = {
   'registrados':  c => !!c.usuario,
+  'con-saldo':    c => !!c.usuario && c.saldo > 0,
   'sin-registro': c => !c.usuario && c.compras > 0,
+  'viejo':        c => !!c.registro_viejo,
   'activas':      c => c._sub.activas > 0,
   'por-vencer':   c => c._sub.porVencer > 0,
   'vencidas':     c => c._sub.vencidas > 0
@@ -454,6 +465,7 @@ function visibles() {
     compras:  (a, b) => b.compras - a.compras || b.gastado - a.gastado,
     vence:    (a, b) => a._sub.orden - b._sub.orden,
     registro: (a, b) => tiempo(b.registrado_en) - tiempo(a.registrado_en),
+    saldo:    (a, b) => (b.saldo ?? -1) - (a.saldo ?? -1) || b.gastado - a.gastado,
     nombre:   (a, b) => (nombreDe(a) || '~').localeCompare(nombreDe(b) || '~', 'es')
   }[orden];
   return por ? [...lista].sort(por) : lista;
@@ -484,7 +496,7 @@ function render() {
       <h3>${CLIENTES.length ? 'Sin resultados' : 'Todavía no hay clientes'}</h3>
       <p>${CLIENTES.length
         ? (buscando ? `Nadie coincide con «${escapar(buscando)}».` : 'Probá con otro filtro.')
-        : 'Acá van a aparecer los que se registren en la tienda y los que compren dejando su WhatsApp.'}</p>
+        : 'Acá van a aparecer los que creen su perfil en la tienda y los que compren dejando su WhatsApp.'}</p>
       </div></td></tr>`;
     $('clPaginacion').innerHTML = '';
     return;
@@ -508,8 +520,10 @@ function fila(c) {
         <div class="cl-nombre"><span class="cl-flecha" aria-hidden="true">›</span>${nombre ? escapar(nombre) : '<span style="color:var(--tinta-tenue)">Sin nombre</span>'}</div>
         <div class="cl-sub">
           ${c.usuario
-            ? `<span class="cl-chip reg">Registrado</span>`
-            : `<span class="cl-chip noreg">Sin registrarse</span>`}
+            ? `<span class="cl-chip reg" title="Tiene perfil: ${escapar(c.usuario)}">Perfil · ${bs(c.saldo)}</span>`
+            : c.registro_viejo
+              ? `<span class="cl-chip viejo" title="Se anotó en el registro de antes de los perfiles y no creó su perfil">Registro viejo</span>`
+              : `<span class="cl-chip noreg">Sin perfil</span>`}
           ${otraLinea ? ` · ${otraLinea}` : ''}
         </div>
       </td>
@@ -529,7 +543,8 @@ function fila(c) {
         <a class="accion-btn wa" data-accion="wa" href="${enlaceWa(c)}" target="_blank" rel="noopener"
            title="Escribirle por WhatsApp" aria-label="Escribirle por WhatsApp">${ICO.wa}<span class="accion-txt">WhatsApp</span></a>
         <button class="accion-btn" type="button" data-accion="copiar" title="Copiar el número" aria-label="Copiar el número">${ICO.copiar}<span class="accion-txt">Copiar</span></button>
-        ${c.usuario ? `<button class="accion-btn peligro" type="button" data-accion="borrar" title="Borrar el registro" aria-label="Borrar el registro">${ICO.borrar}<span class="accion-txt">Borrar</span></button>` : ''}
+        ${c.usuario ? `<button class="accion-btn" type="button" data-accion="saldo" title="Cargarle o descontarle saldo (Billeteras)" aria-label="Cargarle o descontarle saldo">${ICO.saldo}<span class="accion-txt">Saldo</span></button>` : ''}
+        ${c.registro_viejo ? `<button class="accion-btn peligro" type="button" data-accion="borrar" title="Borrarlo del registro viejo" aria-label="Borrarlo del registro viejo">${ICO.borrar}<span class="accion-txt">Borrar</span></button>` : ''}
       </td>
     </tr>
     ${abiertaAca ? `<tr class="cl-detalle"><td colspan="7">${detalle(c)}</td></tr>` : ''}`;
@@ -540,7 +555,10 @@ function detalle(c) {
   const peds = c.pedidos || [];
 
   const datos = [
-    ['Registrado', c.registrado_en ? fecha(c.registrado_en) : 'No'],
+    ...(c.usuario
+      ? [['Perfil', c.usuario], ['Saldo', bs(c.saldo)], ['Perfil creado', fecha(c.registrado_en)],
+         ['Último ingreso', c.ultimo_ingreso ? fecha(c.ultimo_ingreso) : '—']]
+      : [['Perfil', c.registro_viejo ? 'No (está en el registro viejo)' : 'No']]),
     ['Primera compra', c.primera_compra ? fecha(c.primera_compra) : '—'],
     ['Compras', c.compras ? `${c.compras} · ${bs(c.gastado)}` : '0'],
     ['WhatsApp', telLindo(c.whatsapp)]
@@ -580,10 +598,12 @@ function detalle(c) {
               }).join('')}
             </tbody>
           </table>
-        </div>` : `<p style="margin:0;color:var(--tinta-suave);font-size:13px">Se registró y todavía no compró.</p>`}
+        </div>` : `<p style="margin:0;color:var(--tinta-suave);font-size:13px">${c.usuario
+          ? 'Creó su perfil y todavía no compró.' : 'Se anotó en el registro de antes y nunca compró.'}</p>`}
 
       <div class="cl-det-pie">
         <a class="btn btn-fantasma" href="${enlaceWa(c)}" target="_blank" rel="noopener">${ICO.wa}Escribirle por WhatsApp</a>
+        ${c.usuario ? `<button class="btn btn-fantasma" type="button" data-accion="saldo">${ICO.saldo}Cargar o descontar saldo</button>` : ''}
       </div>
     </div>`;
 }
@@ -630,18 +650,32 @@ async function copiar(texto) {
 
 async function borrarRegistro(c) {
   const quien = `${nombreDe(c) || 'este cliente'} (${telLindo(c.whatsapp)})`;
-  if (!confirm(`¿Borrar el registro de ${quien}?\n\nSus compras no se tocan. Si vuelve a la tienda, ` +
-               `su celular lo sigue teniendo guardado y no se le vuelve a preguntar.`)) return;
+  if (!confirm(`¿Borrar a ${quien} del registro viejo?\n\nSus compras no se tocan. ` +
+               `Es el registro de antes de los perfiles: si vuelve, crea su perfil en la tienda.`)) return;
 
   const { data, error } = await sbAdmin.from('clientes').delete().eq('whatsapp', c.whatsapp).select('whatsapp');
   if (error) { aviso(`No se pudo borrar: ${error.message}`, 'error'); return; }
   if (!data || data.length === 0) { aviso('No se borró: revisá que tu usuario sea admin.', 'error'); return; }
 
-  aviso('Registro borrado', 'ok');
+  aviso('Borrado del registro viejo', 'ok');
   cargar();
 }
 
+// A Billeteras, con el cliente ya elegido para cargarle o descontarle
+function irASaldo(c) {
+  if (window.billeteraCargarA) window.billeteraCargarA(c.whatsapp);
+  else location.hash = '#billeteras';
+}
+
 $('clCuerpo').addEventListener('click', e => {
+  // El botón de saldo del detalle abierto (está en su propia fila)
+  if (e.target.closest('tr.cl-detalle')) {
+    if (e.target.closest('[data-accion="saldo"]')) {
+      const c = CLIENTES.find(x => x.whatsapp === abierto);
+      if (c) irASaldo(c);
+    }
+    return;
+  }
   const tr = e.target.closest('tr.cl-fila');
   if (!tr) return;
   const c = CLIENTES.find(x => x.whatsapp === tr.dataset.wa);
@@ -651,6 +685,7 @@ $('clCuerpo').addEventListener('click', e => {
   if (btn) {
     if (btn.dataset.accion === 'copiar') copiar('+' + c.whatsapp);
     if (btn.dataset.accion === 'borrar') borrarRegistro(c);
+    if (btn.dataset.accion === 'saldo') irASaldo(c);
     return;   // el de WhatsApp es un enlace: se abre solo
   }
 
@@ -720,7 +755,7 @@ function exportar() {
   const numero = n => String(Number(n || 0).toFixed(2)).replace('.', ',');
 
   const filas = [
-    ['Cliente', 'Usuario registrado', 'Nombre en los pedidos', 'WhatsApp', 'Registrado el',
+    ['Cliente', 'Usuario del perfil', 'Saldo (Bs)', 'Nombre en los pedidos', 'WhatsApp', 'Perfil creado el',
      'Compras', 'Gastado (Bs)', 'Primera compra', 'Última compra',
      'Suscripción', 'Producto', 'Vence el', 'Pedidos']
   ];
@@ -729,6 +764,7 @@ function exportar() {
     filas.push([
       nombreDe(c),
       c.usuario || '',
+      c.usuario ? numero(c.saldo) : '',
       c.nombre || '',
       '+' + c.whatsapp,
       c.registrado_en ? fecha(c.registrado_en) : '',

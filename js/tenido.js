@@ -216,6 +216,40 @@
     alinear();
     window.addEventListener('load', alinear);
     window.addEventListener('resize', alinear);
+
+    // Si el botón redondo queda encima de un botón importante de la página
+    // (data-sin-tenido: "YA PAGUÉ" en pagar-qr.html), se corre a un
+    // costado hasta que ese botón se va de ahí. Se mira al desplazarse,
+    // una vez por cuadro.
+    const redondo = caja.querySelector('.tenido-boton');
+    let pedido = false;
+    function apartar() {
+      pedido = false;
+      // Dónde está el botón en su lugar de siempre: offsetLeft/offsetTop
+      // no cuentan el corrimiento. Medirlo ya corrido lo hacía volver,
+      // taparlo otra vez y correrse de nuevo, sin parar.
+      const b = {
+        left: caja.offsetLeft + redondo.offsetLeft,
+        top:  caja.offsetTop + redondo.offsetTop
+      };
+      b.right = b.left + redondo.offsetWidth;
+      b.bottom = b.top + redondo.offsetHeight;
+      let encima = false;
+      document.querySelectorAll('[data-sin-tenido]').forEach(el => {
+        if (encima || !el.offsetParent) return;          // oculto: no cuenta
+        const r = el.getBoundingClientRect();
+        encima = r.left < b.right + 6 && r.right > b.left - 6 &&
+                 r.top < b.bottom + 6 && r.bottom > b.top - 6;
+      });
+      caja.classList.toggle('apartado', encima);
+    }
+    const mirar = () => { if (!pedido) { pedido = true; requestAnimationFrame(apartar); } };
+    window.addEventListener('scroll', mirar, { passive: true });
+    window.addEventListener('resize', mirar);
+    window.addEventListener('load', mirar);
+    // El botón puede aparecer después (YA PAGUÉ sale cuando falta stock)
+    setInterval(() => { if (!document.hidden) mirar(); }, 1500);
+    mirar();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', armar);

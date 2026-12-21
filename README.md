@@ -93,7 +93,7 @@ deja guardar.
 | `js/panel-datos.js`, `js/panel-auth.js` | De dónde salen los datos y el login del panel |
 | `js/mapeo.js` | Traduce `precio_oferta` (base) ↔ `precioOferta` (front) |
 | `js/pedido-automatico.js` | El pedido y la espera de la confirmación |
-| `js/historial.js`, `js/stock-tienda.js` | Historial del cliente y stock visible en la tienda |
+| `js/historial.js`, `js/stock-tienda.js` | Historial del cliente (el de este celular y el de su perfil) y stock visible en la tienda |
 | `js/pedido-pendiente.js` | "Tenés un pedido esperando el pago → Ver QR", en la tienda y en Mis compras |
 | `js/modo-prueba.js` | El modo prueba de la tienda (lo abre "Probar la tienda" del panel, `admin/js/admin-prueba.js`) |
 | `js/usuario.js` | El perfil del cliente: la ventana de **Crear perfil** (usuario, contraseña y WhatsApp) e **Iniciar sesión** (usuario y contraseña), la sesión guardada en el navegador y los botones "Perfil" (punto verde si entró). Sale al agregar algo al carrito y es obligatoria al tocar Pagar |
@@ -140,6 +140,10 @@ correr de nuevo sin romper nada.
 | `31-perfiles-y-billetera.sql` | Perfiles con contraseña (bcrypt) y sesiones, el **saldo**, las recargas con foto del comprobante (bucket privado `comprobantes`), pagar con saldo y las funciones del panel (Billeteras) |
 | `32-avisos-de-billetera.sql` | Los avisos de Telegram de recargas y ventas con saldo, con su interruptor |
 | `33-cargar-saldo-a-mano.sql` | Billeteras → "Cargar o descontar saldo": buscar al cliente por WhatsApp y sumarle (como recarga o ajuste) o restarle saldo |
+| `34-compras-en-el-perfil.sql` | Las compras quedan en el perfil del cliente: entra con su usuario en cualquier celular y ve sus cuentas compradas (`ligar_compras`, `mis_compras_perfil`) |
+| `35-un-aviso-y-limpieza.sql` | Un solo aviso de Telegram por venta con saldo; cierra el registro viejo de clientes (`registrar_cliente`) |
+| `36-clientes-con-perfil.sql` | Clientes del panel con los perfiles: quién tiene perfil y cuánto saldo; el registro viejo queda como contactos |
+| `37-recargas-de-juegos.sql` | Las recargas de juegos son pedidos (`crear_pedido_juego`): precio de la base, entran a Ventas, se pagan con QR o saldo, y la entrega es a mano |
 | `functions/webhook-pago/` | La puerta para que la pasarela confirme sola |
 | `functions/telegram-boton/` | Recibe los toques de los botones de Telegram (solo con la clave y desde tu chat) |
 

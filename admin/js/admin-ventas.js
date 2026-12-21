@@ -1525,9 +1525,16 @@ async function anotarRecordatorio(clave) {
 
 // El cartel del estado. Con estados mezclados dice cuánto va entregado;
 // el color sigue siendo el de lo que falta, que es lo que te pide algo.
+// Una recarga de juego (supabase/37-recargas-de-juegos.sql): la entrega
+// es la recarga que hacés vos. Pagada y sin hacer es "sin_stock" para el
+// sistema, pero acá se dice lo que es.
+const esRecarga = L => L.length > 0 && L.every(o => !!o.juego_id);
+
 function cartelDe(c) {
   const L = c.lineas;
   const principal = estadoPrincipal(L);
+  if (esRecarga(L) && principal === 'sin_stock') return badgeEstado('sin_stock', 'Pagado · hacé la recarga');
+  if (esRecarga(L) && principal === 'esperando_pago') return badgeEstado('esperando_pago', 'Recarga · esperando pago');
   const mixto = new Set(L.map(o => o.estado)).size > 1;
   const entregadas = L.filter(o => o.estado === 'entregado');
   return mixto && entregadas.length
@@ -1578,16 +1585,16 @@ function pintarCompra(c) {
     // la compra cuando ya lo hiciste: si no, se queda en "Esperando" para
     // siempre, tapando la lista de lo que de verdad falta.
     acciones = `
-      <span class="vt-wa-only">Entrega por WhatsApp</span>
+      <span class="vt-wa-only">${esRecarga(L) ? 'Recarga a mano' : 'Entrega por WhatsApp'}</span>
       <button class="vt-mini" data-listo="${pend[0].id}"
-              title="Ya se lo entregaste por WhatsApp">Listo</button>
+              title="${esRecarga(L) ? 'Ya hiciste la recarga' : 'Ya se lo entregaste por WhatsApp'}">Listo</button>
       <button class="vt-mini no" data-cancelar="${pend[0].id}"
               title="Rechazar ${n > 1 ? 'esta compra' : 'este pedido'}">✕</button>`;
   } else if (entregadas.some(entregadoAMano)) {
     // Ya cerrada a mano: se dice cómo se entregó, porque no tiene
     // credenciales que mostrar abajo.
-    acciones = `<span class="vt-wa-only">${entregadas.every(entregadoAMano)
-      ? '✓ Entregado por WhatsApp' : '✓ Una parte por WhatsApp'}</span>`;
+    acciones = `<span class="vt-wa-only">${esRecarga(L) ? '✓ Recarga hecha'
+      : entregadas.every(entregadoAMano) ? '✓ Entregado por WhatsApp' : '✓ Una parte por WhatsApp'}</span>`;
   }
 
   // Cuántas salen solas al confirmar. Con una sola cuenta el botón ya lo
@@ -1689,8 +1696,10 @@ function pintarCompra(c) {
 
       ${sinStock.length ? `
         <div class="vt-cred" style="background:rgba(219,39,119,.06);color:#8f1616;font-family:inherit;">
-          <span>Pagó y no había cuentas libres${n > 1 ? ` de <strong>${escapar(nombreDeCompra(sinStock))}</strong>` : ''}.
-          Cargá stock y tocá <strong>Reintentar</strong>, o resolvelo por WhatsApp.</span>
+          ${esRecarga(sinStock)
+            ? `<span>Ya pagó. Hacé la recarga en el juego con los datos del pedido y tocá <strong>Listo</strong>.</span>`
+            : `<span>Pagó y no había cuentas libres${n > 1 ? ` de <strong>${escapar(nombreDeCompra(sinStock))}</strong>` : ''}.
+          Cargá stock y tocá <strong>Reintentar</strong>, o resolvelo por WhatsApp.</span>`}
         </div>` : ''}
 
       ${rechazada ? `
@@ -2034,7 +2043,7 @@ function abrirCierreAMano(pedidoId, accion) {
   cerrandoAMano = { pedido: p, accion };
 
   $('vtManoTitulo').textContent = accion === 'entregar'
-    ? '¿Ya se lo entregaste?'
+    ? (esRecarga(c.lineas) ? '¿Ya hiciste la recarga?' : '¿Ya se lo entregaste?')
     : `¿Rechazar ${varias ? 'esta compra' : 'este pedido'}?`;
 
   // Lo que se cierra, con su total. Si una parte ya estaba entregada, esa
@@ -2072,7 +2081,8 @@ function abrirCierreAMano(pedidoId, accion) {
   $('vtManoMotivoOtro').value = '';
   if (pideMotivo) dibujarMotivos();
 
-  $('vtManoOk').textContent = accion === 'entregar' ? 'Sí, ya lo entregué' : 'Sí, rechazar';
+  $('vtManoOk').textContent = accion === 'entregar'
+    ? (esRecarga(c.lineas) ? 'Sí, ya la hice' : 'Sí, ya lo entregué') : 'Sí, rechazar';
   $('vtManoOk').classList.toggle('btn-peligro', accion !== 'entregar');   // rechazar va en rojo
   $('vtFondoMano').classList.add('abierto');
   $('vtManoOk').focus();

@@ -36,13 +36,13 @@
 <title>Mis compras - Tiago Store</title>
 
 <!-- Vista previa al compartir el link: ver el comentario en index.html -->
-<meta name="description" content="Las cuentas que compraste en Tiago Store, guardadas en este navegador.">
+<meta name="description" content="Las cuentas que compraste en Tiago Store: en tu perfil y en este celular.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tiago Store">
 <meta property="og:locale" content="es_BO">
 <meta property="og:url" content="https://santiago1338.github.io/Agente_01/mis-compras.html">
 <meta property="og:title" content="Mis compras · Tiago Store">
-<meta property="og:description" content="Las cuentas que compraste en Tiago Store, guardadas en este navegador.">
+<meta property="og:description" content="Las cuentas que compraste en Tiago Store: en tu perfil y en este celular.">
 <meta property="og:image" content="https://santiago1338.github.io/Agente_01/Img/compartir-tienda.jpg?v=20261006013848">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
@@ -488,20 +488,20 @@
   }
 </style>
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261217015405">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261220234909">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261217015405">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261220234909">
   <!-- Los accesos de cada cuenta (css/accesos.css): los mismos de la página de pago -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261217015405">
+  <link rel="stylesheet" href="css/accesos.css?v=20261220234909">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261217015405">
-  <script src="js/barra-vidrio.js?v=20261217015405" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261220234909">
+  <script src="js/barra-vidrio.js?v=20261220234909" defer></script>
   <!-- El perfil del cliente (botón "Perfil" de arriba): js/usuario.js -->
-  <script src="js/usuario.js?v=20261217015405" defer></script>
+  <script src="js/usuario.js?v=20261220234909" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
-  <script src="js/temporada.js?v=20261217015405"></script>
+  <script src="js/temporada.js?v=20261220234909"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261217015405"></script>
+  <script src="js/tenido.js?v=20261220234909"></script>
 </head>
 <body>
 
@@ -539,7 +539,7 @@
 </main>
 
 <script type="module">
-import { misCompras, olvidarTodo, linkDeCompra } from './js/historial.js';
+import { misCompras, olvidarTodo, linkDeCompra, traerComprasDelPerfil, usuarioDelPerfil } from './js/historial.js';
 import { mirarPedido, resumirCompra, compraRecordada } from './js/pedido-automatico.js';
 import { htmlDeAccesos, activarAccesos, escapar, fechaCorta } from './js/accesos.js';
 import { sb } from './js/supabase-base.js';
@@ -658,7 +658,9 @@ function armarPedido(token, compra, guardada) {
       metodo:    compra.metodo || 'qr',
       lineas:    compra.lineas || [],
       vence:     entregadas.map(l => l.vence).filter(Boolean).sort()[0] || null,
-      faltan:    r.faltan
+      faltan:    r.faltan,
+      // Una recarga de juego: no hay accesos, la recarga la hacemos a mano
+      juego:     !!r.juego
     };
   }
   if (!guardada) return null;
@@ -698,7 +700,10 @@ function productosDe(p) {
 }
 
 async function cargar() {
-  const guardadas = misCompras();
+  // Con perfil, primero se traen sus compras de la base (las hechas en
+  // otros celulares también). Sin perfil, es lo de este navegador.
+  if (usuarioDelPerfil()) $('sub').textContent = 'Buscando tus pedidos…';
+  const guardadas = await traerComprasDelPerfil();
   const enCurso   = compraRecordada();
   const tokens = [...new Set([enCurso && enCurso.token, ...guardadas.map(c => c.token)].filter(Boolean))];
 
@@ -827,7 +832,9 @@ function tarjeta(p) {
   // El botón principal, según en qué está el pedido
   const entregado = ['entregado', 'parcial'].includes(p.estado);
   const esperando = ESTADO[p.estado].filtro === 'esperando';
-  const principal = entregado
+  const principal = entregado && p.juego
+    ? '<span class="mc-btn" aria-label="Recarga hecha">✓ Recarga hecha</span>'
+    : entregado
     ? `<button type="button" class="mc-btn primario" data-accesos aria-expanded="false">${ICONO.llave}<span>Ver mis accesos</span></button>`
     : esperando
       ? `<a class="mc-btn primario" href="${linkDeCompra(p.token)}">${ICONO.qr}Pagar ahora</a>`
@@ -849,8 +856,9 @@ function tarjeta(p) {
       <div class="mc-ped-items">${items}</div>
       <div class="mc-ped-pie">
         <div class="mc-ped-links">
-          ${entregado ? '<button type="button" class="mc-link" data-recomprar>Comprar de nuevo</button>' : ''}
-          <button type="button" class="mc-link" data-problema>${entregado ? '¿Problemas con tu cuenta?' : '¿Necesitas ayuda?'}</button>
+          ${entregado ? (p.juego ? '<a class="mc-link" href="recarga-juegos.html">Recargar de nuevo</a>'
+                                 : '<button type="button" class="mc-link" data-recomprar>Comprar de nuevo</button>') : ''}
+          <button type="button" class="mc-link" data-problema>${entregado ? (p.juego ? '¿Problemas con tu recarga?' : '¿Problemas con tu cuenta?') : '¿Necesitas ayuda?'}</button>
         </div>
         <div class="mc-ped-botones">
           ${principal}
@@ -882,9 +890,16 @@ function pintar() {
     return;
   }
 
-  $('sub').textContent = pedidos.length === 1
-    ? 'Tu pedido, guardado en este navegador.'
-    : `Tus ${pedidos.length} pedidos, guardados en este navegador.`;
+  const usuario = usuarioDelPerfil();
+  $('sub').textContent = usuario
+    ? (pedidos.length === 1 ? 'Tu pedido, guardado en tu perfil.' : `Tus ${pedidos.length} pedidos, guardados en tu perfil.`)
+    : (pedidos.length === 1 ? 'Tu pedido, guardado en este navegador.' : `Tus ${pedidos.length} pedidos, guardados en este navegador.`);
+  // Con perfil la lista es de su cuenta, no de este celular: no se borra desde acá
+  $('btnVaciar').hidden = !!usuario;
+  $('aviso').innerHTML = usuario
+    ? 'Tus compras quedan en tu perfil: entrá con tu usuario en cualquier celular o compu y las vas a ver acá, con tus accesos.'
+    : 'Esta lista se guarda solo en este navegador. Si cambiás de celular o borrás los datos de navegación, se pierde. ' +
+      '<a href="perfil.html" style="color:inherit;font-weight:700;">Creá tu perfil</a> y tus compras quedan guardadas en tu cuenta.';
   pintarFiltros();
 
   const visibles = pedidos.filter(p => filtro === 'todas' || ESTADO[p.estado].filtro === filtro);
@@ -951,7 +966,7 @@ function pasosDe(p) {
     let nota = '';
     if (i === 0) nota = fecha(p.creado);
     if (i === 1 && clase === 'actual') { texto = 'Esperando pago'; nota = 'Escanea el QR para pagar'; }
-    if (i === 2 && clase === 'actual') nota = 'Te la mandamos hoy por WhatsApp';
+    if (i === 2 && clase === 'actual') nota = p.juego ? 'Estamos haciendo tu recarga' : 'Te la mandamos hoy por WhatsApp';
     if (i === 3 && clase === 'hecho') nota = fecha(p.entregado);
     if (i === 3 && clase === 'actual') {
       const de = p.lineas.length;
@@ -971,7 +986,7 @@ function pintarDetalle(token) {
   if (!p) {
     vista.innerHTML = `
       <a class="mc-volver" href="#">${ICONO.atras}Mis compras</a>
-      <div class="mc-card"><p class="mc-nota">No encontramos ese pedido en este navegador.</p></div>`;
+      <div class="mc-card"><p class="mc-nota">No encontramos ese pedido${usuarioDelPerfil() ? ' en tu perfil' : ' en este navegador'}.</p></div>`;
     return;
   }
   document.title = `Pedido #${p.numero} - Tiago Store`;
@@ -984,7 +999,8 @@ function pintarDetalle(token) {
 
   const entregado = ['entregado', 'parcial'].includes(p.estado);
   const esperando = ESTADO[p.estado].filtro === 'esperando';
-  const accesos = entregado && p.enLinea ? htmlDeAccesos(p.lineas, { siempreVence: true }) : '';
+  // Una recarga de juego no tiene cuenta que mostrar
+  const accesos = entregado && p.enLinea && !p.juego ? htmlDeAccesos(p.lineas, { siempreVence: true }) : '';
 
   const filas = productosDe(p).map(it => `
       <tr>
@@ -1045,8 +1061,9 @@ function pintarDetalle(token) {
         </div>` : ''}
         <div class="mc-det-botones">
           ${esperando ? `<a class="mc-btn primario" href="${linkDeCompra(p.token)}">${ICONO.qr}Pagar ahora</a>` : ''}
-          ${entregado ? '<button type="button" class="mc-btn" data-recomprar>Comprar de nuevo</button>' : ''}
-          <button type="button" class="mc-btn wa" data-problema>${ICONO.wa}${entregado ? '¿Problemas con tu cuenta?' : 'Escribinos'}</button>
+          ${entregado ? (p.juego ? '<a class="mc-btn" href="recarga-juegos.html">Recargar de nuevo</a>'
+                                 : '<button type="button" class="mc-btn" data-recomprar>Comprar de nuevo</button>') : ''}
+          <button type="button" class="mc-btn wa" data-problema>${ICONO.wa}${entregado ? (p.juego ? '¿Problemas con tu recarga?' : '¿Problemas con tu cuenta?') : 'Escribinos'}</button>
         </div>
       </section>
     </div>`;
@@ -1114,7 +1131,10 @@ function alTocar(e) {
   const p = pedidos.find(x => x.token === articulo.dataset.token);
   if (!p) return;
 
-  const accesos = e.target.closest('[data-accesos]');
+  // Solo el botón "Ver mis accesos": js/accesos.js también marca con
+  // data-accesos la caja del detalle (para no activarla dos veces), y
+  // tomarla por el botón trababa todos los toques del detalle
+  const accesos = e.target.closest('button[data-accesos]');
   if (accesos) { verAccesos(articulo, accesos); return; }
   if (e.target.closest('[data-problema]')) { escribirPorProblema(p); return; }
   if (e.target.closest('[data-recomprar]')) comprarDeNuevo(p);
@@ -1133,13 +1153,23 @@ $('btnVaciar').addEventListener('click', () => {
   pintar();
 });
 
+// Entró o salió (acá o en otra pestaña): la lista es otra
+let usuarioCargado = usuarioDelPerfil();
+document.addEventListener('perfil-cambiado', () => {
+  const ahora = usuarioDelPerfil();
+  if (ahora === usuarioCargado) return;
+  usuarioCargado = ahora;
+  pedidos = [];
+  cargar();
+});
+
 cargar();
 </script>
 
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261217015405" data-activa="perfil"></script>
-<script src="bg-burbujas.js?v=20261217015405" defer></script>
+  <script src="js/barra-abajo.js?v=20261220234909" data-activa="perfil"></script>
+<script src="bg-burbujas.js?v=20261220234909" defer></script>
 </body>
 </html>

@@ -452,6 +452,16 @@ body .wa-bubble svg { filter: drop-shadow(0 1px 1px rgba(0,60,30,.3)); }
 .tenido-boton,
 .tenido-control.abierto .tenido-panel { pointer-events: auto; }
 
+/* Corrido a un costado mientras quedaría encima de un botón importante
+   de la página (los marcados con data-sin-tenido, como "YA PAGUÉ" en
+   pagar-qr.html). Lo decide js/tenido.js; vuelve solo al irse el botón. */
+.tenido-control { transition: transform .3s cubic-bezier(.3,.7,.4,1), opacity .22s ease; }
+.tenido-control.apartado:not(.abierto) { transform: translateX(-70px); opacity: 0; }
+.tenido-control.apartado:not(.abierto) .tenido-boton { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .tenido-control { transition: opacity .2s ease; }
+}
+
 /* Blanco como el del iPhone, para que se encuentre sobre cualquier foto
    aunque la página esté transparente */
 .tenido-panel,

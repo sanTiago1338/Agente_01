@@ -55,6 +55,10 @@
   // Al lado de este archivo, sin el ?v=: es la misma dirección con la que
   // la importan los demás módulos, así no se crea un segundo cliente
   var URL_BASE = new URL('supabase-base.js', (yo && yo.src) || location.href).href;
+  // Las compras del perfil (js/historial.js): la misma dirección que usan
+  // las páginas, así es el mismo módulo y no se pide dos veces
+  var URL_HIST = new URL('historial.js', (yo && yo.src) || location.href).href;
+  var LLAVE_COMPRAS = 'tiago-mis-compras-perfil';
   var PAGINA_PERFIL = new URL('../perfil.html', (yo && yo.src) || location.href).href;
 
 
@@ -115,10 +119,17 @@
     // El último WhatsApp de este navegador (lo usa js/tienda.js)
     ponerLocal(LLAVE_WA, soloCelular(p.whatsapp));
     avisarCambio();
+    // Las compras que ya estaban en este celular pasan a su perfil (las
+    // de su mismo WhatsApp), y se traen las que hizo en otros lados
+    // (las páginas que las muestran esperan esta misma búsqueda)
+    import(URL_HIST).then(function (m) { return m.traerComprasDelPerfil(); })
+      .catch(function () { /* sin conexión: la próxima vez */ });
   }
 
   function olvidar() {
     borrarLocal(LLAVE);
+    // Lo que se trajo de su perfil no queda para el que entre después
+    borrarLocal(LLAVE_COMPRAS);
     avisarCambio();
   }
 

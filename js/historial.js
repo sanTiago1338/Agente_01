@@ -28,9 +28,25 @@
 //   Un pedido que todavía no se pagó no es una compra: es un intento. Si
 //   entrara al historial, el cliente vería una lista llena de cosas que
 //   nunca compró. Solo entran los que ya tienen cuenta entregada.
+//
+// Y CON PERFIL, TAMBIÉN EN LA BASE (supabase/34-compras-en-el-perfil.sql)
+//   Desde que hay perfiles con usuario y contraseña, cada compra se anota
+//   además en el perfil del que la hizo. Al entrar con su usuario, en
+//   cualquier celular, la lista se trae de la base y se junta con la de
+//   este navegador:
+//     · al comprar con la sesión abierta se ata sola (ligarCompra);
+//     · al entrar, las que ya estaban en este celular se suben al perfil
+//       si llevan su mismo WhatsApp (traerComprasDelPerfil).
+//   Lo traído se guarda aparte, con el usuario, y se borra al cerrar
+//   sesión: así el que entra después en el mismo celular no ve las
+//   compras de otro.
 // ============================================================
 
+import { sb } from './supabase-base.js';
+
 const LLAVE = 'tiago-mis-compras';
+const LLAVE_PERFIL = 'tiago-mis-compras-perfil';   // las del perfil, traídas de la base
+const LLAVE_SESION = 'tiago-perfil';               // la sesión del perfil (js/usuario.js)
 
 // Tope de compras guardadas. Es una tienda de cuentas, no un supermercado:
 // con 50 sobra, y evita que el localStorage crezca sin fin.
@@ -93,6 +109,9 @@ export function guardarCompra(token, compra) {
   const lista = leerCrudo().filter(c => c.token !== token);
   lista.unshift(entrada);              // la más nueva primero
   escribir(lista);
+
+  // Con la sesión abierta, queda también en su perfil
+  ligarCompra(token);
 }
 
 
@@ -101,9 +120,102 @@ export function guardarCompra(token, compra) {
  * @returns {Array}
  */
 export function misCompras() {
-  return leerCrudo()
-    .filter(c => c && c.token && c.numero)
+  // Las del perfil primero: vienen de la base y están al día. Una de este
+  // celular que ya está en el perfil (por su token o por cualquiera de
+  // sus números) no se repite.
+  const delPerfil = leerDelPerfil().filter(c => c && c.token && c.numero);
+  const vistos = new Set();
+  for (const c of delPerfil) {
+    vistos.add(c.token);
+    (Array.isArray(c.numeros) ? c.numeros : [c.numero]).forEach(n => vistos.add('#' + n));
+  }
+  const locales = leerCrudo()
+    .filter(c => c && c.token && c.numero && !vistos.has(c.token) && !vistos.has('#' + c.numero));
+  return [...delPerfil, ...locales]
     .sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
+}
+
+
+// ------------------------------------------------------------
+// El perfil
+// ------------------------------------------------------------
+// El que tiene la sesión abierta en este navegador, o null
+function perfilActual() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LLAVE_SESION) || 'null');
+    if (d && /^[0-9a-f]{64}$/.test(d.sesion) && typeof d.usuario === 'string') return d;
+  } catch { /* sin almacenamiento o algo roto: sin perfil */ }
+  return null;
+}
+
+/** El usuario con la sesión abierta, o null. */
+export function usuarioDelPerfil() {
+  const p = perfilActual();
+  return p ? p.usuario : null;
+}
+
+// Las compras del perfil que se trajeron la última vez. Solo si son del
+// que tiene la sesión abierta ahora.
+function leerDelPerfil() {
+  const p = perfilActual();
+  if (!p) return [];
+  try {
+    const v = JSON.parse(localStorage.getItem(LLAVE_PERFIL) || 'null');
+    if (v && v.usuario === p.usuario && Array.isArray(v.compras)) return v.compras;
+  } catch { /* nada */ }
+  return [];
+}
+
+function borrarDelPerfil() {
+  try { localStorage.removeItem(LLAVE_PERFIL); } catch { /* nada */ }
+}
+
+// Cada token se ata una vez por página: la de pago repinta seguido
+const yaLigados = new Set();
+
+/**
+ * Ata la compra de ese token al perfil con la sesión abierta. Sin sesión
+ * no hace nada. No espera ni avisa: si falla, se ata la próxima vez que
+ * entre (traerComprasDelPerfil sube las de este celular).
+ */
+export function ligarCompra(token) {
+  const p = perfilActual();
+  if (!p || !token || yaLigados.has(token)) return;
+  yaLigados.add(token);
+  try {
+    sb.rpc('ligar_compras', { p_sesion: p.sesion, p_tokens: [token] }).then(() => {}, () => {});
+  } catch { /* nada */ }
+}
+
+let trayendo = null;
+
+/**
+ * Trae de la base las compras del perfil (y antes sube las de este
+ * celular). Devuelve la lista junta, como misCompras(). Sin sesión, o sin
+ * conexión, devuelve lo que haya.
+ * @returns {Promise<Array>}
+ */
+export function traerComprasDelPerfil() {
+  const p = perfilActual();
+  if (!p) { borrarDelPerfil(); return Promise.resolve(misCompras()); }
+  if (trayendo) return trayendo;
+
+  trayendo = (async () => {
+    try {
+      const tokens = leerCrudo().map(c => c && c.token).filter(Boolean).slice(0, 60);
+      if (tokens.length) {
+        await sb.rpc('ligar_compras', { p_sesion: p.sesion, p_tokens: tokens });
+      }
+      const { data, error } = await sb.rpc('mis_compras_perfil', { p_sesion: p.sesion });
+      if (!error && data && data.ok) {
+        localStorage.setItem(LLAVE_PERFIL, JSON.stringify({ usuario: p.usuario, compras: data.compras || [] }));
+      } else if (data && data.error === 'sesion') {
+        borrarDelPerfil();
+      }
+    } catch { /* sin conexión: queda lo que se trajo la última vez */ }
+    return misCompras();
+  })().finally(() => { trayendo = null; });
+  return trayendo;
 }
 
 
@@ -119,9 +231,10 @@ export function olvidarCompra(token) {
 }
 
 
-/** Vacía el historial de este navegador. */
+/** Vacía el historial de este navegador (las del perfil siguen en la base). */
 export function olvidarTodo() {
   try { localStorage.removeItem(LLAVE); } catch { /* nada */ }
+  borrarDelPerfil();
 }
 
 

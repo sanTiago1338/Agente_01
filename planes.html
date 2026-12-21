@@ -63,25 +63,25 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Tiago Store">
-  <link rel="stylesheet" href="styles.css?v=20261221162125">
+  <link rel="stylesheet" href="styles.css?v=20261221165849">
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261221162125">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261221165849">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261221162125">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261221165849">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261221162125">
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261221165849">
   <!-- Mariposas y pétalos que flotan (js/mariposas.js): una capa suelta, sin clics -->
-  <script src="js/mariposas.js?v=20261221162125" defer></script>
-  <script src="js/barra-vidrio.js?v=20261221162125" defer></script>
+  <script src="js/mariposas.js?v=20261221165849" defer></script>
+  <script src="js/barra-vidrio.js?v=20261221165849" defer></script>
   <!-- El registro del cliente: usuario y WhatsApp (botón "Usuario" del menú) -->
-  <script src="js/usuario.js?v=20261221162125" defer></script>
+  <script src="js/usuario.js?v=20261221165849" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261221162125"></script>
-  <script src="js/temporada.js?v=20261221162125"></script>
+  <script src="js/config-tienda.js?v=20261221165849"></script>
+  <script src="js/temporada.js?v=20261221165849"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261221162125"></script>
+  <script src="js/tenido.js?v=20261221165849"></script>
 </head>
 <body>
 
@@ -133,7 +133,7 @@
             <li>Ideal para uso individual</li>
             <li>Renovación mensual disponible</li>
           </ul>
-          <a href="index.html" class="btn-outline" style="display:block; text-align:center; border-color:rgba(var(--marca-rgb),0.4); color:var(--marca-texto);">Ver precios →</a>
+          <a href="index.html#formato=1-pantalla" class="btn-outline" style="display:block; text-align:center; border-color:rgba(var(--marca-rgb),0.4); color:var(--marca-texto);">Ver precios →</a>
         </div>
       </div>
 
@@ -153,7 +153,7 @@
             <li>Ideal para familias o grupos</li>
             <li>Mejor relación precio/beneficio</li>
           </ul>
-          <a href="https://wa.me/59157707335" target="_blank" class="btn-primary" style="display:block; text-align:center;">Solicitar ahora</a>
+          <a href="index.html#formato=completa" class="btn-primary" style="display:block; text-align:center;">Ver cuentas completas →</a>
         </div>
       </div>
 
@@ -195,6 +195,7 @@
 
     <div style="position:relative; margin-bottom:1.5rem;">
       <input type="search" id="buscarPlan" class="buscar-plan" placeholder="Buscar plataforma…" autocomplete="off">
+      <p style="margin:0.7rem 0 0; text-align:center; color:var(--texto-dim); font-size:0.88rem;">Tocá un precio y lo comprás en la tienda.</p>
     </div>
 
     <div id="tablasPrecios">
@@ -335,16 +336,24 @@
         const individual = items.find(p => tiposDe(p).some(t => t === '1-pantalla' || t === '1-dispositivo'));
         const completa   = items.find(p => tiposDe(p).includes('completa'));
         const disponible = items.some(p => p.activo !== false);
-        const minimo     = Math.min(...items.map(precioVenta).filter(n => n > 0));
+        // El más barato de los que se pueden comprar (o, si no hay, de todos)
+        const conPrecio  = items.filter(p => precioVenta(p) > 0).sort((a, b) => precioVenta(a) - precioVenta(b));
+        const masBarato  = conPrecio.find(p => p.activo !== false) || conPrecio[0] || null;
 
         return {
-          categoria, plataforma, individual, completa, disponible,
-          desde: Number.isFinite(minimo) ? minimo : null,
+          categoria, plataforma, individual, completa, disponible, masBarato,
           planes: items.length,
           orden: Math.min(...items.map(p => p.orden ?? 999999))
         };
       }).sort((a, b) => a.orden - b.orden);
     }
+
+    // Tocar un precio, o el nombre, abre ese plan en la tienda listo para
+    // comprar (#ver=, js/tienda.js). Antes la tabla era solo para mirar: el
+    // que veía un precio tenía que volver a la tienda y buscarlo.
+    const enlace = (p, dentro) => !p ? dentro :
+      `<a href="index.html#ver=${escapar(p.id)}" aria-label="${escapar(`${p.nombre}: ${enBs(p)}, ver y comprar`)}">${dentro}</a>`;
+    const enBs = p => 'Bs. ' + formatBs(precioVenta(p)).replace('Bs', '');
 
     // Celda de precio, con badge si está en oferta
     function celdaPrecio(p) {
@@ -352,8 +361,8 @@
       const desc = descuentoDe(p);
       const agotado = p.activo === false;
       return `<td style="padding:0.85rem 1rem; text-align:center; color:var(--dorado); font-weight:700;${agotado ? ' opacity:.45; text-decoration:line-through;' : ''}">
-        Bs. ${formatBs(precioVenta(p)).replace('Bs', '')}
-        ${desc > 0 ? `<span class="etiqueta-vidrio-desc">-${desc}%</span>` : ''}
+        ${enlace(p, `${enBs(p)}
+        ${desc > 0 ? `<span class="etiqueta-vidrio-desc">-${desc}%</span>` : ''}`)}
       </td>`;
     }
 
@@ -406,12 +415,12 @@
               ${filas.map((g, i) => `
                 <tr style="border-top:1px solid rgba(20,22,26,.06);${i % 2 ? ' background:rgba(20,22,26,.025);' : ''}">
                   <td style="padding:0.85rem 1rem; color:var(--blanco); font-weight:600;${g.disponible ? '' : ' opacity:.5;'}">
-                    ${escapar(g.plataforma)}
+                    ${enlace(g.masBarato, `${escapar(g.plataforma)}
                     ${!g.disponible ? '<span class="etiqueta-vidrio-agotado">AGOTADO</span>' : ''}
-                    ${g.planes > 2 ? `<span style="display:block; color:var(--texto-dim); font-size:0.72rem; font-weight:400; margin-top:2px;">${g.planes} planes disponibles</span>` : ''}
+                    ${g.planes > 2 ? `<span style="display:block; color:var(--texto-dim); font-size:0.72rem; font-weight:400; margin-top:2px;">${g.planes} planes disponibles</span>` : ''}`)}
                   </td>
                   ${(!g.individual && !g.completa)
-                    ? `<td colspan="2" style="padding:0.85rem 1rem; text-align:center; color:var(--dorado); font-weight:700;">desde Bs. ${g.desde ?? '—'}</td>`
+                    ? `<td colspan="2" style="padding:0.85rem 1rem; text-align:center; color:var(--dorado); font-weight:700;">${g.masBarato ? enlace(g.masBarato, `desde ${enBs(g.masBarato)}`) : 'desde Bs. —'}</td>`
                     : celdaPrecio(g.individual) + celdaPrecio(g.completa)}
                 </tr>`).join('')}
             </tbody>
@@ -454,8 +463,8 @@
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261221162125"></script>
-  <script src="wa-bubble.js?v=20261221162125" defer></script>
-  <script src="bg-burbujas.js?v=20261221162125" defer></script>
+  <script src="js/barra-abajo.js?v=20261221165849"></script>
+  <script src="wa-bubble.js?v=20261221165849" defer></script>
+  <script src="bg-burbujas.js?v=20261221165849" defer></script>
 </body>
 </html>

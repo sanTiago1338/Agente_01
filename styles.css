@@ -912,6 +912,28 @@ body > nav {
   box-shadow: var(--vidrio-sombra), var(--vidrio-brillo);
 }
 
+/* Cada precio, y el nombre, abren ese plan en la tienda (planes.html). El
+   enlace ocupa toda la celda: fácil de acertar con el dedo. */
+.tabla-precios td a {
+  display: block;
+  margin: -0.85rem -1rem;
+  padding: 0.85rem 1rem;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: rgba(var(--marca-rgb),.14);
+}
+.tabla-precios td:not(:first-child) a::after {
+  content: '›';
+  margin-left: .4em;
+  font-weight: 700;
+  color: var(--marca-texto);
+  opacity: .75;
+}
+@media (hover: hover) {
+  .tabla-precios td a:hover { background: rgba(var(--marca-rgb),.09); }
+}
+.tabla-precios td a:focus-visible { outline: 2px solid var(--marca); outline-offset: -3px; border-radius: 12px; }
+
 /* Pie de página: vidrio transparente, sin relleno blanco */
 footer {
   background: var(--vidrio-transparente);

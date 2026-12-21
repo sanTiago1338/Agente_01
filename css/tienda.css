@@ -695,6 +695,17 @@
       max-width: 100%;
       cursor: pointer;
     }
+    /* En el celular, con un filtro puesto el botón se alarga ("▼ Cuenta
+       completa") y se encimaba con el desplegable. El rótulo le deja el
+       lugar: se esconde solo a la vista, el lector de pantalla lo sigue
+       leyendo. */
+    @media (max-width: 480px) {
+      .page-header:has(.filter-btn.activo) .sort-row { flex: 1; }
+      .page-header:has(.filter-btn.activo) .sort-row label {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+      }
+      .page-header:has(.filter-btn.activo) .sort-select { flex: 1; min-width: 0; }
+    }
 
     /* ===== CATEGORY TABS ===== */
     .cat-tabs-wrap {

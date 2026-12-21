@@ -404,7 +404,7 @@ function listar() {
     return `
     <div class="jg-card${j.activo === false ? ' inactivo' : ''}">
       <div class="jg-top">
-        <img class="jg-logo" src="${escapar(urlLogo(j.logo, j.nombre))}" alt="" loading="lazy"
+        <img class="jg-logo" ${fotoSrc(urlLogo(j.logo, j.nombre), 60)} alt="" loading="lazy"
              onerror="this.onerror=null;this.src='${logoPorDefecto(j.nombre)}'">
         <div style="min-width:0;">
           <div class="jg-nombre">${escapar(j.nombre || '(sin nombre)')}</div>
@@ -634,7 +634,7 @@ $('jgForm').addEventListener('submit', async e => {
   try {
     // Al depósito antes de tocar la base: si falla, el juego no se guarda.
     if (esFotoPegada(datos.logo)) $('jgGuardar').textContent = 'Subiendo el logo…';
-    datos.logo = await prepararImagen(datos.logo, nombre);
+    datos.logo = await prepararImagen(datos.logo, nombre, { conChica: true });
     $('jgGuardar').textContent = 'Guardando…';
 
     if (editando) {

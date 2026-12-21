@@ -33,25 +33,25 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Tiago Store">
-  <link rel="stylesheet" href="styles.css?v=20261221162125">
+  <link rel="stylesheet" href="styles.css?v=20261221165849">
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261221162125">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261221165849">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261221162125">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261221165849">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261221162125">
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261221165849">
   <!-- Mariposas y pétalos que flotan (js/mariposas.js): una capa suelta, sin clics -->
-  <script src="js/mariposas.js?v=20261221162125" defer></script>
-  <script src="js/barra-vidrio.js?v=20261221162125" defer></script>
+  <script src="js/mariposas.js?v=20261221165849" defer></script>
+  <script src="js/barra-vidrio.js?v=20261221165849" defer></script>
   <!-- El registro del cliente: usuario y WhatsApp (botón "Usuario" del menú) -->
-  <script src="js/usuario.js?v=20261221162125" defer></script>
+  <script src="js/usuario.js?v=20261221165849" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261221162125"></script>
-  <script src="js/temporada.js?v=20261221162125"></script>
+  <script src="js/config-tienda.js?v=20261221165849"></script>
+  <script src="js/temporada.js?v=20261221165849"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261221162125"></script>
+  <script src="js/tenido.js?v=20261221165849"></script>
 </head>
 <body>
 
@@ -123,39 +123,41 @@
 
       <!-- CÓMO PEDIR -->
       <div class="contact-card">
-        <h3>¿Cómo pedir?</h3>
+        <h3>¿Cómo comprar?</h3>
 
         <div style="display:flex; flex-direction:column; gap:1.25rem; margin-top:0.5rem;">
 
+          <!-- Los pasos de verdad: la tienda cobra y entrega sola. Antes decía
+               "escríbenos por WhatsApp para pedir", y cada compra pasaba por vos. -->
           <div style="display:flex; gap:1rem; align-items:flex-start;">
             <div class="paso-num">1</div>
             <div>
-              <div style="font-weight:700; color:var(--blanco); margin-bottom:0.2rem;">Elige tu servicio</div>
-              <div style="font-size:0.85rem; color:var(--texto-dim);">Revisa nuestro catálogo completo y elige la plataforma que necesitas.</div>
+              <div style="font-weight:700; color:var(--blanco); margin-bottom:0.2rem;">Elegí tu plan</div>
+              <div style="font-size:0.85rem; color:var(--texto-dim);">Buscalo en la tienda y tocá "Añadir al carrito".</div>
             </div>
           </div>
 
           <div style="display:flex; gap:1rem; align-items:flex-start;">
             <div class="paso-num">2</div>
             <div>
-              <div style="font-weight:700; color:var(--blanco); margin-bottom:0.2rem;">Escríbenos por WhatsApp</div>
-              <div style="font-size:0.85rem; color:var(--texto-dim);">Indícanos el servicio y el tiempo de suscripción que deseas.</div>
+              <div style="font-weight:700; color:var(--blanco); margin-bottom:0.2rem;">Pagá como prefieras</div>
+              <div style="font-size:0.85rem; color:var(--texto-dim);">Con QR desde cualquier banco, con Binance o con el saldo de tu billetera.</div>
             </div>
           </div>
 
           <div style="display:flex; gap:1rem; align-items:flex-start;">
             <div class="paso-num">3</div>
             <div>
-              <div style="font-weight:700; color:var(--blanco); margin-bottom:0.2rem;">Realiza el pago</div>
-              <div style="font-size:0.85rem; color:var(--texto-dim);">Te indicamos el método de pago. Aceptamos diferentes formas.</div>
+              <div style="font-weight:700; color:var(--blanco); margin-bottom:0.2rem;">Avisanos que pagaste</div>
+              <div style="font-size:0.85rem; color:var(--texto-dim);">Tocá "Ya pagué" y mandanos el comprobante por WhatsApp. Con saldo no hace falta: es al instante.</div>
             </div>
           </div>
 
           <div style="display:flex; gap:1rem; align-items:flex-start;">
             <div class="paso-num" style="color:var(--dorado);"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
             <div>
-              <div style="font-weight:700; color:var(--dorado); margin-bottom:0.2rem;">¡Activación inmediata!</div>
-              <div style="font-size:0.85rem; color:var(--texto-dim);">Confirmado el pago, activamos tu acceso sin demoras.</div>
+              <div style="font-weight:700; color:var(--dorado); margin-bottom:0.2rem;">¡Recibís tu cuenta!</div>
+              <div style="font-size:0.85rem; color:var(--texto-dim);">Te aparece en la misma página y queda guardada en Mis compras.</div>
             </div>
           </div>
 
@@ -215,31 +217,35 @@
 
     <hr class="divisor">
 
-    <!-- REDES -->
+    <!-- REDES: solo las que pusiste en el panel (Mi tienda), con tu enlace.
+         Sin ninguna, esta parte no se muestra (js/config-tienda.js). Antes
+         Facebook e Instagram llevaban a facebook.com e instagram.com a secas. -->
+    <div data-redes style="display:none">
     <div class="section-title">
-      <h2>Síguenos</h2>
+      <h2>Seguinos</h2>
       <div class="line"></div>
     </div>
 
     <div class="info-grid" style="margin-bottom:1rem;">
-      <div class="info-card">
-        <span class="info-icon" style="color:var(--verde-wa);"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.9 7.1L3 20l1.4-4.9A8.4 8.4 0 1 1 21 11.5z"/></svg></span>
-        <h3>WhatsApp</h3>
-        <p>+591 57707335<br>Atención directa y rápida</p>
-        <a href="https://wa.me/59157707335" target="_blank" class="btn-outline" style="display:inline-block; margin-top:1rem; border-color:var(--verde-wa); color:var(--verde-wa); font-size:0.85rem; padding:0.5rem 1.25rem;">Escribir</a>
-      </div>
-      <div class="info-card">
+      <div class="info-card" data-red="facebook" style="display:none">
         <span class="info-icon" style="color:#1877F2;"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
         <h3>Facebook</h3>
-        <p>Síguenos para conocer novedades y promociones especiales.</p>
-        <a href="https://facebook.com" target="_blank" class="btn-outline" style="display:inline-block; margin-top:1rem; border-color:#1877F2; color:#1877F2; font-size:0.85rem; padding:0.5rem 1.25rem;">Seguir</a>
+        <p>Seguinos para enterarte de novedades y promociones.</p>
+        <a href="#" target="_blank" rel="noopener" class="btn-outline" style="display:inline-block; margin-top:1rem; border-color:#1877F2; color:#1877F2; font-size:0.85rem; padding:0.5rem 1.25rem;">Seguir</a>
       </div>
-      <div class="info-card">
+      <div class="info-card" data-red="instagram" style="display:none">
         <span class="info-icon" style="color:#E1306C;"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
         <h3>Instagram</h3>
         <p>Ofertas exclusivas y contenido para nuestros seguidores.</p>
-        <a href="https://instagram.com" target="_blank" class="btn-outline" style="display:inline-block; margin-top:1rem; border-color:#E1306C; color:#E1306C; font-size:0.85rem; padding:0.5rem 1.25rem;">Seguir</a>
+        <a href="#" target="_blank" rel="noopener" class="btn-outline" style="display:inline-block; margin-top:1rem; border-color:#E1306C; color:#E1306C; font-size:0.85rem; padding:0.5rem 1.25rem;">Seguir</a>
       </div>
+      <div class="info-card" data-red="tiktok" style="display:none">
+        <span class="info-icon" style="color:#14161a;"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3a5 5 0 0 0 5 5"/></svg></span>
+        <h3>TikTok</h3>
+        <p>Videos, novedades y promociones en un toque.</p>
+        <a href="#" target="_blank" rel="noopener" class="btn-outline" style="display:inline-block; margin-top:1rem; border-color:#14161a; color:#14161a; font-size:0.85rem; padding:0.5rem 1.25rem;">Seguir</a>
+      </div>
+    </div>
     </div>
 
   </main>
@@ -253,8 +259,8 @@
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261221162125"></script>
-  <script src="wa-bubble.js?v=20261221162125" defer></script>
-  <script src="bg-burbujas.js?v=20261221162125" defer></script>
+  <script src="js/barra-abajo.js?v=20261221165849"></script>
+  <script src="wa-bubble.js?v=20261221165849" defer></script>
+  <script src="bg-burbujas.js?v=20261221165849" defer></script>
 </body>
 </html>

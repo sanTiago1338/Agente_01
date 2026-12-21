@@ -13,6 +13,12 @@
 // estaba: mas abajo hay codigo que cuenta con que esto ya corrio.
 // ============================================================
 
+    // Las fotos en dos tamaños vienen de js/fotos.js. Si ese archivo no
+    // llegó (un corte justo ahí), van las grandes de siempre: la tienda no
+    // se queda sin dibujar por una foto.
+    if (!window.fotoSrc) window.fotoSrc = url => `src="${String(url).replace(/"/g, '&quot;')}"`;
+    if (!window.fotoChica) window.fotoChica = url => url;
+
     // ===== PRODUCT DATA =====
     // ==========================================================
     // CATÁLOGO DE PRODUCTOS
@@ -55,6 +61,8 @@
       renovarDesdeElLink();
       // "Carro" en la barra de abajo de otra página
       carritoDesdeElLink();
+      // Un precio tocado en Planes
+      verDesdeElLink();
     };
 
     // La barra de abajo de las otras páginas (js/barra-abajo.js) lleva a
@@ -64,6 +72,25 @@
       // Que recargar la página no lo vuelva a abrir
       try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* da igual */ }
       openCart();
+    }
+
+    // Desde Planes (planes.html): #ver=<id> abre la ficha de ese plan, y
+    // #formato=completa deja la tienda filtrada. El primero sirve también
+    // para mandarle a un cliente el enlace directo a un producto.
+    function verDesdeElLink() {
+      const m = location.hash.match(/^#(?:ver=([0-9a-f-]{36})|formato=(1-pantalla|1-dispositivo|completa))$/i);
+      if (!m) return;
+      // Que recargar la página no lo vuelva a abrir
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* da igual */ }
+      if (m[2]) {
+        elegirFormato(m[2].toLowerCase());
+        document.querySelector('.cat-tabs-wrap').scrollIntoView({ block: 'center' });
+        return;
+      }
+      const p = PRODUCTS.find(x => x.fid === m[1].toLowerCase());
+      if (!p) return;                               // ya no existe: queda la tienda
+      if (!grupoDe(p.id)) soltarFiltros();          // con un filtro puesto podía no estar a la vista
+      abrirFicha(p.id);
     }
 
     // "Comprar de nuevo" (mis-compras.html) llega con #comprar=<id>,<id>:
@@ -139,6 +166,7 @@
     window.addEventListener('hashchange', () => {
       if (!catalogoFresco) return;
       if (/^#carro$/i.test(location.hash)) { carritoDesdeElLink(); return; }
+      if (/^#(ver|formato)=/i.test(location.hash)) { verDesdeElLink(); return; }
       if (!/^#(comprar|renovar)=/i.test(location.hash)) return;
       recompraHecha = false;
       recomprarDesdeElLink();
@@ -940,6 +968,9 @@
         return;
       }
 
+      // Cuánto mide una tarjeta: de ahí sale si alcanza la foto chica (fotos.js)
+      const anchoTarjeta = parseFloat(getComputedStyle(grid).gridTemplateColumns) || 200;
+
       grid.innerHTML = pageItems.map(g => {
         const p = g.base;
         const url = getImageUrl(p.name, p.cat, p.imgColor, p.imagenUrl);
@@ -956,7 +987,7 @@
                 style="--acento:${vivo}; --acento-txt:${legible}; --acento-suave:${pastel(vivo, .08)}; --acento-borde:${pastel(vivo, .25)}"
                 onclick="abrirPlataforma('${g.clave.replace(/'/g, "\\'")}')">
           <div class="plat-img">
-            <img src="${url}" alt="" loading="lazy" decoding="async"
+            <img ${fotoSrc(url, anchoTarjeta)} alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src=generateLogoSvg('${nombreSeguro}','${p.imgColor}');">
           </div>
           <div class="plat-nombre">${g.nombre}</div>
@@ -1003,7 +1034,8 @@
 
     function cartelQueGira(g, url, frente) {
       const texto = textoIncluye(g.planes);
-      const foto = `style="background-image:url('${url}')"`;
+      // Va detrás de un velo casi negro: con la chica alcanza (fotos.js)
+      const foto = `style="background-image:url('${fotoChica(url)}')"`;
       if (!texto) return `<div class="pl-hero" ${foto}>${frente}</div>`;
       return `
           <div class="pl-gira" id="plGira">
@@ -1033,8 +1065,13 @@
     // vidrio, sobre la misma foto, con "Volver" en la misma esquina. El tamaño lo pone la caja de siempre: nada se
     // corre. Sin texto, la foto queda como estaba.
     function fotoQueGira(url, p, plataforma, texto) {
-      const fondo = `<span class="fi-foto-fondo" style="background-image:url('${url}')"></span>`;
-      const img = `<img src="${url}" alt="${escaparHtml(p.name)}"
+      // La grande, para leer el cartel. Mientras baja se ve la chica, que ya
+      // vino con la tarjeta; y lo borroso de atrás y el dorso usan esa.
+      const chica = fotoChica(url);
+      const espera = chica === url ? ''
+        : ` style="background:url('${chica}') center/contain no-repeat" onload="this.style.background='none'"`;
+      const fondo = `<span class="fi-foto-fondo" style="background-image:url('${chica}')"></span>`;
+      const img = `<img src="${url}" alt="${escaparHtml(p.name)}"${espera}
                    onerror="this.onerror=null;this.src=generateLogoSvg('${p.name.replace(/'/g, "\\'")}','${p.imgColor}');">`;
       if (!texto) return `<div class="fi-foto">${fondo}${img}</div>`;
       return `
@@ -1045,7 +1082,7 @@
                         aria-expanded="false" aria-controls="fiDorso">¿Qué incluye? ${icono('info')}</button>
               </div>
               <div class="fi-cara fi-dorso" id="fiDorso" aria-hidden="true">
-                <span class="fi-dorso-foto" style="background-image:url('${url}')"></span>
+                <span class="fi-dorso-foto" style="background-image:url('${chica}')"></span>
                 <button type="button" class="pl-incluye pl-volver fi-volver-btn" onclick="girarFoto(false)" tabindex="-1">
                   ${icono('renovar')} Volver</button>
                 <div class="pl-dorso-vidrio fi-dorso-vidrio">
@@ -1124,7 +1161,7 @@
         <div class="plan-item${agotado ? ' plan-item--agotado' : ''}">
           <div class="plan-in">
             <div class="plan-cab">
-              <img class="plan-logo" src="${urlPlan}" alt="" loading="lazy"
+              <img class="plan-logo" ${fotoSrc(urlPlan, 52)} alt="" loading="lazy"
                    onerror="this.onerror=null;this.src=generateLogoSvg('${pl.name.replace(/'/g, "\\'")}','${pl.imgColor}');">
               <div class="plan-cab-txt">
                 <div class="plan-item-nombre">${pl.name}</div>
@@ -1303,7 +1340,7 @@
         <button type="button" class="fi-otro${agotado ? ' fi-otro--agotado' : ''}"
                 style="--acento:${acentoDe(pl)}" onclick="abrirFicha(${pl.id})">
           <span class="fi-otro-foto">
-            <img src="${url}" alt="" loading="lazy"
+            <img ${fotoSrc(url, 230)} alt="" loading="lazy"
                  onerror="this.onerror=null;this.src=generateLogoSvg('${pl.name.replace(/'/g, "\\'")}','${pl.imgColor}');">
             <span class="fi-otro-estado${agotado ? ' off' : ''}">${agotado ? 'Agotado' : 'Disponible'}</span>
             ${pl.descuento ? `<span class="plan-desc fi-otro-desc">-${pl.descuento}%</span>` : ''}
@@ -2016,7 +2053,7 @@
           const url = getImageUrl(p.name, p.cat, p.imgColor, p.imagenUrl);
           const logoAlt = escaparHtml(p.name).replace(/'/g, '&#39;');
           html += `<button type="button" class="sug-item" data-fila="${i}">
-                     <img class="sug-logo" src="${url}" alt="" loading="lazy"
+                     <img class="sug-logo" ${fotoSrc(url, 30)} alt="" loading="lazy"
                           onerror="this.onerror=null;this.src=generateLogoSvg('${logoAlt}','${p.imgColor}');">
                      <span class="sug-txt">
                        <span class="sug-nombre">${resaltar(g.nombre, texto)}</span>
@@ -2592,7 +2629,7 @@
         .filter(Boolean).join(' · ');
       return `
         <li class="cr-item" data-idx="${idx}">
-          <img class="cr-img" src="${url}" alt="" loading="lazy"
+          <img class="cr-img" ${fotoSrc(url, 72)} alt="" loading="lazy"
                onerror="this.onerror=null;this.src=generateLogoSvg('${nombreSeguro}','${item.imgColor}');">
           <div class="cr-info">
             <div class="cr-nombre">${escaparHtml(item.name)}</div>
@@ -3140,6 +3177,10 @@
     function ponerFotoBanner(slide, url) {
       const img = slide.querySelector('.hero-slide-img');
       if (!img || !url) return;
+      // Un cuadrado de unos 190 px: casi siempre alcanza la chica (fotos.js)
+      const grande = url;
+      url = fotoChica(url, img.clientWidth || 190);
+      if (url !== grande) img.dataset.grande = grande; else delete img.dataset.grande;
       // La que vino escrita en el HTML queda de reserva: si la foto de la
       // plataforma no carga, el banner no se queda con un cuadro roto.
       if (!img.dataset.reserva) img.dataset.reserva = img.getAttribute('src') || img.dataset.src;
@@ -3209,13 +3250,14 @@
       const p = g.base;
       // Absoluta: una ruta relativa dentro de una variable CSS se
       // resolvería contra css/tienda.css y no contra la página.
-      const foto = new URL(getImageUrl(p.name, p.cat, p.imgColor, p.imagenUrl), location.href)
-        .href.replace(/"/g, '%22');
+      const entera = u => new URL(u, location.href).href.replace(/"/g, '%22');
+      const grande = getImageUrl(p.name, p.cat, p.imgColor, p.imagenUrl);
+      const foto = entera(fotoChica(grande, 200));
       const precio = conEspacio(formatoBs(plan.price));
       const antes  = plan.precioAntes ? conEspacio(antesTxt(plan)) : '';
       return `
         <button type="button" class="oferta-card" data-clave="${escaparHtml(g.clave)}" data-plan="${plan.id}"
-                data-foto="${escaparHtml(foto)}"
+                data-foto="${escaparHtml(foto)}" data-grande="${escaparHtml(entera(grande))}"
                 style="--c1:${escaparHtml(c1 || '#333')}; --c2:${escaparHtml(c2 || c1 || '#666')}"
                 aria-label="${escaparHtml(`${g.nombre}: ${precio}${antes ? `, antes ${antes}` : ''}`)}">
           <span class="oferta-nombre">${escaparHtml(g.nombre)}</span>
@@ -3354,7 +3396,16 @@
     function fotosDeOfertas(fila) {
       const tarjetas = fila.querySelectorAll('.oferta-card[data-foto]');
       const poner = card => {
-        card.style.setProperty('--foto', `url("${card.dataset.foto}")`);
+        const { foto, grande } = card.dataset;
+        const mostrar = u => card.style.setProperty('--foto', `url("${u}")`);
+        mostrar(foto);
+        // Un fondo no avisa si no carga: se prueba aparte (el navegador la
+        // baja una sola vez) y, si la chica no está, va la grande
+        if (grande && grande !== foto) {
+          const prueba = new Image();
+          prueba.onerror = () => mostrar(grande);
+          prueba.src = foto;
+        }
         card.removeAttribute('data-foto');
       };
       if (!('IntersectionObserver' in window)) { tarjetas.forEach(poner); return; }

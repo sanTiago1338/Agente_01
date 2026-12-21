@@ -609,7 +609,7 @@ function listar() {
     return `
       <div class="st-prod ${desplegado ? 'abierto' : ''}" data-prod="${p.id}">
         <div class="st-cab">
-          <img src="${escapar(urlImagen(p.imagen) || inicial)}" alt="" loading="lazy"
+          <img ${fotoSrc(urlImagen(p.imagen) || inicial, 60)} alt="" loading="lazy"
                onerror="this.onerror=null;this.src='${inicial}'">
           <span class="st-nombre">${escapar(p.nombre)}</span>
           <span class="st-acciones">

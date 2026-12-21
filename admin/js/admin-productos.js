@@ -1192,7 +1192,7 @@ $('zvForm').addEventListener('submit', async e => {
     // producto no se guarda: es preferible a guardarla pegada en silencio
     // y que el catálogo vuelva a engordar sin que nadie se entere.
     if (esFotoPegada(datos.imagen)) $('zvGuardar').textContent = 'Subiendo la imagen…';
-    datos.imagen = await prepararImagen(datos.imagen, nombre);
+    datos.imagen = await prepararImagen(datos.imagen, nombre, { conChica: true });
     $('zvGuardar').textContent = 'Guardando…';
 
     if (editando) {

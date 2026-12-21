@@ -524,13 +524,14 @@
       position: relative; z-index: 2;
       font-family: 'Bebas Neue', sans-serif;
       font-size: clamp(1.6rem, 5vw, 2.4rem);
-      color: var(--blanco);
+      color: #fff;               /* el fondo es el color del juego, siempre oscuro */
       text-align: center;
       letter-spacing: 2px;
       line-height: 0.95;
-      text-shadow: 0 3px 10px rgba(20,22,26,0.140);
+      text-shadow: 0 2px 10px rgba(0,0,0,.45);
       padding: 0 0.6rem;
     }
+    .game-img .placeholder .logo-fallback--mas { font-size: 4rem; }
 
     /* Badges */
     .badge-check {
@@ -1410,27 +1411,27 @@
 
   </style>
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261221162125">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261221165849">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261221162125">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261221165849">
   <!-- Acabado premium de las tarjetas, todo el año (css/premium.css): solo colores, sombras y reflejos -->
-  <link rel="stylesheet" href="css/premium.css?v=20261221162125">
+  <link rel="stylesheet" href="css/premium.css?v=20261221165849">
   <!-- Efectos (js/efectos.js): nieve al comprar, inclinación 3D al pasar el puntero, el carrito que salta -->
-  <script src="js/efectos.js?v=20261221162125" defer></script>
+  <script src="js/efectos.js?v=20261221165849" defer></script>
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261221162125">
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261221165849">
   <!-- Mariposas y pétalos que flotan (js/mariposas.js): una capa suelta, sin clics -->
-  <script src="js/mariposas.js?v=20261221162125" defer></script>
-  <script src="js/barra-vidrio.js?v=20261221162125" defer></script>
+  <script src="js/mariposas.js?v=20261221165849" defer></script>
+  <script src="js/barra-vidrio.js?v=20261221165849" defer></script>
   <!-- El registro del cliente: usuario y WhatsApp (botón "Usuario") -->
-  <script src="js/usuario.js?v=20261221162125" defer></script>
+  <script src="js/usuario.js?v=20261221165849" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261221162125"></script>
-  <script src="js/temporada.js?v=20261221162125"></script>
+  <script src="js/config-tienda.js?v=20261221165849"></script>
+  <script src="js/temporada.js?v=20261221165849"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261221162125"></script>
+  <script src="js/tenido.js?v=20261221165849"></script>
 </head>
 <body>
 
@@ -1462,7 +1463,7 @@
       <div class="hero-track" id="heroTrack">
         <!-- Free Fire -->
         <div class="hero-slide" data-juego="Free Fire" style="--bg: linear-gradient(135deg,#ff4500 0%, #8b0000 60%, #1a0000 100%);">
-          <img src="Img/opt/Free fire.webp" alt="Free Fire" class="hero-slide-img" fetchpriority="high">
+          <img src="Img/mini/Free fire.webp" data-grande="Img/opt/Free fire.webp" alt="Free Fire" class="hero-slide-img" fetchpriority="high">
           <div class="hero-content">
             <span class="hero-tag hero-tag--promo">PROMO</span>
             <div class="hero-title">DIAMANTES <span class="gold">FREE FIRE</span></div>
@@ -1472,7 +1473,7 @@
         </div>
         <!-- Mobile Legends -->
         <div class="hero-slide" data-juego="Mobile Legends" style="--bg: linear-gradient(135deg,#0d47a1 0%, #1976d2 60%, #0a1f3d 100%);">
-          <img data-src="Img/opt/Mobile Legends.webp" alt="Mobile Legends" class="hero-slide-img" decoding="async">
+          <img data-src="Img/mini/Mobile Legends.webp" data-grande="Img/opt/Mobile Legends.webp" alt="Mobile Legends" class="hero-slide-img" decoding="async">
           <div class="hero-content">
             <span class="hero-tag">MOBA</span>
             <div class="hero-title">DIAMANTES <span class="gold">ML</span></div>
@@ -1482,7 +1483,7 @@
         </div>
         <!-- Brawl Stars -->
         <div class="hero-slide" data-juego="Brawl Stars" style="--bg: linear-gradient(135deg,#4a0080 0%, #9b00ff 60%, #1a0033 100%);">
-          <img data-src="Img/opt/Brawl Stars.webp" alt="Brawl Stars" class="hero-slide-img" decoding="async">
+          <img data-src="Img/mini/Brawl Stars.webp" data-grande="Img/opt/Brawl Stars.webp" alt="Brawl Stars" class="hero-slide-img" decoding="async">
           <div class="hero-content">
             <span class="hero-tag">GEMAS</span>
             <div class="hero-title">GEMAS <span class="gold">BRAWL STARS</span></div>
@@ -1492,7 +1493,7 @@
         </div>
         <!-- Roblox -->
         <div class="hero-slide" data-juego="Roblox" style="--bg: linear-gradient(135deg,#e60023 0%, #8b0000 60%, #1a1a1a 100%);">
-          <img data-src="Img/opt/Roblox.webp" alt="Roblox" class="hero-slide-img" decoding="async">
+          <img data-src="Img/mini/Roblox.webp" data-grande="Img/opt/Roblox.webp" alt="Roblox" class="hero-slide-img" decoding="async">
           <div class="hero-content">
             <span class="hero-tag">ROBUX</span>
             <div class="hero-title">ROBUX <span class="gold">ROBLOX</span></div>
@@ -1502,7 +1503,7 @@
         </div>
         <!-- PUBG Mobile -->
         <div class="hero-slide" data-juego="PUBG Mobile" style="--bg: linear-gradient(135deg,#665200 0%, #332900 60%, #0d0d0d 100%);">
-          <img data-src="Img/opt/Pug Mobile.webp" alt="PUBG Mobile" class="hero-slide-img" decoding="async">
+          <img data-src="Img/mini/Pug Mobile.webp" data-grande="Img/opt/Pug Mobile.webp" alt="PUBG Mobile" class="hero-slide-img" decoding="async">
           <div class="hero-content">
             <span class="hero-tag">UC</span>
             <div class="hero-title">UC <span class="gold">PUBG MOBILE</span></div>
@@ -1532,7 +1533,9 @@
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261221162125" data-activa="juegos"></script>
+  <script src="js/barra-abajo.js?v=20261221165849" data-activa="juegos"></script>
+  <!-- Las fotos en dos tamaños: la chica para las tarjetas (js/fotos.js) -->
+  <script src="js/fotos.js?v=20261221165849"></script>
 
   <!-- MODAL -->
   <div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
@@ -1654,6 +1657,10 @@
     function ponerFotoBanner(slide, url) {
       const img = slide.querySelector('.hero-slide-img');
       if (!img || !url) return;
+      // Un cuadrado de unos 190 px: casi siempre alcanza la chica (fotos.js)
+      const grande = url;
+      url = fotoChica(url, img.clientWidth || 190);
+      if (url !== grande) img.dataset.grande = grande; else delete img.dataset.grande;
       // La que vino escrita en el HTML queda de reserva por si esta no carga.
       if (!img.dataset.reserva) img.dataset.reserva = img.getAttribute('src') || img.dataset.src;
       img.onerror = () => { img.onerror = null; img.src = img.dataset.reserva; };
@@ -1670,13 +1677,20 @@
       });
     }
 
+    // Si js/fotos.js no llegó, las fotos de siempre (ver js/tienda.js)
+    if (!window.fotoSrc) window.fotoSrc = url => `src="${String(url).replace(/"/g, '&quot;')}"`;
+    if (!window.fotoChica) window.fotoChica = url => url;
+
     function cardHtml(g) {
       const logo = imgOptimizada(g.logo);
       const ph = `
         <div class="placeholder" style="background:linear-gradient(135deg,${g.c1},${g.c2})">
           ${g.logo
-            ? `<img class="game-logo${logo.startsWith('Img/') ? ' game-logo--fill' : ''}" src="${logo}" alt="${g.name}" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-fallback',textContent:'${g.name.replace(/'/g,"\\'").toUpperCase()}'}))">`
-            : `<div class="logo-fallback">+</div>`}
+            ? `<img class="game-logo${logo.startsWith('Img/') ? ' game-logo--fill' : ''}" ${fotoSrc(logo, 190)} alt="${g.name}" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-fallback',textContent:'${g.name.replace(/'/g,"\\'").toUpperCase()}'}))">`
+            // Sin logo: el nombre en grande. El "+" es solo para "Más juegos"
+            : /^m[aá]s juegos$/i.test(g.name)
+              ? '<div class="logo-fallback logo-fallback--mas">+</div>'
+              : `<div class="logo-fallback">${g.name.toUpperCase()}</div>`}
         </div>`;
       const badges = [
         g.tag === 'PROMO' ? '<div class="badge-promo">PROMO</div>' : '',
@@ -2279,7 +2293,7 @@
     );
   </script>
 
-  <script src="wa-bubble.js?v=20261221162125" defer></script>
-  <script src="bg-burbujas.js?v=20261221162125" defer></script>
+  <script src="wa-bubble.js?v=20261221165849" defer></script>
+  <script src="bg-burbujas.js?v=20261221165849" defer></script>
 </body>
 </html>

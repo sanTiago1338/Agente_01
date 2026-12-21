@@ -95,7 +95,8 @@ deja guardar.
 | `js/pedido-automatico.js` | El pedido y la espera de la confirmación |
 | `js/historial.js`, `js/stock-tienda.js` | Historial del cliente (el de este celular y el de su perfil) y stock visible en la tienda |
 | `js/config-tienda.js` | Mi tienda en las páginas: aplica lo que se cambia desde el panel (WhatsApp, textos, QR, tema) |
-| `js/pedido-pendiente.js` | "Tenés un pedido esperando el pago → Ver QR", en la tienda y en Mis compras |
+| `js/pedido-pendiente.js` | "Tenés un pedido esperando el pago → Ver QR" y, si no, "Tu Netflix vence mañana → Renovar", abajo en la tienda |
+| `js/fotos.js` | Fotos en dos tamaños: la chica (560 px, `Img/mini/` y `imagenes/mini/`) para tarjetas y listas, la grande para la ficha |
 | `js/modo-prueba.js` | El modo prueba de la tienda (lo abre "Probar la tienda" del panel, `admin/js/admin-prueba.js`) |
 | `js/usuario.js` | El perfil del cliente: la ventana de **Crear perfil** (usuario, contraseña y WhatsApp) e **Iniciar sesión** (usuario y contraseña), la sesión guardada en el navegador y los botones "Perfil" (punto verde si entró). Sale al agregar algo al carrito y es obligatoria al tocar Pagar |
 | `js/pagar-con-saldo.js` | "Pagar con mi saldo" arriba del QR: con saldo, la compra se paga con un toque y se entrega al instante |
@@ -146,6 +147,7 @@ correr de nuevo sin romper nada.
 | `36-clientes-con-perfil.sql` | Clientes del panel con los perfiles: quién tiene perfil y cuánto saldo; el registro viejo queda como contactos |
 | `37-recargas-de-juegos.sql` | Las recargas de juegos son pedidos (`crear_pedido_juego`): precio de la base, entran a Ventas, se pagan con QR o saldo, y la entrega es a mano |
 | `38-mi-tienda.sql` | Panel → Mi tienda: WhatsApp, grupo, correo, QR del banco, avisos, banners del inicio, tema, combo y billetera (`config_tienda`, `guardar_config_tienda`) |
+| `39-redes-freno-y-permisos.sql` | Facebook, Instagram y TikTok en Mi tienda; freno contra pedidos falsos en `crear_compra`; los visitantes sin permisos de más sobre las tablas |
 | `functions/webhook-pago/` | La puerta para que la pasarela confirme sola |
 | `functions/telegram-boton/` | Recibe los toques de los botones de Telegram (solo con la clave y desde tu chat) |
 
@@ -185,6 +187,13 @@ volver a generarlos, están en el historial:
 git checkout 4d67da4 -- Img/
 powershell -File optimizar-imagenes.ps1
 ```
+
+**Dos tamaños (dic 2026).** Cada foto tiene además una versión chica de
+560 px (unos 50 KB en vez de 190), que es la que bajan las tarjetas, las
+ofertas, el carrito y las listas del panel; la grande queda para la ficha.
+Las de antes están en `Img/mini/` (mismo nombre, en WebP). Las que se suben
+desde ahora llevan `-m` al final y su chica va al bucket, en `mini/`.
+`js/fotos.js` elige cuál pedir y, si la chica no está, usa la grande.
 
 Cuando subís una foto desde el panel, el navegador la comprime y al guardar
 se va sola al bucket: en la fila del producto queda solo la URL. Si

@@ -35,8 +35,10 @@
     correo: 'alfredomendita1011@gmail.com',
     qr: 'Img/QR%20Bolivianos.jpg'
   };
+  var REDES = ['facebook', 'instagram', 'tiktok'];
   var DEFECTO = {
     whatsapp: VIEJO.wa, grupo: VIEJO.grupo, comunidad: VIEJO.comunidad, correo: VIEJO.correo,
+    facebook: '', instagram: '', tiktok: '',
     qr_bs: null,
     barra: 'TIAGO STORE · Entrega de 5 a 30 min · Precios en Bolivianos · Soporte 24/7',
     promo: { activo: true, titulo: 'SE BUSCAN AGENTES DISTRIBUIDORES',
@@ -150,6 +152,19 @@
         }
       }
     });
+    // Tus redes (Contacto): cada tarjeta, solo si pusiste su enlace; sin
+    // ninguna, la parte "Seguinos" entera se esconde
+    var hayRed = false;
+    REDES.forEach(function (red) {
+      var url = /^https:\/\/[^\s"<>]+$/.test(conf[red] || '') ? conf[red] : '';
+      if (url) hayRed = true;
+      cadaUno('[data-red="' + red + '"]', function (caja) {
+        mostrar(caja, !!url);
+        var a = caja.querySelector('a');
+        if (a && url) a.setAttribute('href', url);
+      });
+    });
+    cadaUno('[data-redes]', function (caja) { mostrar(caja, hayRed); });
     // QR del banco
     var qr = window.qrTienda();
     cadaUno('img[src*="QR%20Bolivianos"], img[data-qr-tienda]', function (img) {

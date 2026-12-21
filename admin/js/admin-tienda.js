@@ -2,8 +2,8 @@
 // TIAGO STORE · Mi tienda (panel)
 // ============================================================
 // Lo que antes había que cambiar en el código, ahora desde acá:
-//   · Contacto: el WhatsApp de la tienda, el grupo, la comunidad y el
-//     correo (todos los botones de la tienda usan estos).
+//   · Contacto: el WhatsApp de la tienda, el grupo, la comunidad, el
+//     correo (todos los botones de la tienda usan estos) y tus redes.
 //   · Cobro: la foto del QR del banco.
 //   · Avisos: la barra de arriba y el cartel de "Se buscan agentes".
 //   · Banners del inicio: cuáles salen, en qué orden y con qué textos.
@@ -142,6 +142,15 @@ $('vistaTienda').innerHTML = `
         <div class="mt-campo"><label for="mtComunidad">Comunidad o canal de WhatsApp</label>
           <input id="mtComunidad" type="url" maxlength="120" placeholder="https://chat.whatsapp.com/…">
           <small>"Unirme a la comunidad". Vacío: no se muestra.</small></div>
+        <div class="mt-campo"><label for="mtFacebook">Facebook</label>
+          <input id="mtFacebook" type="text" maxlength="200" placeholder="facebook.com/tutienda" autocomplete="off">
+          <small>Tu página. Sale en Contacto; vacío: no se muestra.</small></div>
+        <div class="mt-campo"><label for="mtInstagram">Instagram</label>
+          <input id="mtInstagram" type="text" maxlength="200" placeholder="@tutienda" autocomplete="off">
+          <small>Tu usuario o el enlace. Vacío: no se muestra.</small></div>
+        <div class="mt-campo"><label for="mtTiktok">TikTok</label>
+          <input id="mtTiktok" type="text" maxlength="200" placeholder="@tutienda" autocomplete="off">
+          <small>Tu usuario o el enlace. Vacío: no se muestra.</small></div>
       </div>
     </section>
 
@@ -312,6 +321,9 @@ async function pintar() {
   $('mtCorreo').value = c.correo || '';
   $('mtGrupo').value = c.grupo || '';
   $('mtComunidad').value = c.comunidad || '';
+  $('mtFacebook').value = c.facebook || '';
+  $('mtInstagram').value = c.instagram || '';
+  $('mtTiktok').value = c.tiktok || '';
 
   QR = c.qr_bs || null;
   pintarQr();
@@ -515,6 +527,20 @@ function achicar(archivo, lado) {
 // ============================================================
 // 5. GUARDAR
 // ============================================================
+// Lo que se escribe como sale de la app ("@tutienda", "instagram.com/x")
+// pasa a ser el enlace completo, que es lo que acepta la base
+function enlaceDeRed(red, valor) {
+  let v = String(valor || '').trim();
+  if (!v) return '';
+  const dominio = { facebook: 'www.facebook.com', instagram: 'www.instagram.com', tiktok: 'www.tiktok.com' }[red];
+  if (/^@?[\w.]+$/.test(v) && !/\.(com|me)$/i.test(v)) {        // solo el usuario
+    v = v.replace(/^@/, '');
+    return `https://${dominio}/${red === 'tiktok' ? '@' : ''}${v}`;
+  }
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  return v.replace(/^http:\/\//i, 'https://');
+}
+
 function lo_que_se_guarda() {
   const wa = $('mtWa').value.replace(/\D/g, '');
   return {
@@ -522,6 +548,9 @@ function lo_que_se_guarda() {
     correo: $('mtCorreo').value.trim(),
     grupo: $('mtGrupo').value.trim(),
     comunidad: $('mtComunidad').value.trim(),
+    facebook: enlaceDeRed('facebook', $('mtFacebook').value),
+    instagram: enlaceDeRed('instagram', $('mtInstagram').value),
+    tiktok: enlaceDeRed('tiktok', $('mtTiktok').value),
     qr_bs: QR,
     barra: $('mtBarra').value.trim(),
     promo: {

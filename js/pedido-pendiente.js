@@ -14,12 +14,27 @@
 // pagó o que cancelaste no se muestra. El pedido se recuerda 24 horas
 // (compraRecordada en js/pedido-automatico.js). Con ✕ no vuelve a salir
 // para ese pedido.
+//
+// Y SI NO DEBE NINGUNO: "NETFLIX VENCE MAÑANA · RENOVAR" (dic 2026)
+//   En dos meses vencieron 214 suscripciones y se renovaron 36. El aviso
+//   de vencimiento llega al Telegram de la tienda, pero al cliente que
+//   entraba por su cuenta nadie le decía nada. Ahora, en el mismo lugar y
+//   con la misma forma, le sale la que se le vence en 3 días o le venció
+//   hace menos de 7 (de "Mis compras": las de este celular y las de su
+//   perfil). "Renovar" lo deja directo en Pagar, igual que el enlace del
+//   aviso de WhatsApp.
+//   No sale si ya la volvió a comprar o si ese plan no se vende más. Con
+//   ✕ no insiste: a lo sumo aparece una vez antes y otra después de vencer.
 // ============================================================
 
 import { compraRecordada, mirarPedido } from './pedido-automatico.js';
+import { misCompras, traerComprasDelPerfil, usuarioDelPerfil } from './historial.js';
 
 const LLAVE_CERRADO = 'tiago-pendiente-cerrado';   // el último pedido que cerraron con ✕
+const LLAVE_RENOVAR = 'tiago-renovar-cerrado';     // los vencimientos que cerraron con ✕
 const DEMORA = 1200;                               // que primero vean la página
+const DIAS_ANTES = 3;
+const DIAS_DESPUES = 7;
 
 const escapar = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -49,6 +64,7 @@ function queDe(compra) {
   return lineas.length > 1 ? `${nombres[0]} ×${lineas.length}` : nombres[0];
 }
 
+const ICONO_RENOVAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>`;
 const ICONO_QR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>`;
 
 function estilos() {
@@ -94,6 +110,7 @@ function estilos() {
       background: rgba(245,158,11,.16); color: #b45309;
     }
     .pendiente-ico svg { width: 21px; height: 21px; }
+    .pendiente-ico.renovar { background: rgba(var(--marca-rgb, 236,72,153),.14); color: var(--marca-texto, #be185d); }
     .pendiente-txt { flex: 1; min-width: 0; line-height: 1.3; }
     .pendiente-txt b { display: block; font-size: .88rem; color: var(--tinta, #14161a); }
     .pendiente-txt span {
@@ -108,6 +125,7 @@ function estilos() {
       background: var(--marca, #f472b6); color: var(--marca-tinta, #500724);
       font-size: .82rem; font-weight: 800; text-decoration: none;
       box-shadow: 0 4px 12px rgba(var(--marca-rgb, 236,72,153),.25);
+      border: 0; font-family: inherit; line-height: inherit; cursor: pointer;
     }
     .pendiente-no {
       flex: none; width: 30px; height: 30px;
@@ -121,41 +139,140 @@ function estilos() {
   document.head.appendChild(css);
 }
 
-function mostrar(compra, token) {
+// La tarjeta de abajo. `boton` es el HTML del enlace o botón principal (con
+// la clase pendiente-ver); `alCerrar` corre con la ✕. Devuelve cómo sacarla.
+function tarjeta({ icono, claseIcono = '', titulo, detalle, boton, alCerrar }) {
   estilos();
   const a = document.createElement('div');
   a.className = 'pendiente-aviso' + (document.querySelector('.bottom-nav') ? ' con-barra' : '');
   a.setAttribute('role', 'status');
   a.innerHTML = `
-    <span class="pendiente-ico">${ICONO_QR}</span>
+    <span class="pendiente-ico ${claseIcono}">${icono}</span>
     <div class="pendiente-txt">
-      <b>Tenés un pedido esperando el pago</b>
-      <span>Pedido #${escapar(compra.numero)} · ${montoDe(compra)} · ${escapar(queDe(compra))}</span>
+      <b>${escapar(titulo)}</b>
+      <span>${escapar(detalle)}</span>
     </div>
-    <a class="pendiente-ver" href="pagar-qr.html#t=${encodeURIComponent(token)}">Ver QR</a>
+    ${boton}
     <button type="button" class="pendiente-no" aria-label="No mostrar más">✕</button>`;
 
-  a.querySelector('.pendiente-no').addEventListener('click', () => {
-    anotarCerrado(token);
+  const sacar = () => {
     a.classList.remove('visible');
     document.body.classList.remove('con-pendiente');
-  });
+  };
+  a.querySelector('.pendiente-no').addEventListener('click', () => { alCerrar(); sacar(); });
 
   document.body.appendChild(a);
   document.body.classList.add('con-pendiente');
   requestAnimationFrame(() => requestAnimationFrame(() => a.classList.add('visible')));
+  return { caja: a, sacar };
 }
 
-async function revisar() {
+// ---------- 1. Un pedido esperando el pago ----------
+async function hayPedidoEsperando() {
   const recordada = compraRecordada();
-  if (!recordada || cerradoPara(recordada.token)) return;
+  if (!recordada || cerradoPara(recordada.token)) return false;
 
   const compra = await mirarPedido(recordada.token);
-  if (!compra) return;
+  if (!compra) return false;
   // Basta una línea esperando: es la compra entera la que falta pagar
-  if (!(compra.lineas || []).some(l => l.estado === 'esperando_pago')) return;
+  if (!(compra.lineas || []).some(l => l.estado === 'esperando_pago')) return false;
 
-  mostrar(compra, recordada.token);
+  tarjeta({
+    icono: ICONO_QR,
+    titulo: 'Tenés un pedido esperando el pago',
+    detalle: `Pedido #${compra.numero} · ${montoDe(compra)} · ${queDe(compra)}`,
+    boton: `<a class="pendiente-ver" href="pagar-qr.html#t=${encodeURIComponent(recordada.token)}">Ver QR</a>`,
+    alCerrar: () => anotarCerrado(recordada.token)
+  });
+  return true;
 }
 
-setTimeout(revisar, DEMORA);
+// ---------- 2. Una suscripción que vence ----------
+// Días de calendario hasta esa fecha ("2026-12-24"): 0 es hoy
+function diasHasta(fecha) {
+  const m = String(fecha || '').match(/^(\d{4})-(\d\d)-(\d\d)/);
+  if (!m) return null;
+  const hoy = new Date();
+  return Math.round((Date.UTC(+m[1], m[2] - 1, +m[3])
+                   - Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 864e5);
+}
+
+// Una marca antes de vencer y otra después: cerrarla antes no la calla del todo
+const marcaDe = (c, d) => `${c.token}:${d > 0 ? 'antes' : 'vencio'}`;
+function renovarCerrados() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LLAVE_RENOVAR) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch { return []; }
+}
+
+// La más urgente de las que toca renovar, o null
+function porRenovar(compras) {
+  const cerrados = renovarCerrados();
+  const conFecha = compras.filter(c => c.vence && Array.isArray(c.fids) && c.fids.length);
+  // Volvió a comprar lo mismo desde una semana antes de vencer: ya está
+  // renovada (la misma regla que el aviso de Telegram)
+  const renovada = c => compras.some(o => o.token !== c.token
+    && new Date(o.fecha) >= new Date(c.vence) - DIAS_DESPUES * 864e5
+    && (o.fids || []).some(f => c.fids.includes(f)));
+
+  return conFecha
+    .map(c => ({ c, d: diasHasta(c.vence) }))
+    .filter(({ c, d }) => d !== null && d <= DIAS_ANTES && d >= -DIAS_DESPUES
+                       && !cerrados.includes(marcaDe(c, d)) && !renovada(c))
+    .sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0] || null;
+}
+
+// El catálogo de la tienda (js/tienda.js), con los precios de ahora
+async function catalogo() {
+  for (let i = 0; i < 32; i++) {          // hasta 8 segundos
+    if (typeof PRODUCTS !== 'undefined' && catalogoFresco && PRODUCTS.length) return PRODUCTS;
+    await new Promise(listo => setTimeout(listo, 250));
+  }
+  return [];
+}
+
+const cuandoVence = d => d > 1 ? `vence en ${d} días` : d === 1 ? 'vence mañana' : d === 0 ? 'vence hoy'
+  : d === -1 ? 'venció ayer' : `venció hace ${-d} días`;
+
+async function hayQueRenovar() {
+  let toca = porRenovar(misCompras());
+  if (!toca) return;
+  // Con perfil, se pregunta a la base: pudo renovarla desde otro celular
+  if (usuarioDelPerfil()) {
+    toca = porRenovar(await traerComprasDelPerfil());
+    if (!toca) return;
+  }
+
+  const { c, d } = toca;
+  const ids = [...new Set(c.fids)];
+  const productos = await catalogo();
+  const aLaVenta = ids.map(f => productos.find(p => p.fid === f)).filter(p => p && !p.soldOut && p.price > 0);
+  if (!aLaVenta.length) return;
+
+  const uno = ids.length === 1;           // una compra de varias cosas se elige en Mis compras
+  const nombre = aLaVenta[0].name.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  const { caja, sacar } = tarjeta({
+    icono: ICONO_RENOVAR, claseIcono: 'renovar',
+    titulo: `${nombre} ${cuandoVence(d)}`,
+    detalle: !uno ? 'Venía con otras: elegí cuál renovar'
+           : c.fids.length === 1 ? `Renovala por ${montoDe({ total: aLaVenta[0].price })}`
+           : `Renová las ${c.fids.length} en un toque`,
+    boton: uno ? '<button type="button" class="pendiente-ver">Renovar</button>'
+               : '<a class="pendiente-ver" href="mis-compras.html">Ver</a>',
+    alCerrar: () => {
+      try { localStorage.setItem(LLAVE_RENOVAR, JSON.stringify([marcaDe(c, d), ...renovarCerrados()].slice(0, 30))); }
+      catch { /* vuelve a salir: no es grave */ }
+    }
+  });
+  if (!uno) return;
+  caja.querySelector('.pendiente-ver').addEventListener('click', () => {
+    sacar();
+    // Los mismos enlaces de siempre (js/tienda.js): renovar deja el carrito
+    // con eso solo y abre Pagar. Si ya tenía cosas elegidas, se suma a ellas.
+    const solo = c.fids.length === 1 && (typeof cart === 'undefined' || cart.length === 0);
+    location.hash = solo ? `#renovar=${ids[0]}` : `#comprar=${c.fids.join(',')}`;
+  });
+}
+
+setTimeout(async () => { if (!await hayPedidoEsperando()) await hayQueRenovar(); }, DEMORA);

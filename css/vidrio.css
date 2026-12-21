@@ -647,3 +647,30 @@ html:not(.tenido) .header-logo { text-shadow: none; }
     backdrop-filter: none !important;
   }
 }
+
+/* ============================================================
+   LETRAS LEGIBLES SOBRE LAS FOTOS (como el iPhone)
+   ============================================================
+   El menú de arriba y la barra de abajo flotan y, al bajar por la
+   página, pasan por encima de las fotos de las plataformas. Con el vidrio
+   transparente las letras se perdían ("TIENDA", "OFERTAS", "Juegos"…).
+   El iPhone lo resuelve en las letras, no en el vidrio: acá igual. El
+   vidrio queda como está; a las letras y a los íconos se les pone un
+   halo blanco suave, que sobre lo claro no se ve y sobre una foto oscura
+   las despega del fondo. */
+.nav-principal .nav-link,
+.nav-links a,
+.header-actions,
+.bottom-nav .nav-item,
+.app-aviso-txt,
+.app-aviso-no {
+  text-shadow: 0 0 2px rgba(255,255,255,.95), 0 0 8px rgba(255,255,255,.85), 0 0 14px rgba(255,255,255,.55);
+}
+/* Los nombres con letras de degradé (TIAGO STORE) y los íconos: el halo
+   va como sombra del dibujo, que es lo que respeta el degradé */
+.nav-principal .nav-marca,
+.nav-logo,
+.header-logo,
+.bottom-nav .nav-item .nav-icon svg {
+  filter: drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 5px rgba(255,255,255,.8));
+}

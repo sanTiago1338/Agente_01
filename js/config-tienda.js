@@ -91,7 +91,37 @@
     for (var i = 0; i < l.length; i++) fn(l[i]);
   }
 
+  // El número escrito como texto (Contacto, Planes, el pie del Inicio) y el
+  // año del pie: se buscan una vez y se reescriben con lo de ahora
+  var textos = null;
+  function numeroLindo(wa) {
+    var d = String(wa || '');
+    return /^591\d{8}$/.test(d) ? '+591 ' + d.slice(3) : '+' + d;
+  }
+  function textosConNumero() {
+    if (!document.body) return;
+    if (!textos) {
+      textos = [];
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      var n;
+      while ((n = w.nextNode())) {
+        var padre = n.parentNode && n.parentNode.nodeName;
+        if (padre === 'SCRIPT' || padre === 'STYLE' || padre === 'NOSCRIPT' || padre === 'TEXTAREA') continue;
+        if (/57707335|©\s?20\d\d/.test(n.nodeValue)) textos.push({ nodo: n, texto: n.nodeValue });
+      }
+    }
+    var lindo = numeroLindo(conf.whatsapp);
+    var anio = String(new Date().getFullYear());
+    textos.forEach(function (t) {
+      t.nodo.nodeValue = t.texto
+        .replace(/\+591\s?57707335/g, lindo)
+        .replace(/57707335/g, lindo.replace(/^\+591 /, ''))
+        .replace(/©\s?20\d\d/g, '© ' + anio);
+    });
+  }
+
   function aplicar() {
+    textosConNumero();
     // WhatsApp de la tienda: se guarda el enlace original la primera vez
     cadaUno('a[href*="wa.me/' + VIEJO.wa + '"], a[data-wa-orig]', function (a) {
       if (!a.dataset.waOrig) a.dataset.waOrig = a.getAttribute('href');

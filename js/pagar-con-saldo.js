@@ -1,15 +1,15 @@
 // ============================================================
 // TIAGO STORE · "Pagar con mi saldo" (pagar-qr.html)
 // ============================================================
-// Arriba del QR, si el cliente entró a su perfil y el pedido todavía
-// espera el pago, una tarjeta:
+// Arriba del QR, una tarjeta de la billetera. SOLO cuando el cliente
+// eligió pagar con saldo: en esta página se ve únicamente el método que
+// eligió en el carrito (paso "Pagar"). Si eligió QR o Binance, no aparece.
 //
-//   · Le alcanza:    "Pagar 35.00 Bs con mi saldo" → se descuenta y la
-//                    cuenta se entrega al instante (pagar_con_saldo, en
-//                    supabase/31-perfiles-y-billetera.sql).
-//   · No le alcanza: cuánto tiene, cuánto le falta y "Recargar mi
-//                    billetera" (perfil.html#recargar). El QR sigue ahí,
-//                    para pagar como siempre.
+//   · Eligió "Mi saldo" en el carrito (?metodo=saldo): se paga solo, ver
+//     abajo. Si no le alcanzara: cuánto le falta y "Recargar mi billetera".
+//   · Recarga de juego (recarga-juegos.html no tiene paso para elegir cómo
+//     pagar): "Pagar 35.00 Bs con mi saldo", solo si el saldo le alcanza.
+//     Si no le alcanza no se muestra nada: paga con el QR.
 //
 // Se entera del pedido por el evento 'compra-pintada' que manda la
 // página cada vez que lo dibuja; cuando deja de esperar el pago (lo pagó
@@ -173,6 +173,12 @@ async function alPintar(e) {
     if (!pagando) esconder();
     return;
   }
+  // Solo el método que eligió: si en el carrito eligió QR o Binance, acá
+  // no se ofrece la billetera
+  if (!ELIGIO_SALDO && !esJuego) {
+    if (!pagando) esconder();
+    return;
+  }
   token = t;
   total = espera.reduce((s, l) => s + (Number(l.precio) || 0), 0);
   if (pagando) return;
@@ -187,6 +193,8 @@ async function alPintar(e) {
       saldoLeido = (tu.datos() || {}).saldo || 0;
     }
   }
+  // Recarga de juego: la billetera solo si le alcanza para pagarla entera
+  if (!ELIGIO_SALDO && saldoLeido + 0.001 < total) { esconder(); return; }
   dibujar(saldoLeido);
 
   // Eligió "Mi saldo" en el carrito: se paga solo, una vez por pedido

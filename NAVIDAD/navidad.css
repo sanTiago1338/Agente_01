@@ -293,6 +293,12 @@ html.navidad .banner-top::before {
                     rgba(255,214,120,.6) 75%, transparent) center bottom / 100% 1px no-repeat;
   pointer-events: none;
 }
+/* En el celular el texto llega casi hasta el borde: los destellos van más
+   afuera, para no quedar encima de la primera y la última letra */
+@media (max-width: 480px) {
+  html.navidad .banner-top { padding-inline: 22px; }
+  html.navidad .banner-top::before { inset: 0 6px; }
+}
 
 /* El título de las ofertas dice "OFERTAS NAVIDEÑAS" (data-navidad en
    index.html), en letras de oro laminado con un reflejo que lo recorre

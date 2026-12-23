@@ -206,7 +206,7 @@ $('vistaClientes').innerHTML = `
     <section class="herramientas">
       <div class="buscador" id="clCajaBuscar">
         <span class="lupa"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-        <input type="search" id="clBuscar" placeholder="Buscar por nombre, usuario del perfil o WhatsApp…" autocomplete="off">
+        <input type="search" id="clBuscar" placeholder="Nombre, usuario o WhatsApp…" autocomplete="off">
         <button class="limpiar" id="clLimpiar" type="button" aria-label="Limpiar búsqueda">✕</button>
       </div>
       <select id="clFiltro" aria-label="Filtrar clientes">

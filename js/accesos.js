@@ -62,7 +62,9 @@ function fila(etiqueta, valor, como = 'copiar') {
                 ${copiar(valor)}
               </span></div>`;
   }
-  return `<div class="pp-dato"><span>${etiqueta}</span><code>${escapar(valor)}</code>
+  // Un correo largo que no entra en un renglón se corta después de la @
+  // (<wbr>), no en la última letra. Al copiarlo sale entero igual.
+  return `<div class="pp-dato"><span>${etiqueta}</span><code>${escapar(valor).replace('@', '@<wbr>')}</code>
             <span class="pp-dato-botones">${copiar(valor)}</span></div>`;
 }
 

@@ -926,22 +926,22 @@
 
   </style>
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261223005423">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261223083406">
   <!-- Los accesos de la cuenta entregada (css/accesos.css): los mismos de Mis compras -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261223005423">
+  <link rel="stylesheet" href="css/accesos.css?v=20261223083406">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223005423">
-  <script src="js/barra-vidrio.js?v=20261223005423" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223083406">
+  <script src="js/barra-vidrio.js?v=20261223083406" defer></script>
   <!-- El usuario registrado (js/usuario.js), para que el pedido salga a su
        nombre. Sin la ventana: acá no se interrumpe a nadie que está pagando. -->
-  <script src="js/usuario.js?v=20261223005423" defer data-ventana="no"></script>
+  <script src="js/usuario.js?v=20261223083406" defer data-ventana="no"></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261223005423"></script>
-  <script src="js/temporada.js?v=20261223005423"></script>
+  <script src="js/config-tienda.js?v=20261223083406"></script>
+  <script src="js/temporada.js?v=20261223083406"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261223005423"></script>
+  <script src="js/tenido.js?v=20261223083406"></script>
 </head>
 <body>
 
@@ -1560,8 +1560,29 @@
         return;
       }
 
+      // El carrito viene escrito en el enlace, y un enlace lo puede armar
+      // cualquiera: los números se toman como números y lo demás como texto
+      // (el nombre se limpia al dibujarlo, más abajo).
+      items = (Array.isArray(items) ? items : []).filter(i => i && typeof i === 'object').map(i => ({
+        ...i,
+        name:     String(i.name || 'Producto').slice(0, 200),
+        price:    Number(i.price) || 0,
+        qty:      Math.min(99, Math.max(1, parseInt(i.qty, 10) || 1)),
+        dias:     Number(i.dias) || null,
+        diasPlan: Number(i.diasPlan) || null
+      }));
+      if (!items.length) {
+        showError('Datos del carrito inválidos.');
+        return;
+      }
+
       renderPayment(items, total, generarReferencia());
     }
+
+    // Un texto cualquiera, listo para ponerlo adentro de la página: lo que
+    // parezca código se ve escrito, no se ejecuta.
+    const limpio = t => String(t ?? '').replace(/[&<>"']/g,
+      c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     function renderPayment(items, total, ref) {
       document.getElementById('loadingScreen').style.display = 'none';
@@ -1584,7 +1605,7 @@
       // justo antes de pagar y no se lleva una sorpresa después
       orderItems.innerHTML = items.map(item => `
         <div class="pay-order-item">
-          <span class="item-name">${item.qty}x ${item.name}${item.dias && item.diasPlan && item.dias < item.diasPlan
+          <span class="item-name">${item.qty}x ${limpio(item.name)}${item.dias && item.diasPlan && item.dias < item.diasPlan
             ? ` <small class="item-dias">Suscripción: ${item.dias} días (de ${item.diasPlan})</small>` : ''}</span>
           <span class="item-price">${(item.price * item.qty).toFixed(2)} Bs</span>
         </div>
@@ -2416,8 +2437,8 @@
 
   <!-- "Pagar con mi saldo": con perfil y saldo, se paga con un toque y se
        entrega al instante (supabase/31-perfiles-y-billetera.sql) -->
-  <script type="module" src="js/pagar-con-saldo.js?v=20261223005423"></script>
+  <script type="module" src="js/pagar-con-saldo.js?v=20261223083406"></script>
 
-  <script src="bg-burbujas.js?v=20261223005423" defer></script>
+  <script src="bg-burbujas.js?v=20261223083406" defer></script>
 </body>
 </html>

@@ -203,6 +203,8 @@
     '  .tu-fondo{align-items:center}',
     '  .tu-caja{border-radius:20px;margin-bottom:5rem;max-height:80vh;padding-left:1.5rem;padding-right:1.5rem}',
     '}',
+    /* Celular acostado: centrada y casi a todo el alto (se salía por arriba) */
+    '@media (min-width:600px) and (max-height:560px){.tu-caja{margin-bottom:0;max-height:calc(100vh - 1rem);max-height:calc(100dvh - 1rem)}}',
     '.tu-asa{width:40px;height:4px;border-radius:2px;margin:0 auto 1.25rem;background:var(--gris2,#dfe0e5)}',
     '.tu-cab{display:flex;align-items:center;gap:.75rem;padding-bottom:1rem;margin-bottom:1.1rem;',
     '  border-bottom:1px solid var(--borde,rgba(20,22,26,.09))}',

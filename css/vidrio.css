@@ -685,3 +685,12 @@ html:not(.tenido) .header-logo { text-shadow: none; }
    las etiquetas de descuento (48 a la vez) y el pulso de la burbuja. */
 html.fx-quieto .oferta-desc::after,
 html.fx-quieto .wa-bubble::before { animation-play-state: paused !important; }
+
+/* iPhone y iPad: si un campo tiene letra de menos de 16 px, Safari agranda
+   la página sola al tocarlo y hay que achicarla a mano. Solo ahí los
+   campos van a 16 px (touch-callout existe nada más que en iOS): en el
+   resto no cambia nada. Está en esta hoja porque es la única que cargan
+   todas las páginas. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+}

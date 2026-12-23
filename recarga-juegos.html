@@ -344,6 +344,9 @@
       border: none; padding: 0; cursor: pointer;
       transition: background 0.25s, width 0.25s;
     }
+    /* Los puntitos miden 8 px: alrededor hay una zona invisible para el dedo */
+    .hero-dot { position: relative; }
+    .hero-dot::after { content: ''; position: absolute; inset: -6px -3px -9px; }
     .hero-dot.active {
       background: var(--oro-claro);
       width: 22px;
@@ -640,6 +643,33 @@
     .modal-box.with-pkgs {
       max-width: none;
       text-align: left;
+      /* Nunca más alta que la pantalla, y si no entra se desliza. Sin esto, en
+         un celular chico o acostado quedaban afuera el título y "Cancelar", y
+         en varios juegos también "Comprar ahora". */
+      max-height: calc(100vh - 1rem);
+      max-height: calc(100dvh - 1rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    /* Celular acostado: los paquetes a la izquierda y a la derecha lo elegido,
+       el ID y Comprar, como en la compu. Todo a la vista, sin deslizar. */
+    @media (min-width: 560px) and (max-width: 899px) and (max-height: 560px) {
+      .modal-box.with-pkgs { padding: .75rem; }
+      .modal-box.with-pkgs h3 { margin-bottom: .1rem; }
+      .modal-box.with-pkgs p { margin-bottom: .5rem; }
+      .modal-box.with-pkgs .pkg-intro { margin-bottom: 0; }
+      .modal-box.with-pkgs .pkg-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 270px);
+        gap: .75rem;
+        align-items: start;
+      }
+      .modal-box.with-pkgs .pkg-lado { position: sticky; top: 0; }
+      .modal-box.with-pkgs .pkg-card { padding: .75rem .2rem .65rem; }
+      .modal-box.with-pkgs .pkg-card-top { font-size: .8rem; gap: .25rem; }
+      .modal-box.with-pkgs .pkg-card-icon { font-size: .9rem; }
+      .modal-box.with-pkgs .pkg-tab { font-size: .8rem; }
+      .modal-box.with-pkgs .pkg-grid { max-height: none; margin-bottom: 0; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
     }
     .pkg-intro {
       font-size: 0.78rem;
@@ -892,12 +922,29 @@
     /* El precio nunca se parte en dos renglones ("Bs" arriba, "166,50"
        abajo): en el celular, con tres paquetes por fila, se achica un
        poco para entrar entero. */
+    /* Los nombres largos ("Megarreclutamiento especial I") se salían de la
+       tarjetita y se cortaban: la palabra que no entra se parte con guion */
+    .pkg-card-top .pkg-nombre {
+      min-width: 0; max-width: 100%;
+      overflow-wrap: anywhere;
+      -webkit-hyphens: auto; hyphens: auto;
+      -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5;
+      hyphenate-limit-chars: 10 4 4;
+    }
+    @media (max-width: 899px) { .pkg-card-top .pkg-nombre { font-size: .9em; } }
     .pkg-card-price { white-space: nowrap; }
     @media (max-width: 420px) {
-      .pkg-card { padding: 0.75rem 0.35rem 0.65rem; }
+      .pkg-card { padding: 0.75rem 0.2rem 0.65rem; }
       .pkg-card-top { font-size: 0.8rem; gap: 0.25rem; }
       .pkg-card-icon { font-size: 0.9rem; }
       .pkg-card-price { font-size: 0.74rem; padding: 0.22rem 0.45rem; letter-spacing: 0; }
+    }
+    /* Los más angostos (320 px): "1060+106" no entraba y se cortaba el diamante */
+    @media (max-width: 350px) {
+      .pkg-grid { gap: 0.4rem; }
+      .pkg-card { padding-inline: 0.1rem; }
+      .pkg-card-top { font-size: 0.74rem; gap: 0.12rem; }
+      .pkg-card-icon { font-size: 0.76rem; }
     }
     .pkg-card.selected .pkg-card-price {
       background: linear-gradient(135deg, #ffd700, #ff9500);
@@ -1124,18 +1171,29 @@
     }
     .pkg-res-txt { flex: 1; min-width: 0; }
     .pkg-res-txt small {
-      display: block;
+      display: block; white-space: nowrap;
       font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
       color: var(--tinta-suave);
     }
     .pkg-res-txt b {
       display: block;
-      font-size: 0.95rem; font-weight: 800; color: var(--tinta);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 0.95rem; font-weight: 800; color: var(--tinta); line-height: 1.2;
+      /* El nombre va entero: en un renglón, uno largo quedaba en "Paque…" */
+      overflow-wrap: break-word;
+      -webkit-hyphens: auto; hyphens: auto;
+      -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5;
+      hyphenate-limit-chars: 10 4 4;
     }
+    .pkg-res-txt b.largo { font-size: 0.82rem; }
     .pkg-res-precio {
       font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;
       color: var(--tinta); white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    /* "A consultar" no es un precio: más chico, le deja lugar al nombre */
+    .pkg-res-precio.consultar { font-size: 1rem; }
+    @media (max-width: 350px) {
+      .pkg-resumen { gap: 0.5rem; padding-inline: 0.6rem; }
+      .pkg-res-precio { font-size: 1.15rem; }
     }
 
     /* ===== VENTANA DE RECARGA EN LA COMPU: DOS COLUMNAS =====
@@ -1278,6 +1336,8 @@
     border: 1px solid rgba(255,255,255,.35);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 14px rgba(0,0,0,.15);
   }
+  /* En el celular, más abajo y más finitos: rozaban el botón del banner */
+  @media (max-width: 480px) { .hero-dots { bottom: 4px; padding-block: 3px; } }
   .hero-dot { background: rgba(255,255,255,.65); }
   .hero-cta {
     box-shadow: 0 6px 18px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.7),
@@ -1415,27 +1475,27 @@
 
   </style>
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261223005423">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261223083406">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261223005423">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261223083406">
   <!-- Acabado premium de las tarjetas, todo el año (css/premium.css): solo colores, sombras y reflejos -->
-  <link rel="stylesheet" href="css/premium.css?v=20261223005423">
+  <link rel="stylesheet" href="css/premium.css?v=20261223083406">
   <!-- Efectos (js/efectos.js): nieve al comprar, inclinación 3D al pasar el puntero, el carrito que salta -->
-  <script src="js/efectos.js?v=20261223005423" defer></script>
+  <script src="js/efectos.js?v=20261223083406" defer></script>
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223005423">
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223083406">
   <!-- Mariposas y pétalos que flotan (js/mariposas.js): una capa suelta, sin clics -->
-  <script src="js/mariposas.js?v=20261223005423" defer></script>
-  <script src="js/barra-vidrio.js?v=20261223005423" defer></script>
+  <script src="js/mariposas.js?v=20261223083406" defer></script>
+  <script src="js/barra-vidrio.js?v=20261223083406" defer></script>
   <!-- El registro del cliente: usuario y WhatsApp (botón "Usuario") -->
-  <script src="js/usuario.js?v=20261223005423" defer></script>
+  <script src="js/usuario.js?v=20261223083406" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261223005423"></script>
-  <script src="js/temporada.js?v=20261223005423"></script>
+  <script src="js/config-tienda.js?v=20261223083406"></script>
+  <script src="js/temporada.js?v=20261223083406"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261223005423"></script>
+  <script src="js/tenido.js?v=20261223083406"></script>
 </head>
 <body>
 
@@ -1537,9 +1597,9 @@
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261223005423" data-activa="juegos"></script>
+  <script src="js/barra-abajo.js?v=20261223083406" data-activa="juegos"></script>
   <!-- Las fotos en dos tamaños: la chica para las tarjetas (js/fotos.js) -->
-  <script src="js/fotos.js?v=20261223005423"></script>
+  <script src="js/fotos.js?v=20261223083406"></script>
 
   <!-- MODAL -->
   <div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
@@ -1829,7 +1889,10 @@
         <span class="pkg-res-txt"><small>Tu recarga</small><b></b></span>
         <span class="pkg-res-precio"></span>`;
       caja.querySelector('.pkg-res-ico').innerHTML = iconoPaquete(pkg.icon);
-      caja.querySelector('.pkg-res-txt b').textContent = etiqueta;
+      const nombre = caja.querySelector('.pkg-res-txt b');
+      nombre.textContent = etiqueta;
+      nombre.classList.toggle('largo', etiqueta.length > 14);
+      caja.querySelector('.pkg-res-precio').classList.toggle('consultar', !!pkg.consult);
       caja.querySelector('.pkg-res-precio').textContent = pkg.consult
         ? 'A consultar'
         : 'Bs ' + Number(pkg.price).toFixed(2).replace('.', ',');
@@ -2053,7 +2116,7 @@
           const iconHtml = showIcon ? `<span class="pkg-card-icon">${icon}</span>` : '';
           return `
             <div class="pkg-card" data-idx="${idx}"${tabAttr}${hidden} onclick="selectPkg(this)">
-              <div class="pkg-card-top">${iconHtml}<span>${shortLabel}</span></div>
+              <div class="pkg-card-top">${iconHtml}<span${hasName ? ' class="pkg-nombre"' : ''}>${shortLabel}</span></div>
               <div class="pkg-card-price">${priceHtml}</div>
             </div>`;
         }).join('');
@@ -2297,7 +2360,7 @@
     );
   </script>
 
-  <script src="wa-bubble.js?v=20261223005423" defer></script>
-  <script src="bg-burbujas.js?v=20261223005423" defer></script>
+  <script src="wa-bubble.js?v=20261223083406" defer></script>
+  <script src="bg-burbujas.js?v=20261223083406" defer></script>
 </body>
 </html>

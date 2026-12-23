@@ -199,6 +199,10 @@
       font-family: 'Outfit', sans-serif;
       font-size: 0.9rem;
       flex: 1;
+      /* El campo ocupa todo el alto del recuadro: tocar el borde de arriba
+         o de abajo también abre el teclado */
+      padding-block: .5rem;
+      margin-block: -.5rem;
     }
 
     .search-input-wrap input::placeholder { color: var(--gris-texto); }
@@ -1703,8 +1707,9 @@
 
     /* Detalle de los términos, plegado por defecto */
     .ck-ver-terminos {
-      margin: .65rem 0 0 1.7rem;
-      padding: 0;
+      /* .5rem de más arriba y abajo para el dedo; el margen lo descuenta */
+      margin: .15rem 0 -.5rem 1.7rem;
+      padding: .5rem 0;
       background: none;
       border: none;
       color: var(--marca-texto);
@@ -2111,6 +2116,40 @@
       .cr-total-num { font-size: 1.5rem; }
     }
 
+    /* Celular acostado: el total y el botón van en una misma fila, y la
+       guía de pasos sube al lado del título. Con el pie de siempre quedaba
+       una rendija de un renglón para elegir cómo pagar y aceptar los
+       términos. (La cabecera mide 2.5rem y deja .5rem: de ahí los -3rem.) */
+    @media (max-height: 560px) and (min-width: 560px) {
+      .modal-sheet.compra {
+        height: calc(100vh - .75rem);
+        height: calc(100dvh - .75rem);
+        padding-top: .6rem;
+      }
+      .modal-sheet.compra #crPasos { height: 2.5rem; margin: -3rem 3rem .5rem 9rem; }
+      .modal-sheet.compra .cr-pasos { margin: 0; }
+      /* Las tres formas de pago en una fila: se ven todas sin deslizar */
+      .cr-metodos-op { grid-template-columns: repeat(3, minmax(0, 180px)); }
+      .cr-pie { padding: .5rem 0 calc(.45rem + env(safe-area-inset-bottom)); }
+    }
+    @media (max-height: 560px) and (min-width: 560px) and (max-width: 899px) {
+      .cr-pie {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+          "total boton"
+          "atras aviso";
+        align-items: center;
+        gap: .2rem 1rem;
+      }
+      .cr-acciones { display: contents; }
+      .cr-pie .cr-total { grid-area: total; margin: 0; padding: .3rem .9rem; }
+      .cr-pie .ck-pagar { grid-area: boton; padding-block: .8rem; }
+      .cr-pie .cr-pagar-monto { display: none; }
+      .cr-pie .cr-atras { grid-area: atras; justify-self: start; padding: .25rem 0; }
+      .cr-pie .ck-aviso { grid-area: aviso; margin: 0; text-align: right; }
+    }
+
     /* ---- Carrito vacío (ventana chica) ---- */
     .cr-vacio { text-align: center; padding: 1.5rem .5rem 1rem; }
     .cr-vacio-ico { font-size: 2.4rem; line-height: 1; margin-bottom: .6rem; color: var(--tinta-tenue); }
@@ -2440,6 +2479,10 @@
       .modal-sheet { border-radius: 20px; margin-bottom: 5rem; max-height: 80vh; padding-left: 1.5rem; padding-right: 1.5rem; }
       .modal-overlay { align-items: center; }
     }
+    /* Celular acostado: centrada y casi a todo el alto (se salía por arriba) */
+    @media (min-width: 600px) and (max-height: 560px) {
+      .modal-sheet:not(.compra) { margin-bottom: 0; max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem); }
+    }
 
     /* ===== UTILITY ===== */
     .hidden { display: none !important; }
@@ -2594,6 +2637,9 @@
       transition: background 0.25s, width 0.25s;
     }
 
+    /* Los puntitos miden 8 px: alrededor hay una zona invisible para el dedo */
+    .hero-dot { position: relative; }
+    .hero-dot::after { content: ''; position: absolute; inset: -6px -3px -9px; }
     .hero-dot.active {
       background: var(--rojo);
       width: 22px;
@@ -2629,6 +2675,14 @@
       /* Lugar para la flecha de la derecha, que si no tapa el texto */
       .hero-slide-info { padding: 1.5rem 3.5rem 1.5rem 1rem; }
       .hero-arrow { display: flex; }
+    }
+    /* En el celular el texto no entraba en los 190 px de alto y el botón
+       quedaba abajo de los puntitos: 8 px más de alto, y ellos más abajo */
+    @media (max-width: 480px) {
+      .hero-carousel { height: max(198px, 48vw); }
+      .hero-slide-info { padding-top: .4rem; padding-bottom: 1.75rem; }
+      .hero-tag { margin-bottom: .35rem; }
+      .hero-sub { margin-bottom: .5rem; }
     }
 
     /* ===== TODO EL ANCHO =====
@@ -2819,6 +2873,7 @@
       border: 1px solid rgba(255,255,255,.35);
       box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 14px rgba(0,0,0,.15);
     }
+    @media (max-width: 480px) { .hero-dots { bottom: .3rem; padding-block: 3px; } }
     .hero-dot { background: rgba(255,255,255,.65); }
     .hero-cta {
       background: linear-gradient(180deg, #fff, rgba(255,255,255,.88));
@@ -3103,7 +3158,8 @@
     }
     .fi-migas button {
       flex: none;
-      padding: 0;
+      padding: .5rem 0;      /* más alto para el dedo; el margen lo descuenta */
+      margin: -.5rem 0;
       border: none;
       background: none;
       font: inherit;

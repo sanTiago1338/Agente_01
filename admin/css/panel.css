@@ -1472,3 +1472,10 @@ body.pagina-acceso {
   .acceso-form { place-items: center; padding: 40px; }
   .acceso-caja { padding: 36px 34px 30px; }
 }
+
+/* iPhone y iPad: con letra de menos de 16 px en un campo, Safari agranda la
+   página sola al tocarlo. Solo ahí los campos van a 16 px (touch-callout
+   existe nada más que en iOS); en la compu y en Android no cambia nada. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+}

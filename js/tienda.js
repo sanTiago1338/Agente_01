@@ -854,6 +854,7 @@
         const disponibles = planes.filter(p => !p.soldOut);
         const base = disponibles[0] || planes[0];
         const precios = (disponibles.length ? disponibles : planes).map(p => p.price).filter(n => n > 0);
+        const puestos = disponibles.map(p => p.puesto).filter(n => n > 0);
         const conOferta = planes.filter(p => p.descuento > 0);
         return {
           clave,
@@ -862,6 +863,10 @@
           planes: planes.slice().sort((a, b) => a.price - b.price),
           base,
           desde: precios.length ? Math.min(...precios) : 0,
+          // Su lugar en "Recomendado": primero lo que más se vende, después
+          // lo que marcaste "Destacado" en el panel, después el orden de
+          // siempre. Claude, lo más vendido, estaba en la página 5.
+          lugar: puestos.length ? Math.min(...puestos) : disponibles.some(p => p.destacado) ? 100 : 1000,
           // El plan más recientemente creado manda para "El más nuevo"
           nuevo: Math.max(...planes.map(p => p.nuevo || 0)),
           agotada: disponibles.length === 0,
@@ -936,6 +941,7 @@
       // y no hacía nada, así que lo recién publicado caía al final del
       // catálogo. Los productos viejos no traen fecha y quedan en 0, o
       // sea que conservan el orden de siempre detrás de los nuevos.
+      if (sort === 'orden')      grupos.sort((a, b) => a.lugar - b.lugar);   // a igual lugar, el orden de siempre
       if (sort === 'new')        grupos.sort((a, b) => b.nuevo - a.nuevo);
       if (sort === 'price-asc')  grupos.sort((a, b) => a.desde - b.desde);
       if (sort === 'price-desc') grupos.sort((a, b) => b.desde - a.desde);
@@ -946,11 +952,9 @@
       const total = grupos.length;
       const porPagina = itemsPorPagina();
       porPaginaActual = porPagina;
-      const totalPages = Math.ceil(total / porPagina);
-      if (currentPage > totalPages) currentPage = 1;
-
-      const start = (currentPage - 1) * porPagina;
-      const pageItems = grupos.slice(start, start + porPagina);
+      // currentPage son las tandas que ya se ven ("Ver más" suma una)
+      currentPage = Math.max(1, Math.min(currentPage, Math.ceil(total / porPagina)));
+      const aLaVista = grupos.slice(0, currentPage * porPagina);
 
       const grid = document.getElementById('5');
 
@@ -964,38 +968,37 @@
               : 'No hay productos en esta categoría'}
           </div>
         </div>`;
-        renderPagination(0);
+        pintarVerMas(0, 0);
         return;
       }
 
+      grid.innerHTML = aLaVista.map(tarjetaPlataforma).join('');
+      pintarVerMas(aLaVista.length, total);
+    }
+
+    function tarjetaPlataforma(g) {
       // Cuánto mide una tarjeta: de ahí sale si alcanza la foto chica (fotos.js)
-      const anchoTarjeta = parseFloat(getComputedStyle(grid).gridTemplateColumns) || 200;
+      const anchoTarjeta = parseFloat(getComputedStyle(document.getElementById('5')).gridTemplateColumns) || 200;
+      const p = g.base;
+      const url = getImageUrl(p.name, p.cat, p.imgColor, p.imagenUrl);
+      const nombreSeguro = p.name.replace(/'/g, "\\'");
 
-      grid.innerHTML = pageItems.map(g => {
-        const p = g.base;
-        const url = getImageUrl(p.name, p.cat, p.imgColor, p.imagenUrl);
-        const n = g.planes.length;
-        const nombreSeguro = p.name.replace(/'/g, "\\'");
+      // Logo, nombre y botón de catálogo, cada uno con el color
+      // de su plataforma. El vivo va al borde; el oscurecido, al texto.
+      const vivo   = acentoDe(p);
+      const legible = acentoLegible(vivo);
 
-        // Logo, nombre y botón de catálogo, cada uno con el color
-        // de su plataforma. El vivo va al borde; el oscurecido, al texto.
-        const vivo   = acentoDe(p);
-        const legible = acentoLegible(vivo);
-
-        return `
-        <button type="button" class="plat-card${g.agotada ? ' plat-card--agotada' : ''}"
-                style="--acento:${vivo}; --acento-txt:${legible}; --acento-suave:${pastel(vivo, .08)}; --acento-borde:${pastel(vivo, .25)}"
-                onclick="abrirPlataforma('${g.clave.replace(/'/g, "\\'")}')">
-          <div class="plat-img">
-            <img ${fotoSrc(url, anchoTarjeta)} alt="" loading="lazy" decoding="async"
-                 onerror="this.onerror=null;this.src=generateLogoSvg('${nombreSeguro}','${p.imgColor}');">
-          </div>
-          <div class="plat-nombre">${g.nombre}</div>
-          <div class="plat-cta">Ver catálogo →</div>
-        </button>`;
-      }).join('');
-
-      renderPagination(totalPages);
+      return `
+      <button type="button" class="plat-card${g.agotada ? ' plat-card--agotada' : ''}"
+              style="--acento:${vivo}; --acento-txt:${legible}; --acento-suave:${pastel(vivo, .08)}; --acento-borde:${pastel(vivo, .25)}"
+              onclick="abrirPlataforma('${g.clave.replace(/'/g, "\\'")}')">
+        <div class="plat-img">
+          <img ${fotoSrc(url, anchoTarjeta)} alt="" loading="lazy" decoding="async"
+               onerror="this.onerror=null;this.src=generateLogoSvg('${nombreSeguro}','${p.imgColor}');">
+        </div>
+        <div class="plat-nombre">${g.nombre}</div>
+        <div class="plat-cta">Ver catálogo →</div>
+      </button>`;
     }
 
     // ==========================================================
@@ -1764,26 +1767,27 @@
     }
 
 
-    function renderPagination(totalPages) {
-      const pag = document.getElementById('6');
-      if(totalPages <= 1) { pag.innerHTML = ''; return; }
-      let html = '';
-      if(currentPage > 1) html += `<button class="page-btn" onclick="goPage(${currentPage-1})">‹</button>`;
-      for(let i=1;i<=totalPages;i++) {
-        if(i === currentPage || Math.abs(i-currentPage) <= 2 || i===1 || i===totalPages) {
-          html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
-        } else if(Math.abs(i-currentPage)===3) {
-          html += `<span style="color:var(--gris-texto); padding:0 0.25rem;">…</span>`;
-        }
-      }
-      if(currentPage < totalPages) html += `<button class="page-btn" onclick="goPage(${currentPage+1})">›</button>`;
-      pag.innerHTML = html;
+    // "Ver más" suma otra tanda abajo, sin mover la página. Antes eran
+    // números (13 páginas en el celular) y cada toque volvía arriba de todo:
+    // había que pasar otra vez los banners y las ofertas para seguir mirando.
+    function pintarVerMas(vistas, total) {
+      document.getElementById('6').innerHTML = vistas >= total ? '' : `
+        <button type="button" class="ver-mas" onclick="verMas(event)">Ver más plataformas</button>
+        <small>${vistas} de ${total}</small>`;
     }
 
-    function goPage(n) {
-      currentPage = n;
-      renderProducts();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function verMas(e) {
+      const grid = document.getElementById('5');
+      const vistas = currentPage * porPaginaActual;
+      currentPage++;
+      // Solo las nuevas: las que ya están no se vuelven a dibujar
+      const nuevas = PLATAFORMAS_VISIBLES.slice(vistas, currentPage * porPaginaActual);
+      grid.insertAdjacentHTML('beforeend', nuevas.map(tarjetaPlataforma).join(''));
+      pintarVerMas(vistas + nuevas.length, PLATAFORMAS_VISIBLES.length);
+      // Con teclado (un clic sin puntero: detail 0) se sigue desde la primera
+      // nueva. Con el dedo o el mouse no: en iPhone le quedaba un aro marcado.
+      const primera = grid.children[vistas];
+      if (primera && e.detail === 0) primera.focus({ preventScroll: true });
     }
 
     // ==========================================================

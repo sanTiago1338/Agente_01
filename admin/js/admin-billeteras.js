@@ -21,7 +21,7 @@
 //     cada uno: sus movimientos, cargar o descontar saldo y darle una
 //     contraseña nueva si se la olvidó (se la mandás por WhatsApp).
 //
-// El contador rojo del menú son las recargas por revisar. Se pregunta
+// El contador del menú son las recargas por revisar. Se pregunta
 // cada minuto, aunque estés en otra vista.
 // ============================================================
 
@@ -53,9 +53,9 @@ const ICO = {
 };
 
 const ESTADOS = {
-  revisando:  { txt: 'Por revisar', color: '#b45309', bg: '#fffbeb' },
+  revisando:  { txt: 'Por revisar', color: 'var(--warn-tinta)', bg: 'var(--warn-suave)' },
   acreditada: { txt: 'Acreditada',  color: '#15803d', bg: '#ecfdf3' },
-  rechazada:  { txt: 'Rechazada',   color: '#b91c1c', bg: '#fef2f2' }
+  rechazada:  { txt: 'Rechazada',   color: 'var(--borrar)', bg: 'var(--borrar-suave)' }
 };
 
 let RESUMEN = null;
@@ -116,6 +116,20 @@ css.textContent = `
   .bi-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
   .bi-acciones { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
   .bi-acciones .btn { padding: 7px 11px; font-size: 13px; }
+  /* La pregunta antes de acreditar o rechazar: en la misma tarjeta, en el
+     lugar de los botones */
+  .bi-pregunta { margin-top: 8px; padding: 10px 11px; border-radius: 10px; background: rgba(var(--acento-rgb),.09); }
+  .bi-pregunta p { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: var(--tinta); }
+  .bi-pregunta .bi-acciones { margin: 0; padding: 0; }
+  .bi-pregunta .bi-acciones .btn { min-height: 38px; }
+  .bi-pregunta .bi-motivos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .bi-pregunta .bi-motivos button { padding: 6px 10px; border-radius: 99px; border: 1px solid var(--separador-2); background: #fff;
+                                    font: 500 12.5px var(--letra); color: var(--tinta-media); cursor: pointer; }
+  .bi-pregunta .bi-motivos button.on { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .bi-pregunta input { width: 100%; height: 38px; margin-bottom: 8px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--separador-2);
+                       background: #fff; font: 400 14px var(--letra); color: var(--tinta); }
+  .bi-pregunta.no { background: var(--borrar-suave); }
+
   .bi-vacio { padding: 26px 10px; text-align: center; color: var(--tinta-suave); font-size: 13.5px; }
 
   .bi-tabla td { vertical-align: middle; }
@@ -129,7 +143,7 @@ css.textContent = `
   .bi-movs li:first-child { border-top: none; }
   .bi-movs span:first-child { flex: 1; min-width: 0; }
   .bi-mas { color: #15803d; font-weight: 700; }
-  .bi-menos { color: var(--marca-texto); font-weight: 700; }
+  .bi-menos { color: var(--borrar); font-weight: 700; }
   .bi-clave { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px;
               border-radius: 10px; background: #fff; border: 1px solid var(--separador); font-size: 13px; }
   .bi-clave code { font-size: 16px; font-weight: 800; letter-spacing: .08em; color: var(--tinta); }
@@ -157,7 +171,7 @@ css.textContent = `
              font-weight: 700; cursor: pointer; white-space: nowrap; }
   .bi-mini + .bi-mini { margin-left: 6px; }
   .bi-mini.sumar { color: #15803d; }
-  .bi-mini.restar { color: var(--marca-texto); }
+  .bi-mini.restar { color: var(--borrar); }
   .bi-mini:hover { border-color: currentColor; }
   /* Pantallas que no son anchas: solo + y −, y sin la última columna,
      así la tabla entra sin desplazarse de costado */
@@ -182,7 +196,7 @@ css.textContent = `
   .bi-quien { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px;
               background: rgba(255,255,255,.6); border: 1px solid var(--separador); }
   .bi-ini { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-            font-weight: 800; font-size: 18px; text-transform: uppercase; color: var(--marca-texto); background: #fdf2f8; }
+            font-weight: 800; font-size: 18px; text-transform: uppercase; color: var(--acento-oscuro); background: var(--acento-pastilla); }
   .bi-quien > div { flex: 1; min-width: 0; }
   .bi-quien b { display: block; font-size: 15px; color: var(--tinta); }
   .bi-quien small { display: block; font-size: 12.5px; color: var(--tinta-suave); }
@@ -194,7 +208,7 @@ css.textContent = `
             border: 1px solid var(--separador-2); background: var(--capa-campo, #fff); font: inherit; font-size: 15px; color: var(--tinta); }
   .bi-form .bi-seg { height: 40px; align-items: center; }
   .bi-form .bi-seg button.sumar.on { color: #15803d; }
-  .bi-form .bi-seg button.restar.on { color: var(--marca-texto); }
+  .bi-form .bi-seg button.restar.on { color: var(--borrar); }
   .bi-pie { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
   .bi-pie label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--tinta-media); cursor: pointer; }
   .bi-pie .bi-despues { font-size: 13px; color: var(--tinta-suave); }
@@ -220,7 +234,7 @@ $('vistaBilleteras').innerHTML = `
     <section class="resumen" aria-label="Resumen de billeteras">
       <button type="button" class="metrica" data-ir-filtro="revisando" style="text-align:left;font:inherit;color:inherit;cursor:pointer">
         <div class="metrica-n warn" id="biMRev">–</div><div class="metrica-l">Recargas por revisar</div></button>
-      <div class="metrica"><div class="metrica-n rojo" id="biMSaldo">–</div><div class="metrica-l">Saldo de tus clientes</div></div>
+      <div class="metrica"><div class="metrica-n info" id="biMSaldo">–</div><div class="metrica-l">Saldo de tus clientes</div></div>
       <div class="metrica"><div class="metrica-n" id="biMPerf">–</div><div class="metrica-l" id="biMPerfL">Perfiles</div></div>
       <div class="metrica"><div class="metrica-n ok" id="biMMes">–</div><div class="metrica-l">Acreditado este mes</div></div>
     </section>
@@ -370,6 +384,12 @@ function pintarAvisos() {
       ${interruptor('ventas_saldo', !!a.ventas_saldo)}</li>`;
 }
 
+const botonesDeRecarga = r => `
+  <div class="bi-acciones">
+    <button type="button" class="btn btn-primario" data-acreditar>${ICO.ok}Acreditar ${bs(r.monto)}</button>
+    <button type="button" class="btn btn-peligro" data-rechazar>${ICO.no}Rechazar</button>
+  </div>`;
+
 async function pintarRecargas() {
   const lista = RECARGAS;
   if (!lista.length) {
@@ -405,10 +425,7 @@ async function pintarRecargas() {
         <div class="bi-linea">${cuando(r.enviada_en || r.creada_en)} · saldo ahora ${bs(r.saldo)}</div>
         ${r.estado === 'rechazada' && r.motivo ? `<div class="bi-linea">Motivo: ${escapar(r.motivo)}</div>` : ''}
         ${r.estado !== 'revisando' && r.resuelta_por ? `<div class="bi-linea">${escapar(r.resuelta_por.replace(/^panel:/, ''))} · ${cuando(r.resuelta_en)}</div>` : ''}
-        ${r.estado === 'revisando' ? `<div class="bi-acciones">
-            <button type="button" class="btn btn-primario" data-acreditar>${ICO.ok}Acreditar ${bs(r.monto)}</button>
-            <button type="button" class="btn btn-peligro" data-rechazar>${ICO.no}Rechazar</button>
-          </div>` : ''}
+        ${r.estado === 'revisando' ? `<div data-botones>${botonesDeRecarga(r)}</div>` : ''}
       </div>
     </article>`;
   }).join('');
@@ -426,7 +443,7 @@ function pintarPerfiles() {
   $('biPerfiles').innerHTML = lista.map(p => {
     const abiertaAca = abierto === p.id;
     return `<tr class="bi-fila${abiertaAca ? ' abierta' : ''}" data-perfil="${escapar(p.id)}" tabindex="0" aria-expanded="${abiertaAca}">
-        <td><b>${escapar(p.usuario)}</b>${p.bloqueado ? ' <span class="bi-chip" style="color:#b91c1c;background:#fef2f2">Bloqueado 15 min</span>' : ''}
+        <td><b>${escapar(p.usuario)}</b>${p.bloqueado ? ' <span class="bi-chip" style="color:var(--warn-tinta);background:var(--warn-suave)">Bloqueado 15 min</span>' : ''}
           <small class="bi-wa-chico">${escapar(telLindo(p.whatsapp))}</small></td>
         <td class="bi-wa">${escapar(telLindo(p.whatsapp))}</td>
         <td class="bi-der bi-saldo">${bs(p.saldo)}</td>
@@ -471,9 +488,40 @@ async function pintarDetalle(id) {
 // ============================================================
 // 5. ACCIONES
 // ============================================================
+// Antes de acreditar o rechazar se pregunta en la misma tarjeta, donde
+// estaban los botones (hasta dic 2026 salían los cuadros grises del
+// navegador). Es plata: por eso acá sí van dos toques.
+const MOTIVOS_NO = ['No encontramos el pago', 'El monto no coincide', 'Comprobante repetido'];
+
+function preguntar(id, que) {
+  const r = RECARGAS.find(x => x.id === id);
+  const caja = document.querySelector(`[data-recarga="${CSS.escape(id)}"] [data-botones]`);
+  if (!r || !caja) return;
+  const volver = '<button type="button" class="btn btn-fantasma" data-volver>Volver</button>';
+
+  caja.innerHTML = que === 'acreditar' ? `
+    <div class="bi-pregunta">
+      <p>¿Te llegaron los <b>${bs(r.monto)}</b>${r.metodo === 'binance' && r.usdt ? ` (${Number(r.usdt).toFixed(2)} USDT)` : ''} a tu cuenta?
+         ${escapar(r.usuario)} queda con <b>${bs(Number(r.saldo) + Number(r.monto))}</b>.</p>
+      <div class="bi-acciones">
+        <button type="button" class="btn btn-primario" data-acreditar-si>Sí, acreditar</button>${volver}
+      </div>
+    </div>` : `
+    <div class="bi-pregunta no">
+      <p>¿Por qué la rechazás? Lo ve ${escapar(r.usuario)} en su perfil.</p>
+      <div class="bi-motivos">${MOTIVOS_NO.map((m, i) =>
+        `<button type="button" data-motivo${i ? '' : ' class="on"'}>${m}</button>`).join('')}</div>
+      <input type="text" maxlength="120" placeholder="O escribilo con tus palabras" aria-label="Otro motivo">
+      <div class="bi-acciones">
+        <button type="button" class="btn btn-primario btn-peligro" data-rechazar-si>Rechazar</button>${volver}
+      </div>
+    </div>`;
+  caja.querySelector('.btn').focus({ preventScroll: true });
+}
+
 async function acreditar(id, btn) {
   const r = RECARGAS.find(x => x.id === id);
-  if (!r || !confirm(`¿Acreditar ${bs(r.monto)} a ${r.usuario}?\n\nRevisaste que el pago llegó a tu cuenta.`)) return;
+  if (!r) return;
   btn.disabled = true;
   const { data, error } = await sbAdmin.rpc('acreditar_recarga', { p_id: id });
   if (error) { btn.disabled = false; aviso(`No se pudo acreditar: ${error.message}`, 'error'); return; }
@@ -484,9 +532,10 @@ async function acreditar(id, btn) {
 async function rechazar(id, btn) {
   const r = RECARGAS.find(x => x.id === id);
   if (!r) return;
-  const motivo = prompt(`¿Por qué rechazás la recarga #${r.numero} de ${r.usuario}?\nLo ve el cliente en su perfil.`,
-                        'No encontramos el pago');
-  if (motivo === null) return;
+  // Lo escrito a mano gana sobre lo elegido de la lista
+  const caja = btn.closest('.bi-pregunta');
+  const motivo = caja.querySelector('input').value.trim()
+              || caja.querySelector('[data-motivo].on')?.textContent || MOTIVOS_NO[0];
   btn.disabled = true;
   const { error } = await sbAdmin.rpc('rechazar_recarga', { p_id: id, p_motivo: motivo });
   if (error) { btn.disabled = false; aviso(`No se pudo rechazar: ${error.message}`, 'error'); return; }
@@ -709,8 +758,20 @@ $('vistaBilleteras').addEventListener('click', e => {
   if (rapido) { const f = rapido.closest('.bi-fila'); if (f) cargarA(f.dataset.perfil, rapido.dataset.cargar); return; }
   if (t.closest('#biBuscarTel')) { buscarTel(); return; }
   const rec = t.closest('[data-recarga]');
-  if (rec && t.closest('[data-acreditar]')) { acreditar(rec.dataset.recarga, t.closest('button')); return; }
-  if (rec && t.closest('[data-rechazar]')) { rechazar(rec.dataset.recarga, t.closest('button')); return; }
+  if (rec && t.closest('[data-acreditar]'))    { preguntar(rec.dataset.recarga, 'acreditar'); return; }
+  if (rec && t.closest('[data-rechazar]'))     { preguntar(rec.dataset.recarga, 'rechazar'); return; }
+  if (rec && t.closest('[data-acreditar-si]')) { acreditar(rec.dataset.recarga, t.closest('button')); return; }
+  if (rec && t.closest('[data-rechazar-si]'))  { rechazar(rec.dataset.recarga, t.closest('button')); return; }
+  if (rec && t.closest('[data-motivo]')) {
+    rec.querySelectorAll('[data-motivo]').forEach(b => b.classList.toggle('on', b === t.closest('[data-motivo]')));
+    rec.querySelector('.bi-pregunta input').value = '';     // elegir de la lista pisa lo escrito
+    return;
+  }
+  if (rec && t.closest('[data-volver]')) {
+    const r = RECARGAS.find(x => x.id === rec.dataset.recarga);
+    if (r) rec.querySelector('[data-botones]').innerHTML = botonesDeRecarga(r);
+    return;
+  }
   if (t.closest('[data-ajustar]')) { cargarA(abierto); return; }
   const elegir = t.closest('[data-elegir]');
   if (elegir) { CAR = { id: elegir.dataset.elegir, modo: 'sumar', hecho: null }; pintarCarga(); return; }
@@ -733,6 +794,15 @@ $('vistaBilleteras').addEventListener('keydown', e => {
   if (fila && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fila.click(); }
 });
 $('biBuscar').addEventListener('input', e => { busqueda = e.target.value; pintarPerfiles(); });
+// Escribir el motivo a mano suelta el de la lista; si lo borrás, vuelve el primero
+$('biRecargas').addEventListener('input', e => {
+  const caja = e.target.closest('.bi-pregunta');
+  if (!caja) return;
+  const escrito = !!e.target.value.trim();
+  const hay = caja.querySelector('[data-motivo].on');
+  if (escrito) hay?.classList.remove('on');
+  else if (!hay) caja.querySelector('[data-motivo]').classList.add('on');
+});
 $('biTel').addEventListener('input', () => { CAR = { id: null, modo: 'sumar', hecho: null }; pintarCarga(); });
 $('biTel').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); buscarTel(); }
@@ -765,7 +835,9 @@ async function mirarContador() {
   try {
     await cargarResumen();
     // Si la vista está abierta y apareció una recarga nueva, se redibuja
+    // (salvo que estés contestando una: al terminar se actualiza sola)
     if (!$('vistaBilleteras').hidden && cargado && filtro === 'revisando' &&
+        !document.querySelector('#biRecargas .bi-pregunta') &&
         (Number(RESUMEN.por_revisar) || 0) !== RECARGAS.length) cargar();
   } catch { /* sin la base nueva todavía: nada */ }
 }

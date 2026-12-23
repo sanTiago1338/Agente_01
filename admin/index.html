@@ -18,11 +18,11 @@
      (css/vidrio.css) y, al final del archivo, las burbujas que suben.
      Después, el estilo del panel (css/panel.css): menú, barra y tarjetas
      translúcidos encima de ese fondo. Va último para ganarle a vidrio.css. -->
-<link rel="stylesheet" href="../css/vidrio.css?v=20261221165849">
-<script src="../js/barra-vidrio.js?v=20261221165849" defer></script>
+<link rel="stylesheet" href="../css/vidrio.css?v=20261222234155">
+<script src="../js/barra-vidrio.js?v=20261222234155" defer></script>
 <!-- Las fotos en dos tamaños (js/fotos.js): en las listas va la chica -->
-<script src="../js/fotos.js?v=20261221165849"></script>
-<link rel="stylesheet" href="css/panel.css?v=20261221165849">
+<script src="../js/fotos.js?v=20261222234155"></script>
+<link rel="stylesheet" href="css/panel.css?v=20261222234155">
 </head>
 <body>
 
@@ -186,7 +186,7 @@
       <div class="metrica"><div class="metrica-n"          id="mTotal">–</div><div class="metrica-l">Productos</div></div>
       <div class="metrica"><div class="metrica-n ok"       id="mActivos">–</div><div class="metrica-l">Disponibles</div></div>
       <div class="metrica"><div class="metrica-n warn"     id="mAgotados">–</div><div class="metrica-l">Agotados</div></div>
-      <div class="metrica"><div class="metrica-n rojo"     id="mOfertas">–</div><div class="metrica-l">En oferta</div></div>
+      <div class="metrica"><div class="metrica-n oferta"   id="mOfertas">–</div><div class="metrica-l">En oferta</div></div>
       <div class="metrica"><div class="metrica-n dorado"   id="mDestacados">–</div><div class="metrica-l">Destacados</div></div>
       <div class="metrica"><div class="metrica-n info"     id="mPlanes">–</div><div class="metrica-l">En Planes</div></div>
     </section>
@@ -607,7 +607,7 @@ function fila(p) {
            agotado ? 'Apagado: sale como agotado en la tienda' : 'Prendido: se puede comprar')}
       ${sw('oferta',    enOferta,           enOferta && desc ? `Oferta -${desc}%` : 'Oferta',
            enOferta ? 'Apagar la oferta (el precio de oferta queda guardado)' : 'Poner en oferta')}
-      ${sw('destacado', p.destacado === true, 'Destacado', 'Destacado en la tienda')}
+      ${sw('destacado', p.destacado === true, 'Destacado', 'Sale entre los primeros de la tienda, después de lo más vendido')}
       ${sw('planes',    enPlanes,           'En Planes', 'Sale en la página Planes y precios')}
     </div>`;
 
@@ -803,7 +803,7 @@ function abrirVista(vista, { reemplazar = false } = {}) {
 // Para que un módulo pueda mandar a otra vista (Inicio -> "Ver ventas")
 window.abrirVistaAdmin = abrirVista;
 
-// Contadores rojos del menú y de la campana. Los ponen los módulos que ya
+// Contadores del menú y de la campana. Los ponen los módulos que ya
 // tienen el dato: Ventas (pedidos por atender, en vivo) e Inicio
 // (productos con poco stock). En 0 se esconden. El texto va de título,
 // para el mouse, y se suma al nombre del botón para los lectores de
@@ -888,41 +888,41 @@ document.addEventListener('keydown', e => {
 </script>
 
 <!-- Inicio: el resumen de ventas, pendientes y stock -->
-<script type="module" src="js/admin-inicio.js?v=20261221165849"></script>
+<script type="module" src="js/admin-inicio.js?v=20261222234155"></script>
 
 <!-- CRUD de productos: se trae su propia interfaz (modales + estilos) -->
-<script type="module" src="js/admin-productos.js?v=20261221165849"></script>
+<script type="module" src="js/admin-productos.js?v=20261222234155"></script>
 
 <!-- Subida de imágenes: se engancha al editor de arriba, va después -->
-<script type="module" src="js/admin-imagenes.js?v=20261221165849"></script>
+<script type="module" src="js/admin-imagenes.js?v=20261222234155"></script>
 
 <!-- Administración de juegos de recarga: construye la vista Juegos -->
-<script type="module" src="js/admin-juegos.js?v=20261221165849"></script>
+<script type="module" src="js/admin-juegos.js?v=20261222234155"></script>
 
 <!-- Ventas y stock: construyen las vistas Ventas y Stock.
      Le hablan a Supabase directo, sin pasar por el puente
      js/panel-datos.js que usan Productos y Juegos. -->
-<script type="module" src="js/admin-ventas.js?v=20261221165849"></script>
-<script type="module" src="js/admin-stock.js?v=20261221165849"></script>
+<script type="module" src="js/admin-ventas.js?v=20261222234155"></script>
+<script type="module" src="js/admin-stock.js?v=20261222234155"></script>
 
 <!-- Clientes: registrados y compradores, por WhatsApp -->
-<script type="module" src="js/admin-clientes.js?v=20261221165849"></script>
+<script type="module" src="js/admin-clientes.js?v=20261222234155"></script>
 <!-- Billeteras: las recargas por revisar (con la foto del comprobante), los
      saldos de los perfiles y los avisos de la billetera -->
-<script type="module" src="js/admin-billeteras.js?v=20261221165849"></script>
+<script type="module" src="js/admin-billeteras.js?v=20261222234155"></script>
 
 <!-- Mi tienda: lo que antes estaba fijo en el código (WhatsApp, QR, avisos,
      banners, tema, combo y billetera). supabase/38-mi-tienda.sql -->
-<script type="module" src="js/admin-tienda.js?v=20261221165849"></script>
+<script type="module" src="js/admin-tienda.js?v=20261222234155"></script>
 
 <!-- Ajustes: Telegram y la cuenta -->
-<script type="module" src="js/admin-ajustes.js?v=20261221165849"></script>
+<script type="module" src="js/admin-ajustes.js?v=20261222234155"></script>
 
 <!-- "Probar la tienda": le pone la clave del modo prueba a esos enlaces
      (va después de Ajustes, que también tiene uno) -->
-<script type="module" src="js/admin-prueba.js?v=20261221165849"></script>
+<script type="module" src="js/admin-prueba.js?v=20261222234155"></script>
 
 <!-- Fondo de burbujas de vidrio, el mismo de la tienda -->
-<script src="../bg-burbujas.js?v=20261221165849" defer></script>
+<script src="../bg-burbujas.js?v=20261222234155" defer></script>
 </body>
 </html>

@@ -208,7 +208,7 @@ estilos.textContent = `
   .zv-btn.rojo   { background: var(--acento); color: #fff; }
   .zv-btn.gris   { background: transparent; color: var(--gris); border-color: var(--borde-2); }
   .zv-btn.gris:hover { color: var(--tinta); background: var(--panel-2); }
-  .zv-btn.borrar { background: var(--error); color: #fff; }
+  .zv-btn.borrar { background: var(--borrar); color: #fff; }
 
   .zv-confirmar { padding: 22px; text-align: center; }
   .zv-confirmar img {

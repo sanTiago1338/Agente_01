@@ -75,18 +75,10 @@
   --tinta-suave: #4b515c;
   --tinta-tenue: #656b77;
 
-  /* Marca */
-  --marca:        #f472b6;  /* rosa claro (antes rojo #e50914) */
-  --marca-oscura: #ec4899;
-  --marca-rgb:    236,72,153;  /* transparencias: rgba(var(--marca-rgb), .1) */
-  --marca-texto:  #db2777;     /* letras y precios sobre blanco: el rosa claro solo no se lee */
-  --marca-tinta:  #500724;     /* letra encima de un fondo rosa */
-
   /* El color del panel: Cielo, un celeste suave. Va en lo que se usa:
      la sección abierta, los botones principales, las barras de los
-     gráficos y el borde de los campos al escribir. El rosa de la marca
-     (antes rojo) queda para las ofertas, los contadores y el logo; lo que
-     rechaza, anula o avisa algo malo va en el rojo de --error. */
+     gráficos, el borde de los campos al escribir, los contadores del
+     menú y el logo. */
   --acento:          #3b7fd6;
   --acento-oscuro:   #2f6bbd;
   --acento-rgb:      59,127,214;
@@ -98,16 +90,56 @@
   --barra-cielo-h:   linear-gradient(90deg, #bfe3fb, #7fb0ee);
   --oro:          #9a7400;
 
-  /* Estados */
-  --ok:    #15803d;
-  --warn:  #b45309;
-  --error: #db2777;
-  --info:  #1d4ed8;
+  /* ESTADOS, SIN ROJOS NI ROSAS (dic 2026, pedido del dueño)
+     Cada color dice siempre lo mismo, en todas las secciones:
+       --ok       verde    hecho, entregado, disponible
+       --warn     ámbar    se espera algo: que pague, que venza
+       --alerta   violeta  te toca a vos: pagó y falta entregar, sin
+                           stock, suscripción vencida
+       --error    ámbar    algo falló o quedó mal escrito
+       --borrar   grafito  rechazar, borrar, restar, cerrar sesión
+       --oferta   violeta  las ofertas
+     Los módulos usan estos nombres y no colores sueltos: para cambiar
+     uno en todo el panel alcanza con tocarlo acá. */
+  --ok:            #15803d;
+  --info:          #1d4ed8;
+
+  --warn:          #a16207;
+  --warn-rgb:      202,138,4;      /* fondos y rayas: rgba(var(--warn-rgb), .14) */
+  --warn-tinta:    #854d0e;        /* letra sobre un fondo ámbar */
+  --warn-suave:    #fefce8;
+  --warn-borde:    #fde68a;
+
+  --alerta:        #6541c9;
+  --alerta-rgb:    101,65,201;
+  --alerta-tinta:  #4a2f9c;
+  --alerta-suave:  #f3f0fd;
+  --alerta-borde:  #d9cff7;
+
+  --error:         var(--warn);
+  --error-rgb:     var(--warn-rgb);
+
+  --borrar:        #334155;
+  --borrar-2:      #1e293b;
+  --borrar-suave:  rgba(51,65,85,.08);
+
+  --oferta:        var(--alerta);
+  --oferta-suave:  var(--alerta-suave);
+
+  /* El rosa de la tienda. En el panel no lo usa nada MÁS que el fondo de
+     vidrio de atrás: css/vidrio.css pinta con esto su mancha de arriba a
+     la izquierda. El fondo es el de siempre: no cambiarlo acá. */
+  --marca-rgb:     236,72,153;
+  /* Los otros nombres de la marca, por si algo compartido los pide */
+  --marca:         var(--acento);
+  --marca-oscura:  var(--acento-oscuro);
+  --marca-texto:   var(--acento-oscuro);
+  --marca-tinta:   #fff;
 
   /* El menú lateral */
   --menu-hover:  rgba(255,255,255,.7);
   --menu-texto:  #374151;
-  --menu-tenue:  #8a919c;
+  --menu-tenue:  #646b78;
 
   --radio:       14px;
   /* La sombra y el brillo de arriba de los vidrios de la tienda */
@@ -200,7 +232,7 @@ button, input, select, textarea { font-family: inherit; }
 
 /* ---------- Menú lateral ----------
    Vidrio claro: se ven el fondo y las burbujas por detrás. La sección en
-   la que estás, casi blanca, con la raya roja de la marca. */
+   la que estás, casi blanca, con la raya celeste. */
 .lateral {
   position: fixed;
   top: 0; bottom: 0; left: 0;
@@ -248,10 +280,10 @@ body.menu-abierto .lateral {
   width: 34px; height: 34px; flex: none;
   display: grid; place-items: center;
   border-radius: 9px;
-  background: var(--marca);
-  color: var(--marca-tinta);
+  background: var(--acento-boton);
+  color: #fff;
   font: 800 17px/1 var(--letra);
-  box-shadow: 0 4px 12px rgba(var(--marca-rgb),.25);
+  box-shadow: 0 4px 12px rgba(var(--acento-rgb),.25);
 }
 .marca-txt b {
   display: block;
@@ -366,12 +398,12 @@ body.menu-abierto .lateral {
 }
 .cuenta-salir:hover { background: var(--menu-hover); color: var(--tinta); }
 
-/* ---------- Contadores rojos (Ventas, Stock, la campana) ---------- */
+/* ---------- Contadores (Ventas, Billeteras, Stock, la campana) ---------- */
 .contador {
   min-width: 20px; height: 20px;
   padding: 0 6px;
   border-radius: 99px;
-  background: var(--error);
+  background: var(--acento-oscuro);
   color: #fff;
   font: 700 11px/20px var(--letra);
   text-align: center;
@@ -546,8 +578,8 @@ body.menu-abierto .lateral {
 }
 .perfil-op:hover { background: var(--superficie-3); color: var(--tinta); }
 .perfil-op .ico { width: 16px; height: 16px; color: var(--tinta-suave); }
-.perfil-op.peligro:hover { background: #fdf2f8; color: var(--error); }
-.perfil-op.peligro:hover .ico { color: var(--error); }
+.perfil-op.peligro:hover { background: var(--borrar-suave); color: var(--borrar-2); }
+.perfil-op.peligro:hover .ico { color: var(--borrar-2); }
 
 /* ---------- Título de la vista (compu) ---------- */
 .pagina-cab { display: none; }
@@ -586,7 +618,7 @@ body.menu-abierto .lateral {
   cursor: pointer;
 }
 .menu-movil button .ico { width: 22px; height: 22px; }
-.menu-movil button.activa { color: var(--acento); background: var(--acento-pastilla); border-radius: 14px; font-weight: 600; }
+.menu-movil button.activa { color: var(--acento-oscuro); background: var(--acento-pastilla); border-radius: 14px; font-weight: 600; }
 .menu-movil button.activa .ico { stroke-width: 2.3; }
 .menu-movil .contador {
   position: absolute;
@@ -631,14 +663,14 @@ body.menu-abierto .lateral {
    su propio contenedor con tope (1180-1280 px) desde su módulo; con #app
    adelante esta regla les gana sin tocar esos archivos. */
 #app main, #app .ini-wrap, #app .vt-wrap, #app .st-wrap, #app .jg-wrap,
-#app .cl-wrap, #app .aj-wrap {
+#app .cl-wrap, #app .aj-wrap, #app .bi-wrap, #app .mt-wrap {
   max-width: none;
   margin: 0;
   padding: 20px 32px 40px;
 }
 @media (max-width: 899px) {
   #app main, #app .ini-wrap, #app .vt-wrap, #app .st-wrap, #app .jg-wrap,
-  #app .cl-wrap, #app .aj-wrap {
+  #app .cl-wrap, #app .aj-wrap, #app .bi-wrap, #app .mt-wrap {
     padding: 14px 12px 24px;
   }
 }
@@ -659,17 +691,19 @@ body.menu-abierto .lateral {
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn .ico { width: 16px; height: 16px; }
 /* Los principales, en Cielo (aunque la clase diga "rojo", es de antes).
-   btn-peligro los vuelve rojos: Rechazar. */
+   btn-peligro los vuelve grafito: Rechazar. */
 .btn-rojo, .btn-primario { background: var(--acento-boton); color: #fff; }
 .btn-rojo:hover:not(:disabled), .btn-primario:hover:not(:disabled) { background: var(--acento-boton-2); }
-.btn-primario.btn-peligro { background: var(--error); }
-.btn-primario.btn-peligro:hover:not(:disabled) { background: #be185d; }
+/* La letra blanca va dicha acá: la regla de .btn-peligro, más abajo, la
+   pinta del color del fondo y el botón quedaba sin texto a la vista */
+.btn-primario.btn-peligro { background: var(--borrar); color: #fff; border-color: transparent; }
+.btn-primario.btn-peligro:hover:not(:disabled) { background: var(--borrar-2); }
 .btn-oscuro { background: var(--tinta); color: #fff; }
 .btn-oscuro:hover:not(:disabled) { background: #1f2937; }
 .btn-fantasma { background: var(--capa-campo); color: var(--tinta-media); border-color: var(--separador-2); }
 .btn-fantasma:hover:not(:disabled) { background: var(--superficie-2); color: var(--tinta); }
-.btn-peligro { background: rgba(255,255,255,.86); color: var(--error); border-color: #fbcfe8; }
-.btn-peligro:hover:not(:disabled) { background: #fdf2f8; }
+.btn-peligro { background: rgba(255,255,255,.86); color: var(--borrar); border-color: var(--separador-2); }
+.btn-peligro:hover:not(:disabled) { background: #f1f5f9; border-color: var(--borrar); }
 .btn-icono {
   padding: 6px 9px;
   background: var(--capa-campo);
@@ -682,7 +716,7 @@ body.menu-abierto .lateral {
   font-family: inherit;
 }
 .btn-icono:hover { color: var(--tinta); background: var(--superficie-2); }
-.btn-icono.peligro:hover { color: #fff; background: var(--error); border-color: var(--error); }
+.btn-icono.peligro:hover { color: #fff; background: var(--borrar); border-color: var(--borrar); }
 
 /* ---- Tarjetas de cifras ---- */
 .resumen {
@@ -709,8 +743,8 @@ body.menu-abierto .lateral {
 .metrica-n.ok     { color: var(--ok); }
 .metrica-n.warn   { color: var(--warn); }
 .metrica-n.dorado { color: var(--oro); }
-.metrica-n.rojo   { color: var(--marca-texto); }
-.metrica-n.alerta { color: var(--error); }
+.metrica-n.oferta { color: var(--oferta); }
+.metrica-n.alerta { color: var(--alerta); }
 .metrica-n.info   { color: var(--info); }
 .metrica-l {
   margin-top: 4px;
@@ -826,7 +860,7 @@ tbody tr.inactivo .celda-nombre,
 tbody tr.inactivo .celda-precio { opacity: .48; }
 
 /* ---- Interruptores de la fila de Productos: un toque y se guarda ----
-   El color del riel dice qué es (verde disponible, rojo oferta, dorado
+   El color del riel dice qué es (verde disponible, violeta oferta, dorado
    destacado, azul planes) y el texto al lado lo dice con palabras. */
 .interruptores {
   display: grid;
@@ -865,7 +899,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 .sw[aria-checked="true"] { color: var(--tinta); }
 .sw[aria-checked="true"] .sw-bola { transform: translateX(14px); }
 .sw[aria-checked="true"] .sw-riel                          { background: var(--ok); }
-.sw[aria-checked="true"][data-accion="oferta"] .sw-riel    { background: var(--marca); }
+.sw[aria-checked="true"][data-accion="oferta"] .sw-riel    { background: var(--oferta); }
 .sw[aria-checked="true"][data-accion="destacado"] .sw-riel { background: #b58900; }
 .sw[aria-checked="true"][data-accion="planes"] .sw-riel    { background: var(--info); }
 .sw:hover .sw-riel { filter: brightness(.94); }
@@ -896,7 +930,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
   background: #fff;
 }
 .precio-edicion input:focus { outline: none; border-color: var(--info); box-shadow: 0 0 0 3px rgba(29,78,216,.12); }
-.precio-edicion input.malo { border-color: var(--error); box-shadow: 0 0 0 3px rgba(219,39,119,.12); }
+.precio-edicion input.malo { border-color: var(--error); box-shadow: 0 0 0 3px rgba(var(--error-rgb),.16); }
 .pe-botones { display: flex; gap: 6px; }
 .pe-botones button {
   flex: 1;
@@ -928,7 +962,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 .accion-btn .ico { width: 16px; height: 16px; }
 .accion-btn .accion-txt { display: none; }
 .accion-btn:hover { color: var(--tinta); background: var(--superficie-2); }
-.accion-btn.peligro:hover { color: #fff; background: var(--error); border-color: var(--error); }
+.accion-btn.peligro:hover { color: #fff; background: var(--borrar); border-color: var(--borrar); }
 .accion-btn + .accion-btn { margin-left: 6px; }
 
 .miniatura {
@@ -947,7 +981,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 .revisar-nota {
   margin-top: 4px;
   font-size: 12px; font-weight: 600; line-height: 1.4;
-  color: #b45309;
+  color: var(--warn);
 }
 .celda-precio {
   font-variant-numeric: tabular-nums;
@@ -1017,8 +1051,8 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 }
 .tag + .tag { margin-left: 4px; }
 .tag-ok        { background: #ecfdf3; color: var(--ok); }
-.tag-agotado   { background: #fdf2f8; color: var(--error); }
-.tag-oferta    { background: #fdf2f8; color: var(--marca-texto); }
+.tag-agotado   { background: var(--warn-suave); color: var(--warn-tinta); }
+.tag-oferta    { background: var(--oferta-suave); color: var(--oferta); }
 .tag-destacado { background: #fefce8; color: var(--oro); }
 .tag-cat       { background: var(--superficie-3); color: var(--tinta-media); font-weight: 500; }
 .tag-planes    { background: #eff6ff; color: var(--info); }
@@ -1174,7 +1208,7 @@ body :is(.ini-cifra, .ini-caja, .vt-pedido, .vt-tabla, .st-prod, .st-sugerir, .j
   border-radius: var(--radio);
   box-shadow: var(--sombra);
 }
-body .vt-pedido.urgente { border-color: #fbcfe8; background: rgba(253,242,248,.8); }
+body .vt-pedido.urgente { border-color: var(--alerta-borde); background: rgba(246,244,254,.8); }
 
 /* Las ventanas, como la del carrito de la tienda: lo de atrás bien
    esmerilado y la hoja de vidrio claro */
@@ -1224,15 +1258,15 @@ body :is(.zv-modal, .jg-modal, .st-modal, .vt-modal)
 /* ============================================================
    7. LOGIN Y CAMBIAR CONTRASEÑA
    ============================================================
-   El fondo de siempre del login: blanco con dos manchas suaves (roja
-   arriba, dorada abajo a la derecha) y las burbujas de bg-burbujas.js.
+   Blanco con dos manchas suaves (celeste arriba, dorada abajo a la
+   derecha) y las burbujas de bg-burbujas.js.
    Encima, la marca a la izquierda y el formulario a la derecha, en una
    tarjeta translúcida. En el celular, la marca arriba y el formulario
    abajo. */
 body.pagina-acceso {
   background-color: #fff;
   background-image:
-    radial-gradient(900px 420px at 50% -120px, rgba(var(--marca-rgb),.06),  transparent 65%),
+    radial-gradient(900px 420px at 50% -120px, rgba(var(--acento-rgb),.08), transparent 65%),
     radial-gradient(600px 300px at 85% 110%, rgba(245,197,24,.08), transparent 60%);
   background-attachment: fixed;
 }
@@ -1275,7 +1309,7 @@ body.pagina-acceso {
   font-size: 14px;
   color: var(--tinta-media);
 }
-.acceso-lista .ico { color: var(--marca-texto); }
+.acceso-lista .ico { color: var(--acento-oscuro); }
 .acceso-pie { display: none; font-size: 12.5px; color: var(--tinta-tenue); }
 
 .acceso-form {
@@ -1408,7 +1442,7 @@ body.pagina-acceso {
   line-height: 1.5;
 }
 .acceso .mensaje.visible { display: block; }
-.acceso .mensaje.error { background: #fdf2f8; border: 1px solid #fbcfe8; color: #9d174d; }
+.acceso .mensaje.error { background: var(--warn-suave); border: 1px solid var(--warn-borde); color: var(--warn-tinta); }
 .acceso .mensaje.ok    { background: #ecfdf3; border: 1px solid #bbf7d0; color: #166534; }
 
 .acceso-enlaces {

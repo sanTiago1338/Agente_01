@@ -104,12 +104,12 @@ function compraDe(p) {
 
 // El orden importa: es el orden en que te tenés que ocupar de las cosas.
 const ESTADOS = {
-  sin_stock:      { txt: 'Sin stock',    color: '#db2777', bg: 'rgba(219,39,119,.10)' },
-  esperando_pago: { txt: 'Esperando',    color: '#b45309', bg: 'rgba(180,83,9,.10)' },
-  pagado:         { txt: 'Pagado',       color: '#b45309', bg: 'rgba(180,83,9,.10)' },
+  sin_stock:      { txt: 'Sin stock',    color: 'var(--alerta)', bg: 'rgba(var(--alerta-rgb),.10)' },
+  esperando_pago: { txt: 'Esperando',    color: 'var(--warn-tinta)', bg: 'rgba(var(--warn-rgb),.15)' },
+  pagado:         { txt: 'Pagado',       color: 'var(--alerta)', bg: 'rgba(var(--alerta-rgb),.10)' },
   entregado:      { txt: 'Entregado',    color: '#15803d', bg: 'rgba(21,128,61,.10)' },
-  vencido:        { txt: 'Vencido',      color: '#9aa0ab', bg: 'rgba(20,22,26,.05)' },
-  cancelado:      { txt: 'Cancelado',    color: '#9aa0ab', bg: 'rgba(20,22,26,.05)' }
+  vencido:        { txt: 'Vencido',      color: '#646b78', bg: 'rgba(20,22,26,.05)' },
+  cancelado:      { txt: 'Cancelado',    color: '#646b78', bg: 'rgba(20,22,26,.05)' }
 };
 
 
@@ -152,8 +152,8 @@ css.textContent = `
     align-items: center;
   }
   /* Lo que necesita tu atención se ve distinto sin tener que leerlo */
-  .vt-pedido.urgente { border-color: rgba(219,39,119,.4); background: rgba(219,39,119,.03); }
-  .vt-pedido.espera  { border-color: rgba(180,83,9,.35); }
+  .vt-pedido.urgente { border-color: rgba(var(--alerta-rgb),.4); background: rgba(var(--alerta-rgb),.03); }
+  .vt-pedido.espera  { border-color: rgba(var(--warn-rgb),.4); }
 
   .vt-num {
     font-family: ui-monospace, Consolas, monospace;
@@ -206,7 +206,7 @@ css.textContent = `
   }
   .vt-mini:hover { border-color: #15803d; color: #15803d; }
   .vt-mini.no { padding: 5px 9px; }
-  .vt-mini.no:hover { border-color: var(--error); color: var(--error); }
+  .vt-mini.no:hover { border-color: var(--borrar); color: var(--borrar); }
 
   /* Credenciales entregadas, por si hay que reenviarlas a mano */
   .vt-cred {
@@ -267,7 +267,7 @@ css.textContent = `
     padding: 11px 13px; border-radius: 9px; font-size: 13px;
     line-height: 1.5; margin-bottom: 16px;
   }
-  .vt-alerta.ojo { background: rgba(180,83,9,.09); border: 1px solid rgba(180,83,9,.28); color: #7c3d06; }
+  .vt-alerta.ojo { background: rgba(var(--warn-rgb),.12); border: 1px solid rgba(var(--warn-rgb),.35); color: var(--warn-tinta); }
 
   /* ---------- Motivo del rechazo ---------- */
   .vt-motivos { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 9px; }
@@ -276,7 +276,7 @@ css.textContent = `
     border-radius: 99px; padding: 6px 13px;
     font-size: 12.5px; font-family: inherit; cursor: pointer;
   }
-  .vt-motivo:hover { border-color: var(--error); color: var(--error); }
+  .vt-motivo:hover { border-color: var(--tinta); color: var(--tinta); }
   .vt-motivo.elegido { background: var(--tinta); border-color: var(--tinta); color: #fff; }
 
   /* El motivo escrito a mano, en la fila del pedido rechazado */
@@ -343,7 +343,7 @@ css.textContent = `
     font-size: 12.5px; padding: 7px 11px; border-radius: 8px;
     background: rgba(29,78,216,.07); color: #1e3a8a;
   }
-  .vt-stock-fila.parcial { background: rgba(180,83,9,.09); color: #7c3d06; }
+  .vt-stock-fila.parcial { background: rgba(var(--warn-rgb),.12); color: var(--warn-tinta); }
 
   /* "A correo del cliente": en la fila de la lista y en "Ver". Azul con
      el correo; ámbar si todavía no lo dejó, que es lo que te frena. */
@@ -356,7 +356,7 @@ css.textContent = `
   }
   .vt-f-correo b { font-weight: 700; overflow-wrap: anywhere; }
   .vt-f-correo .vt-mini { padding: 3px 10px; background: rgba(255,255,255,.8); }
-  .vt-f-correo.falta { background: rgba(217,119,6,.11); color: #92400e; font-weight: 600; }
+  .vt-f-correo.falta { background: rgba(var(--warn-rgb),.13); color: var(--warn-tinta); font-weight: 600; }
   /* En "Ver", adentro de la tarjeta, como un renglón más del cliente */
   .vt-correo {
     display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
@@ -366,8 +366,8 @@ css.textContent = `
   }
   .vt-correo b { font-weight: 700; overflow-wrap: anywhere; }
   .vt-correo .vt-mini { padding: 3px 10px; text-decoration: none; background: rgba(255,255,255,.8); }
-  .vt-correo.falta { background: rgba(217,119,6,.11); color: #92400e; font-weight: 600; }
-  .vt-correo.falta .vt-mini { color: #92400e; border-color: rgba(146,64,14,.3); }
+  .vt-correo.falta { background: rgba(var(--warn-rgb),.13); color: var(--warn-tinta); font-weight: 600; }
+  .vt-correo.falta .vt-mini { color: var(--warn-tinta); border-color: rgba(var(--warn-rgb),.45); }
 
   /* De qué producto es cada cuenta, cuando la compra tiene varias */
   .vt-cred-de { font-family: inherit; font-weight: 700; color: var(--tinta); }
@@ -383,7 +383,9 @@ css.textContent = `
   }
   .vt-fila {
     display: grid;
-    grid-template-columns: minmax(70px, .7fr) minmax(170px, 2.2fr) minmax(110px, 1.1fr) minmax(80px, .8fr) minmax(110px, 1fr) auto;
+    /* La última es fija: con "auto", cada fila corría sus columnas según
+       el ancho de su botón y no coincidían con los títulos */
+    grid-template-columns: minmax(92px, .6fr) minmax(160px, 2.6fr) minmax(92px, 1fr) minmax(78px, .8fr) minmax(88px, .9fr) 92px;
     align-items: center; gap: 12px;
     padding: 11px 16px;
     border-top: 1px solid var(--borde);
@@ -412,8 +414,8 @@ css.textContent = `
     text-transform: uppercase; color: var(--gris-dim);
   }
   /* Lo que te pide algo, marcado al costado sin tener que leerlo */
-  .vt-fila.urgente { box-shadow: inset 3px 0 0 #db2777; background: rgba(219,39,119,.04); }
-  .vt-fila.espera  { box-shadow: inset 3px 0 0 #d97706; }
+  .vt-fila.urgente { box-shadow: inset 3px 0 0 var(--alerta); background: rgba(var(--alerta-rgb),.05); }
+  .vt-fila.espera  { box-shadow: inset 3px 0 0 rgb(var(--warn-rgb)); }
   .vt-f-num {
     font-family: ui-monospace, Consolas, monospace;
     font-size: 14.5px; font-weight: 700; color: var(--tinta);
@@ -462,14 +464,14 @@ css.textContent = `
     background: var(--panel-2); color: var(--gris);
   }
   .vt-chip.ok   { background: rgba(21,128,61,.1);  color: #15803d; }
-  .vt-chip.ojo  { background: rgba(180,83,9,.1);   color: #92400e; }
+  .vt-chip.ojo  { background: rgba(var(--warn-rgb),.15); color: var(--warn-tinta); }
   /* "1 USDT = [10] Bs" en un renglón */
   .vt-cambio { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--tinta); font-size: 14px; }
   .vt-modal .vt-cambio input { width: 110px; margin: 0; text-align: center; font-weight: 700; }
   .vt-api-campos { display: grid; gap: 0 10px; }
   .vt-api-estado { font-size: 12.5px; line-height: 1.5; margin: 8px 0 0; padding: 8px 11px; border-radius: 8px; }
   .vt-api-estado.ok  { background: rgba(21,128,61,.08); color: #166534; }
-  .vt-api-estado.mal { background: rgba(180,83,9,.09);  color: #7c3d06; }
+  .vt-api-estado.mal { background: rgba(var(--warn-rgb),.12); color: var(--warn-tinta); }
   .vt-api-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .vt-api-ayuda { margin-top: 12px; font-size: 12.5px; color: var(--gris); }
   .vt-api-ayuda summary { cursor: pointer; font-weight: 600; color: var(--tinta); }
@@ -496,6 +498,18 @@ css.textContent = `
     cursor: pointer; white-space: nowrap;
   }
   .vt-ver:hover { border-color: var(--tinta); }
+  .vt-fila > .vt-ver { justify-self: end; }
+  /* Tablet y ventanas chicas: lo justo para cada columna y el resto para
+     el nombre del producto, que es lo que se cortaba */
+  @media (min-width: 681px) and (max-width: 1100px) {
+    .vt-fila { gap: 8px; grid-template-columns: 90px minmax(150px, 1fr) 86px 78px 88px 84px; }
+  }
+  /* Una recarga por hacer: el botón dice qué toca. Lleno cuando ya pagó */
+  .vt-ver.vt-recargar { border-color: rgba(var(--acento-rgb),.55); color: var(--acento-oscuro); background: rgba(255,255,255,.6); }
+  .vt-ver.vt-recargar:hover { border-color: var(--acento-oscuro); }
+  .vt-ver.vt-recargar.ya { background: var(--acento-boton); border-color: transparent; color: #fff; }
+  .vt-ver.vt-recargar.ya:hover { background: var(--acento-boton-2); }
+  .vt-f-juego { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2.5px; color: var(--acento-oscuro); }
 
   /* Las páginas: ‹ 1 2 3 … 12 13 › */
   .vt-paginas { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
@@ -529,6 +543,80 @@ css.textContent = `
   /* El número ya está en el título de la ventana ("Pedido #129") */
   .vt-ver-modal .vt-num { display: none; }
   .vt-ver-modal .vt-der { grid-column: 1 / -1; justify-content: flex-end; flex-wrap: wrap; }
+
+  /* ---------- Una recarga de juego ----------
+     Todo en una ventana: qué recargar, los datos con su "Copiar" y un
+     solo botón, "Recarga hecha", que la deja cobrada y entregada. */
+  .vt-modal.vt-ver-modal.de-recarga { max-width: 540px; }
+  .vt-rec { display: grid; gap: 14px; }
+  .vt-rec-cab { display: flex; align-items: center; gap: 13px; }
+  .vt-rec-foto {
+    flex: none; width: 56px; height: 56px; border-radius: 14px; overflow: hidden;
+    display: grid; place-items: center; background: var(--panel-3); color: var(--gris);
+  }
+  .vt-rec-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vt-rec-foto .ico { width: 26px; height: 26px; }
+  .vt-rec-que { flex: 1; min-width: 0; }
+  .vt-rec-que small { display: block; font-size: 13px; font-weight: 600; color: var(--gris); }
+  .vt-rec-que b { display: block; font-size: 19px; line-height: 1.25; color: var(--tinta); overflow-wrap: anywhere; }
+  .vt-rec-bs { flex: none; text-align: right; }
+  .vt-rec-bs b { display: block; font-size: 19px; font-weight: 800; color: var(--tinta); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vt-rec-bs small { display: block; font-size: 12px; font-weight: 700; color: var(--oro); white-space: nowrap; }
+  .vt-rec-bs .vt-badge { display: inline-block; margin-top: 4px; }
+
+  .vt-rec-datos { border: 1px solid var(--borde-2); border-radius: 13px; overflow: hidden; background: rgba(255,255,255,.72); }
+  .vt-rec-dato { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 7px 8px 7px 15px; }
+  .vt-rec-dato + .vt-rec-dato { border-top: 1px solid var(--borde); }
+  .vt-rec-dato > span { flex: none; width: 78px; font-size: 12.5px; font-weight: 600; color: var(--gris); }
+  .vt-rec-dato > b {
+    flex: 1; min-width: 0; overflow-wrap: anywhere;
+    font: 700 19px/1.25 var(--letra); letter-spacing: .01em;
+    color: var(--tinta); font-variant-numeric: tabular-nums;
+    -webkit-user-select: all; user-select: all;
+  }
+  .vt-rec-dato > b.largo { font-size: 15px; }
+  .vt-rec-dato > i { flex: 1; min-width: 0; font-style: normal; font-size: 13.5px; color: var(--gris); }
+  .vt-rec-dato .vt-mini {
+    flex: none; min-width: 82px; min-height: 38px; background: #fff; text-align: center; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .vt-rec-dato .vt-mini:hover { border-color: var(--acento); color: var(--acento-oscuro); }
+  .vt-rec-dato .vt-mini.copiado { border-color: rgba(21,128,61,.4); color: #15803d; }
+
+  .vt-rec-paso {
+    margin: 0; padding: 10px 13px; border-radius: 10px;
+    font-size: 13.5px; line-height: 1.5;
+    background: rgba(var(--warn-rgb),.12); color: var(--warn-tinta);
+  }
+  .vt-rec-paso.pagada { background: rgba(var(--alerta-rgb),.09); color: var(--alerta-tinta); }
+  .vt-rec-quien { font-size: 13px; line-height: 1.55; color: var(--gris); overflow-wrap: anywhere; }
+  .vt-rec-quien b { color: var(--tinta); }
+  .vt-rec-quien a { color: var(--acento-oscuro); text-decoration: none; font-weight: 600; }
+  .vt-rec-quien a:hover { text-decoration: underline; }
+  .vt-rec-cli { margin-top: 4px; font-size: 13px; }
+  .vt-rec-cli summary { display: inline-block; padding: 3px 0; cursor: pointer; font-weight: 600; color: var(--acento-oscuro); }
+  .vt-rec-cli .vt-mano-campos { margin-top: 7px; }
+  .vt-rec-cli .vt-nota { margin: 2px 0 0; }
+
+  .vt-rec-pie { display: flex; gap: 10px; }
+  .vt-rec-pie .btn { min-height: 46px; justify-content: center; font-size: 15px; font-weight: 600; border-radius: 11px; }
+  .vt-rec-pie .btn-primario { flex: 1; }
+  .vt-rec-pie .btn-peligro { padding: 8px 16px; font-size: 14px; }
+
+  .vt-rec-fin {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 12px;
+    background: rgba(34,197,94,.11); color: #166534;
+  }
+  .vt-rec-fin b { display: block; font-size: 15px; }
+  .vt-rec-fin small { display: block; font-size: 12.5px; }
+  .vt-rec-fin button {
+    margin-left: auto; padding: 5px 8px; border: none; background: none; cursor: pointer;
+    font: 600 13px var(--letra); color: var(--gris); text-decoration: underline;
+  }
+  .vt-rec-avisar { background: #15803d; color: #fff; text-decoration: none; }
+  .vt-rec-avisar:hover { background: #166534; }
+  .vt-rec .vt-recordar, .vt-rec .vt-prueba-fila, .vt-rec .vt-motivo-fila { grid-column: auto; }
 
   /* ---------- Recordar por WhatsApp al que no pagó ---------- */
   .vt-recordar {
@@ -581,7 +669,13 @@ css.textContent = `
     .vt-fila-cab { display: none; }
     .vt-f-num    { grid-area: num; }
     .vt-f-compra { grid-area: compra; }
-    .vt-f-fecha  { grid-area: fecha; }
+    .vt-f-fecha  { grid-area: fecha; white-space: nowrap; }
+    /* La recarga por hacer: el botón a lo ancho, para el dedo */
+    .vt-fila.recarga {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "num bs" "compra compra" "fecha estado" "ver ver";
+    }
+    .vt-fila.recarga > .vt-ver { justify-self: stretch; min-height: 42px; margin-top: 5px; font-size: 14px; }
     .vt-f-fecha small { display: inline; margin-left: 5px; }
     .vt-f-bs     { grid-area: bs; justify-self: end; }
     .vt-f-estado { grid-area: estado; justify-self: end; }
@@ -612,6 +706,13 @@ css.textContent = `
       font-size: 14px; text-align: center; justify-content: center;
     }
     .vt-ver-modal .vt-der .vt-mini.no { flex: 0 0 48px; padding: 10px 0; font-size: 16px; }
+
+    /* El rótulo arriba del dato: así un correo entra en un renglón */
+    .vt-rec-dato { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; min-height: 60px; padding: 8px 8px 8px 13px; }
+    .vt-rec-dato > span { grid-area: 1 / 1; width: auto; align-self: end; }
+    .vt-rec-dato > b, .vt-rec-dato > i { grid-area: 2 / 1; align-self: start; }
+    .vt-rec-dato > .vt-mini { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+    .vt-rec-que b, .vt-rec-bs b { font-size: 17.5px; }
 
     /* "Recordar por WhatsApp": el botón a lo ancho y la explicación abajo */
     .vt-ver-modal .vt-recordar { flex-direction: column; align-items: stretch; gap: 6px; }
@@ -1184,15 +1285,21 @@ function filaCompra(c) {
   // "19-09-2026 04:04 PM": el día arriba, la hora abajo en chico
   const [dia, ...hora] = fechaOrden(c.primera.creado_en).split(' ');
   const dias = Math.floor(horas / 24);
+  // Una recarga por hacer lleva "Recargar" en vez de "Ver": abre la misma
+  // ventana, que ahí es la de hacerla
+  const recargar = esRecarga(L) && algunaEn(c, EN_ATENCION);
+  const boton = recargar
+    ? `<button class="vt-ver vt-recargar${principal === 'esperando_pago' ? '' : ' ya'}" data-ver="${escapar(c.clave)}">Recargar</button>`
+    : `<button class="vt-ver" data-ver="${escapar(c.clave)}">Ver</button>`;
 
   return `
-    <div class="vt-fila ${clase}${vieja ? ' vieja' : ''}" data-ver="${escapar(c.clave)}">
+    <div class="vt-fila ${clase}${vieja ? ' vieja' : ''}${recargar ? ' recarga' : ''}" data-ver="${escapar(c.clave)}">
       <span class="vt-f-num">${numerosDeCompra(L)}${esPrueba(c) ? '<span class="vt-prueba">Prueba</span>' : ''}</span>
       ${queYQuien(c)}
       <span class="vt-f-fecha">${dia}<small>${hora.join(' ')}${vieja ? ` · hace ${dias} ${dias === 1 ? 'día' : 'días'}` : ''}</small></span>
       <span class="vt-f-bs">${bsTxt(c.total)}${usdtDe(c) ? `<small>${usdtDe(c)}</small>` : ''}</span>
       <span class="vt-f-estado">${cartelDe(c)}</span>
-      <button class="vt-ver" data-ver="${escapar(c.clave)}">Ver</button>
+      ${boton}
       ${pideCorreo(c) && algunaEn(c, EN_ATENCION) ? filaCorreo(c) : ''}
     </div>`;
 }
@@ -1215,6 +1322,19 @@ function queYQuien(c) {
 
   const cli = clienteDe(c);
   const quien = cli.nombre || (cli.whatsapp ? '+591 ' + celularParaMostrar(cli.whatsapp) : '');
+
+  // Una recarga: el juego y el paquete arriba, el ID y el cliente abajo.
+  // Antes iba todo en un renglón y el ID quedaba cortado.
+  if (esRecarga(c.lineas)) {
+    const o = c.primera;
+    const datos = datosDeRecarga(o).map(([rotulo, valor]) => rotulo === 'Correo' ? valor : `${rotulo} ${valor}`);
+    return `
+      <span class="vt-f-compra">
+        <b title="${escapar(todo)}"><svg class="ico vt-f-juego" aria-hidden="true"><use href="#i-juegos"/></svg>${escapar(juegoYPaquete(o))}</b>
+        <small>${escapar([...datos, quien].filter(Boolean).join(' · ')) || 'Sin datos'}</small>
+      </span>`;
+  }
+
   return `
       <span class="vt-f-compra">
         <b title="${escapar(todo)}">${escapar(texto)}</b>
@@ -1347,12 +1467,28 @@ function pintarVer() {
   // y un pedido nuevo recargó los últimos 200): la ventana queda como
   // estaba, en vez de cerrarse sola en la cara.
   if (!c) return;
-  $('vtVerTitulo').textContent = `Pedido ${numerosDeCompra(c.lineas)}`;
-  $('vtVerCuerpo').innerHTML = pintarCompra(c);
+  const recarga = esRecarga(c.lineas);
+  $('vtVerTitulo').textContent = `${recarga ? 'Recarga' : 'Pedido'} ${numerosDeCompra(c.lineas)}`;
+  $('vtFondoVer').firstElementChild.classList.toggle('de-recarga', recarga);
+
+  // La ventana se vuelve a dibujar sola cuando entra un pedido: si justo
+  // estabas escribiendo, el cursor queda donde estaba
+  const campo = document.activeElement;
+  const donde = $('vtVerCuerpo').contains(campo) && campo.tagName === 'INPUT'
+    ? { id: campo.id, a: campo.selectionStart, b: campo.selectionEnd } : null;
+
+  $('vtVerCuerpo').innerHTML = recarga ? pintarRecarga(c) : pintarCompra(c);
+
+  if (donde && $(donde.id)) {
+    $(donde.id).focus();
+    $(donde.id).setSelectionRange(donde.a, donde.b);
+  }
 }
 
 function cerrarVer() {
   verClave = null;
+  recienHecha = null;      // cerrada la ventana, ya no se deshace
+  borradorCli = null;
   $('vtFondoVer').classList.remove('abierto');
 }
 
@@ -1470,6 +1606,10 @@ function numeroWa(tel) {
   return d.length === 8 ? '591' + d : d;
 }
 
+// Rechazado cuando ya había pagado: a ese no se le recuerda que pague ni
+// se lo invita a comprar de nuevo, se le escribe para arreglarlo
+const pagoYSeRechazo = c => c.lineas.every(o => o.estado === 'cancelado') && c.lineas.some(o => o.pagado_en);
+
 function mensajeRecordatorio(c) {
   const p = c.primera;
   const nombre = String(p.cliente_nombre || '').trim().split(/\s+/)[0];
@@ -1478,6 +1618,16 @@ function mensajeRecordatorio(c) {
   // La tienda está un nivel arriba del panel (/admin/)
   const tienda = new URL('../', location.href).href;
 
+  if (pagoYSeRechazo(c)) {
+    const recarga = esRecarga(c.lineas);
+    const datos = recarga ? datosDeRecarga(p).map(d => d.join(' ')).join(', ') : '';
+    return [hola,
+      recarga
+        ? `Es por tu recarga ${numerosDeCompra(c.lineas)} (${juegoYPaquete(p)}): no la pudimos hacer.`
+        : `Es por tu pedido ${numerosDeCompra(c.lineas)} (${que}): no lo pudimos completar.`,
+      datos ? `Los datos que pusiste son: ${datos}.` : '',
+      `Respondeme por acá y lo arreglamos.`].filter(Boolean).join('\n');
+  }
   if (c.lineas.every(o => o.estado === 'cancelado')) {
     return [hola,
       `Vi que no se completó tu pedido ${numerosDeCompra(c.lineas)} de ${que}.`,
@@ -1497,8 +1647,10 @@ function filaRecordatorio(c) {
 
   const cuando = c.lineas.map(o => o.recordado_en).filter(Boolean).sort().pop();
   const hace = cuando ? cuandoFue(cuando) : '';
+  const pago = pagoYSeRechazo(c);
   const nota = cuando
-    ? `Ya le recordaste ${hace.startsWith('hace') || hace === 'recién' ? hace : 'el ' + hace}.`
+    ? `Ya le ${pago ? 'escribiste' : 'recordaste'} ${hace.startsWith('hace') || hace === 'recién' ? hace : 'el ' + hace}.`
+    : pago ? 'Ya había pagado: el mensaje le pide que lo arreglen por el chat.'
     : c.lineas.every(o => o.estado === 'cancelado')
       ? 'Se canceló: el mensaje lo invita a volver a la tienda.'
       : 'Le llega con el enlace a su QR para pagar.';
@@ -1507,7 +1659,8 @@ function filaRecordatorio(c) {
     <div class="vt-recordar">
       <a class="vt-mini" href="https://wa.me/${wa}?text=${encodeURIComponent(mensajeRecordatorio(c))}"
          target="_blank" rel="noopener" data-recordar="${escapar(c.clave)}">
-        ${cuando ? 'Recordar de nuevo' : 'Recordar por WhatsApp'}</a>
+        ${pago ? `Escribirle ${cuando ? 'de nuevo' : 'por WhatsApp'}`
+               : cuando ? 'Recordar de nuevo' : 'Recordar por WhatsApp'}</a>
       <span class="vt-recordar-nota">${nota}</span>
     </div>`;
 }
@@ -1525,21 +1678,183 @@ async function anotarRecordatorio(clave) {
 
 // El cartel del estado. Con estados mezclados dice cuánto va entregado;
 // el color sigue siendo el de lo que falta, que es lo que te pide algo.
-// Una recarga de juego (supabase/37-recargas-de-juegos.sql): la entrega
-// es la recarga que hacés vos. Pagada y sin hacer es "sin_stock" para el
-// sistema, pero acá se dice lo que es.
-const esRecarga = L => L.length > 0 && L.every(o => !!o.juego_id);
-
 function cartelDe(c) {
   const L = c.lineas;
   const principal = estadoPrincipal(L);
-  if (esRecarga(L) && principal === 'sin_stock') return badgeEstado('sin_stock', 'Pagado · hacé la recarga');
-  if (esRecarga(L) && principal === 'esperando_pago') return badgeEstado('esperando_pago', 'Recarga · esperando pago');
+  // Pagada y sin hacer es "sin_stock" para el sistema: acá se dice lo que es
+  if (esRecarga(L) && principal === 'sin_stock') return badgeEstado('pagado');
   const mixto = new Set(L.map(o => o.estado)).size > 1;
   const entregadas = L.filter(o => o.estado === 'entregado');
   return mixto && entregadas.length
     ? badgeEstado(principal, `${entregadas.length} de ${L.length} entregadas`)
     : badgeEstado(principal);
+}
+
+// ------------------------------------------------------------
+// Una recarga de juego (supabase/37-recargas-de-juegos.sql)
+// ------------------------------------------------------------
+// La entrega es la recarga que hacés vos en el juego: no hay cuenta ni
+// stock. Todo pasa en una ventana, con un solo botón.
+//
+// Hasta dic 2026 era "Ver" → "Listo" → "¿Ya hiciste la recarga?" → "Sí,
+// ya la hice", y el ID había que copiarlo a mano del nombre del producto.
+// Ahora: "Recargar", copiar los datos, y "Recarga hecha". Como no pregunta
+// dos veces, se puede deshacer mientras la ventana siga abierta.
+const esRecarga = L => L.length > 0 && L.every(o => !!o.juego_id);
+
+let recienHecha = null;   // { clave, antes: [{ id, estado, pagado_en, confirmado_por }] }
+let borradorCli = null;   // { clave, abierto, nombre, wa }: lo escrito y sin guardar
+
+/** Los datos para hacerla: [['ID', '2847193650'], ['Servidor', '2201']] */
+function datosDeRecarga(o) {
+  const d = o.datos_juego || {};
+  return [['ID', d.id], ['Servidor', d.servidor], ['Correo', d.correo]].filter(x => x[1]);
+}
+
+/** "100+10 Diamantes": si el paquete es solo números, con su unidad. */
+function paqueteDe(o) {
+  const paquete = String((o.datos_juego || {}).paquete || '').trim();
+  if (!paquete) return String(o.producto_nombre || 'Recarga');
+  const unidad = /\p{L}/u.test(paquete) ? '' : (window.juegoDelPanel?.(o.juego_id)?.unidad || '');
+  return unidad ? `${paquete} ${unidad}` : paquete;
+}
+
+/** "Free Fire · 100+10 Diamantes" */
+function juegoYPaquete(o) {
+  const juego = (o.datos_juego || {}).juego;
+  return juego ? `${juego} · ${paqueteDe(o)}` : paqueteDe(o);
+}
+
+const saludoA = nombre => {
+  const n = String(nombre || '').trim().split(/\s+/)[0];
+  return `Hola${n ? ' ' + n : ''}`;
+};
+const enlaceWa = (wa, mensaje) => `https://wa.me/${wa}?text=${encodeURIComponent(mensaje)}`;
+
+function mensajeRecargaHecha(c) {
+  const d = c.primera.datos_juego || {};
+  const dato = d.id ? ` (ID ${d.id})` : d.correo ? ` (${d.correo})` : '';
+  return [`${saludoA(clienteDe(c).nombre)}, tu recarga ya está hecha:`,
+    `${juegoYPaquete(c.primera)}${dato}`,
+    `Entrá a tu juego y fijate. Si no te aparece, respondeme por acá.`,
+    `¡Gracias por tu compra! Tiago Store`].join('\n');
+}
+
+function mensajePedirClave(c) {
+  const d = c.primera.datos_juego || {};
+  return `${saludoA(clienteDe(c).nombre)}, te escribo de Tiago Store por tu recarga ` +
+         `${numerosDeCompra(c.lineas)} (${juegoYPaquete(c.primera)}). Para hacerla necesito la contraseña ` +
+         `de tu cuenta${d.correo ? ' ' + d.correo : ''}: pasámela por acá y la hago ahora.`;
+}
+
+function pintarRecarga(c) {
+  const p   = c.primera;
+  const L   = c.lineas;
+  const cli = clienteDe(c);
+  const wa  = numeroWa(cli.whatsapp);
+  const principal = estadoPrincipal(L);
+  const porHacer  = L.some(o => CONFIRMABLES.includes(o.estado));
+  const hecha     = !porHacer && L.some(o => o.estado === 'entregado');
+  const rechazada = L.find(o => o.estado === 'cancelado' && o.motivo);
+  const hechaEn   = L.map(o => o.entregado_en).filter(Boolean).sort().pop();
+  const juego     = window.juegoDelPanel?.(p.juego_id);
+  const monto     = `<b>${usdtDe(c) || bsTxt(c.total)}</b>`;
+
+  const datos = L.map(o => {
+    const filas = datosDeRecarga(o).map(([rotulo, valor]) => `
+        <div class="vt-rec-dato">
+          <span>${rotulo}</span>
+          <b${String(valor).length > 16 ? ' class="largo"' : ''}>${escapar(valor)}</b>
+          <button type="button" class="vt-mini" data-copiar-dato="${escapar(valor)}" aria-label="Copiar ${rotulo} ${escapar(valor)}">Copiar</button>
+        </div>`).join('');
+    // Los que se recargan entrando a la cuenta: la contraseña no pasa por
+    // la tienda, llega por WhatsApp
+    const clave = o.datos_juego?.pide_clave && porHacer ? `
+        <div class="vt-rec-dato">
+          <span>Contraseña</span>
+          <i>Te la pasa por WhatsApp</i>
+          ${wa ? `<a class="vt-mini" href="${enlaceWa(wa, mensajePedirClave(c))}" target="_blank" rel="noopener">Pedírsela</a>` : ''}
+        </div>` : '';
+    return filas + clave;
+  }).join('');
+
+  // Qué falta, en una frase
+  const pago = L.some(o => o.metodo_pago === 'saldo') ? ' con su saldo'
+             : confirmadoSolo(c) ? ` por ${metodoUsdt(c)}` : '';
+  const paso = !porHacer ? ''
+    : principal === 'sin_stock' || principal === 'pagado'
+      ? `<p class="vt-rec-paso pagada"><b>Ya pagó${pago}.</b> Hacé la recarga con estos datos y tocá <b>Recarga hecha</b>.</p>`
+      : principal === 'vencido'
+        ? `<p class="vt-rec-paso">Se venció sin pagar. Si igual te llegaron los ${monto}, hacé la recarga y tocá <b>Recarga hecha</b>.</p>`
+        : `<p class="vt-rec-paso">Cuando te lleguen los ${monto}, hacé la recarga con estos datos y tocá <b>Recarga hecha</b>.</p>`;
+
+  // Quién es. El nombre y el WhatsApp se pueden anotar acá: sin el número
+  // después no hay a quién avisarle.
+  const comprobante = L.find(o => o.referencia_pago)?.referencia_pago;
+  const cuando = cuandoFue(p.creado_en);
+  const quien = [
+    `<b>${escapar(cli.nombre || 'Sin nombre')}</b>`,
+    wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp ${escapar(celularParaMostrar(cli.whatsapp))}</a>` : 'no dejó WhatsApp'
+  ].join(' · ') + '<br>' + [
+    `Pedida ${/^(hace|recién)/.test(cuando) ? cuando : 'el ' + fechaOrden(p.creado_en)}`,
+    comprobante ? `comprobante ${escapar(comprobante)}` : ''
+  ].filter(Boolean).join(' · ');
+  const b = borradorCli?.clave === c.clave ? borradorCli : null;
+  const anotar = porHacer ? `
+        <details class="vt-rec-cli"${b?.abierto ? ' open' : ''}>
+          <summary>${cli.nombre && wa ? 'Cambiar nombre o WhatsApp' : 'Anotar su nombre y WhatsApp'}</summary>
+          <div class="vt-mano-campos">
+            <input type="text" id="vtRecNombre" placeholder="Nombre" aria-label="Nombre del cliente" autocomplete="off"
+                   value="${escapar(b ? b.nombre : cli.nombre)}">
+            <input type="tel" id="vtRecWa" placeholder="WhatsApp (ej: 71234567)" aria-label="WhatsApp del cliente" inputmode="numeric" autocomplete="off"
+                   value="${escapar(b ? b.wa : celularParaMostrar(cli.whatsapp))}">
+          </div>
+          <p class="vt-nota">Se guarda al tocar <strong>Recarga hecha</strong>.</p>
+        </details>` : '';
+
+  return `
+    <div class="vt-rec">
+      <div class="vt-rec-cab">
+        <span class="vt-rec-foto">${juego?.logo
+          ? `<img ${window.fotoSrc ? fotoSrc(juego.logo, 60) : `src="${escapar(juego.logo)}"`} alt="">`
+          : '<svg class="ico" aria-hidden="true"><use href="#i-juegos"/></svg>'}</span>
+        <span class="vt-rec-que">
+          <small>${escapar(p.datos_juego?.juego || 'Recarga')}</small>
+          <b>${escapar(paqueteDe(p))}${L.length > 1 ? ` +${L.length - 1}` : ''}</b>
+        </span>
+        <span class="vt-rec-bs">
+          <b>${bsTxt(c.total)}</b>
+          ${usdtDe(c) ? `<small>${metodoUsdt(c)} · ${usdtDe(c)}</small>` : ''}
+          ${cartelDe(c)}
+        </span>
+      </div>
+
+      ${datos ? `<div class="vt-rec-datos">${datos}</div>` : ''}
+      ${paso}
+
+      <div class="vt-rec-quien">${quien}${anotar}</div>
+
+      ${porHacer ? `
+        <div class="vt-rec-pie">
+          <button type="button" class="btn btn-primario" data-recarga-hecha="${p.id}">✓ Recarga hecha</button>
+          <button type="button" class="btn btn-peligro" data-cancelar="${p.id}">Rechazar</button>
+        </div>` : ''}
+
+      ${hecha ? `
+        <div class="vt-rec-fin">
+          <span><b>✓ Recarga hecha</b><small>${fechaOrden(hechaEn)}</small></span>
+          ${recienHecha?.clave === c.clave ? '<button type="button" data-deshacer>Deshacer</button>' : ''}
+        </div>
+        ${wa ? `
+        <div class="vt-rec-pie">
+          <a class="btn vt-rec-avisar" style="flex:1" href="${enlaceWa(wa, mensajeRecargaHecha(c))}" target="_blank" rel="noopener">Avisarle por WhatsApp</a>
+        </div>` : '<div class="vt-rec-quien">No dejó su WhatsApp: avisale en el chat donde te mandó el comprobante.</div>'}` : ''}
+
+      ${rechazada ? `<div class="vt-motivo-fila">✕ Rechazada: ${escapar(rechazada.motivo)}</div>` : ''}
+      ${esPrueba(c) ? `
+        <div class="vt-prueba-fila"><span class="vt-prueba" style="margin:0 6px 0 0">Prueba</span>Hecha en modo prueba:
+          no cuenta en las ventas ni te avisó por Telegram.</div>` : filaRecordatorio(c)}
+    </div>`;
 }
 
 function pintarCompra(c) {
@@ -1585,16 +1900,16 @@ function pintarCompra(c) {
     // la compra cuando ya lo hiciste: si no, se queda en "Esperando" para
     // siempre, tapando la lista de lo que de verdad falta.
     acciones = `
-      <span class="vt-wa-only">${esRecarga(L) ? 'Recarga a mano' : 'Entrega por WhatsApp'}</span>
+      <span class="vt-wa-only">Entrega por WhatsApp</span>
       <button class="vt-mini" data-listo="${pend[0].id}"
-              title="${esRecarga(L) ? 'Ya hiciste la recarga' : 'Ya se lo entregaste por WhatsApp'}">Listo</button>
+              title="Ya se lo entregaste por WhatsApp">Listo</button>
       <button class="vt-mini no" data-cancelar="${pend[0].id}"
               title="Rechazar ${n > 1 ? 'esta compra' : 'este pedido'}">✕</button>`;
   } else if (entregadas.some(entregadoAMano)) {
     // Ya cerrada a mano: se dice cómo se entregó, porque no tiene
     // credenciales que mostrar abajo.
-    acciones = `<span class="vt-wa-only">${esRecarga(L) ? '✓ Recarga hecha'
-      : entregadas.every(entregadoAMano) ? '✓ Entregado por WhatsApp' : '✓ Una parte por WhatsApp'}</span>`;
+    acciones = `<span class="vt-wa-only">${
+      entregadas.every(entregadoAMano) ? '✓ Entregado por WhatsApp' : '✓ Una parte por WhatsApp'}</span>`;
   }
 
   // Cuántas salen solas al confirmar. Con una sola cuenta el botón ya lo
@@ -1695,11 +2010,9 @@ function pintarCompra(c) {
       ${cuentas}
 
       ${sinStock.length ? `
-        <div class="vt-cred" style="background:rgba(219,39,119,.06);color:#8f1616;font-family:inherit;">
-          ${esRecarga(sinStock)
-            ? `<span>Ya pagó. Hacé la recarga en el juego con los datos del pedido y tocá <strong>Listo</strong>.</span>`
-            : `<span>Pagó y no había cuentas libres${n > 1 ? ` de <strong>${escapar(nombreDeCompra(sinStock))}</strong>` : ''}.
-          Cargá stock y tocá <strong>Reintentar</strong>, o resolvelo por WhatsApp.</span>`}
+        <div class="vt-cred" style="background:rgba(var(--alerta-rgb),.08);color:var(--alerta-tinta);font-family:inherit;">
+          <span>Pagó y no había cuentas libres${n > 1 ? ` de <strong>${escapar(nombreDeCompra(sinStock))}</strong>` : ''}.
+          Cargá stock y tocá <strong>Reintentar</strong>, o resolvelo por WhatsApp.</span>
         </div>` : ''}
 
       ${rechazada ? `
@@ -1823,6 +2136,16 @@ $('vtVerCuerpo').addEventListener('click', async e => {
   const correo = e.target.closest('[data-copiar-correo]');
   if (correo) { await copiarCorreo(correo.dataset.copiarCorreo); return; }
 
+  // La recarga: copiar un dato, darla por hecha, deshacer
+  const dato = e.target.closest('[data-copiar-dato]');
+  if (dato) { await copiarDato(dato); return; }
+
+  const hecha = e.target.closest('[data-recarga-hecha]');
+  if (hecha) { await recargaHecha(hecha.dataset.recargaHecha, hecha); return; }
+
+  const deshacer = e.target.closest('[data-deshacer]');
+  if (deshacer) { await deshacerRecarga(deshacer); return; }
+
   const confirmar = e.target.closest('[data-confirmar]');
   if (confirmar) { abrirConfirmacion(confirmar.dataset.confirmar); return; }
 
@@ -1838,6 +2161,21 @@ $('vtVerCuerpo').addEventListener('click', async e => {
   const cancelar = e.target.closest('[data-cancelar]');
   if (cancelar) { abrirCierreAMano(cancelar.dataset.cancelar, 'cancelar'); return; }
 });
+
+// El nombre y el WhatsApp a medio escribir se recuerdan: si entra un
+// pedido y la ventana se vuelve a dibujar, no se pierden
+function anotarBorrador() {
+  if (!$('vtRecNombre')) return;
+  borradorCli = {
+    clave:   verClave,
+    abierto: $('vtRecNombre').closest('details').open,
+    nombre:  $('vtRecNombre').value,
+    wa:      $('vtRecWa').value
+  };
+}
+$('vtVerCuerpo').addEventListener('input', anotarBorrador);
+// "toggle" no sube por el documento: se escucha en la bajada
+$('vtVerCuerpo').addEventListener('toggle', anotarBorrador, true);
 
 // Deja el mensaje listo para pegar en WhatsApp, con el formato que ya usás.
 async function copiarParaMandar(pedidoId) {
@@ -2043,17 +2381,22 @@ function abrirCierreAMano(pedidoId, accion) {
   cerrandoAMano = { pedido: p, accion };
 
   $('vtManoTitulo').textContent = accion === 'entregar'
-    ? (esRecarga(c.lineas) ? '¿Ya hiciste la recarga?' : '¿Ya se lo entregaste?')
-    : `¿Rechazar ${varias ? 'esta compra' : 'este pedido'}?`;
+    ? '¿Ya se lo entregaste?'
+    : `¿Rechazar ${esRecarga(c.lineas) ? 'esta recarga' : varias ? 'esta compra' : 'este pedido'}?`;
 
   // Lo que se cierra, con su total. Si una parte ya estaba entregada, esa
   // no se toca: se dice, para que no parezca que se deshace.
   const quedan = c.lineas.length - filas.length;
   $('vtManoSub').innerHTML =
-    `${varias ? 'Compra' : 'Pedido'} <strong>${numerosDeCompra(c.lineas)}</strong> ` +
+    `${esRecarga(c.lineas) ? 'Recarga' : varias ? 'Compra' : 'Pedido'} <strong>${numerosDeCompra(c.lineas)}</strong> ` +
     `de ${escapar(p.cliente_nombre || 'cliente sin nombre')}` +
     (quedan > 0 ? `<br>Se ${filas.length === 1 ? 'cierra' : 'cierran'} ${filas.length} de ${c.lineas.length}: ` +
-                  'las ya entregadas quedan como están.' : '');
+                  'las ya entregadas quedan como están.' : '') +
+    // Rechazar no devuelve la plata sola: se dice antes, no después
+    (accion !== 'entregar' && filas.some(o => o.estado === 'sin_stock' || o.estado === 'pagado')
+      ? `<br><strong>Ya pagó.</strong> ${filas.some(o => o.metodo_pago === 'saldo')
+          ? 'Fue con su saldo: si lo rechazás, sumáselo de nuevo en Billeteras.'
+          : 'Si lo rechazás, acordate de devolverle la plata.'}` : '');
   $('vtManoDetalle').innerHTML = detalleCompra(quedan > 0 ? agruparCompras(filas)[0] : c);
 
   // Los datos de la cuenta solo tienen sentido al entregar, y solo en una
@@ -2079,13 +2422,108 @@ function abrirCierreAMano(pedidoId, accion) {
   $('vtManoMotivo').hidden = !pideMotivo;
   motivoElegido = '';
   $('vtManoMotivoOtro').value = '';
+  motivosALaVista = esRecarga(c.lineas) ? ['El ID o los datos están mal', ...MOTIVOS] : MOTIVOS;
   if (pideMotivo) dibujarMotivos();
 
-  $('vtManoOk').textContent = accion === 'entregar'
-    ? (esRecarga(c.lineas) ? 'Sí, ya la hice' : 'Sí, ya lo entregué') : 'Sí, rechazar';
-  $('vtManoOk').classList.toggle('btn-peligro', accion !== 'entregar');   // rechazar va en rojo
+  $('vtManoOk').textContent = accion === 'entregar' ? 'Sí, ya lo entregué' : 'Sí, rechazar';
+  $('vtManoOk').classList.toggle('btn-peligro', accion !== 'entregar');   // rechazar va en grafito
   $('vtFondoMano').classList.add('abierto');
   $('vtManoOk').focus();
+}
+
+/**
+ * Da por entregadas unas filas que cerraste a mano ("Listo" o "Recarga
+ * hecha"). Solo las que siguen por hacer: si otro celular ya la cerró, no
+ * se pisa.
+ * @returns {Promise<string|null>} el error para mostrar, o null
+ */
+async function darPorEntregado(ids, ahora = new Date().toISOString()) {
+  const { data, error } = await sbAdmin.from('pedidos').update({
+    estado:         'entregado',
+    entregado_en:   ahora,
+    confirmado_por: MARCA_MANO + ($('usuarioEmail')?.textContent || 'admin')
+  }).in('id', ids).in('estado', CONFIRMABLES).select('id');
+  if (error) return error.message;
+  if (!data || !data.length) return 'ese pedido ya cambió. Tocá Actualizar y fijate cómo quedó';
+
+  // La plata entró, aunque nunca hayas tocado "Confirmar pago". Solo se
+  // completa si estaba vacío: si ya tenía fecha, esa es la buena.
+  await sbAdmin.from('pedidos')
+    .update({ pagado_en: ahora }).in('id', data.map(f => f.id)).is('pagado_en', null);
+  return null;
+}
+
+// ------------------------------------------------------------
+// "Recarga hecha": un toque, cobrada y entregada
+// ------------------------------------------------------------
+async function copiarDato(btn) {
+  try {
+    await navigator.clipboard.writeText(btn.dataset.copiarDato);
+    btn.textContent = 'Copiado';
+    btn.classList.add('copiado');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copiado'); }, 1600);
+  } catch {
+    // Sin permiso para copiar: queda seleccionado, para copiarlo a mano
+    getSelection().selectAllChildren(btn.previousElementSibling);
+    aviso('No se pudo copiar solo: ya quedó marcado, copialo a mano.', 'error');
+  }
+}
+
+async function recargaHecha(pedidoId, btn) {
+  const p = PEDIDOS.find(x => x.id === pedidoId);
+  if (!p || btn.disabled) return;
+  const filas = filasDeLaCompra(p);
+  const texto = btn.textContent;
+  const volver = mensaje => {
+    aviso(mensaje, 'error');
+    btn.disabled = false;
+    btn.textContent = texto;
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Guardando…';
+
+  // Quién es, antes que nada: si el número está mal escrito se avisa y no
+  // se cierra
+  const errCliente = await guardarCliente(p, $('vtRecNombre')?.value, $('vtRecWa')?.value);
+  if (errCliente) {
+    const caja = $('vtRecWa')?.closest('details');
+    if (caja) caja.open = true;
+    volver(errCliente);
+    return;
+  }
+
+  const error = await darPorEntregado(filas.map(o => o.id));
+  if (error) { volver(`No se pudo guardar: ${error}`); return; }
+
+  recienHecha = {
+    clave: p.grupo || p.id,
+    antes: filas.map(o => ({ id: o.id, estado: o.estado, pagado_en: o.pagado_en, confirmado_por: o.confirmado_por }))
+  };
+  borradorCli = null;
+  aviso(`✓ Recarga ${numerosDeCompra(filas)} hecha`, 'ok');
+  await cargarTodo();
+}
+
+// La deja como estaba antes del toque. Solo mientras la ventana sigue
+// abierta: después ya le habrás avisado al cliente.
+async function deshacerRecarga(btn) {
+  if (!recienHecha || btn.disabled) return;
+  btn.disabled = true;
+  for (const o of recienHecha.antes) {
+    const { error } = await sbAdmin.from('pedidos').update({
+      estado: o.estado, entregado_en: null, pagado_en: o.pagado_en, confirmado_por: o.confirmado_por
+    }).eq('id', o.id);
+    if (error) {
+      console.error(error);
+      aviso(`No se pudo deshacer: ${error.message}`, 'error');
+      btn.disabled = false;
+      return;
+    }
+  }
+  recienHecha = null;
+  aviso('Deshecho: la recarga volvió a quedar pendiente', 'ok');
+  await cargarTodo();
 }
 
 // ------------------------------------------------------------
@@ -2102,10 +2540,11 @@ const MOTIVOS = [
   'Prueba mía'
 ];
 
+let motivosALaVista = MOTIVOS;   // una recarga suma el suyo
 let motivoElegido = '';
 
 function dibujarMotivos() {
-  $('vtMotivos').innerHTML = MOTIVOS.map(m =>
+  $('vtMotivos').innerHTML = motivosALaVista.map(m =>
     `<button type="button" class="vt-motivo${m === motivoElegido ? ' elegido' : ''}"
              data-motivo="${escapar(m)}">${escapar(m)}</button>`).join('');
 }
@@ -2263,18 +2702,8 @@ $('vtManoOk').addEventListener('click', async () => {
       }
     }
 
-    ({ error } = await sbAdmin.from('pedidos').update({
-      estado:         'entregado',
-      entregado_en:   ahora,
-      confirmado_por: MARCA_MANO + ($('usuarioEmail')?.textContent || 'admin')
-    }).in('id', ids));
-
-    // La plata entró, aunque nunca hayas tocado "Confirmar pago". Solo se
-    // completa si estaba vacío: si ya tenía fecha, esa es la buena.
-    if (!error) {
-      await sbAdmin.from('pedidos')
-        .update({ pagado_en: ahora }).in('id', ids).is('pagado_en', null);
-    }
+    const mal = await darPorEntregado(ids, ahora);
+    if (mal) error = { message: mal };
   } else {
     const motivo = motivoDelRechazo();
     // "Prueba mía" la marca como prueba: sale de las cifras igual que las
@@ -2293,11 +2722,12 @@ $('vtManoOk').addEventListener('click', async () => {
     return;
   }
 
-  const cual = ids.length > 1
-    ? `Compra ${numerosDeCompra(filas)}`
+  const recarga = esRecarga(filas);
+  const cual = recarga ? `Recarga ${numerosDeCompra(filas)}`
+    : ids.length > 1 ? `Compra ${numerosDeCompra(filas)}`
     : `Pedido #${pedido.numero}`;
   aviso(accion !== 'entregar'
-    ? `${cual} rechazad${ids.length > 1 ? 'a' : 'o'}`
+    ? `${cual} rechazad${recarga || ids.length > 1 ? 'a' : 'o'}`
     : cred
       ? `✓ ${cual} entregado. El cliente ya ve su cuenta en la página`
       : `✓ ${cual} entregad${ids.length > 1 ? 'a' : 'o'} por WhatsApp`, 'ok');
@@ -2410,16 +2840,24 @@ function avisarCompraNueva(c) {
   const num   = numerosDeCompra(c.lineas);
   const que   = nombreDeCompra(c.lineas);
   const plata = bsTxt(c.total) + (c.descuento > 0 ? ` (combo −${Number(c.descuento).toFixed(0)})` : '');
-  aviso(`Pedido nuevo ${num}: ${que} · ${plata}`, 'ok');
+  const titulo = `${esRecarga(c.lineas) ? 'Recarga nueva' : 'Pedido nuevo'} ${num}`;
+  aviso(`${titulo}: ${que} · ${plata}`, 'ok');
 
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   try {
-    const n = new Notification(`Pedido nuevo ${num}`, {
-      body: `${que} · ${plata}\nEsperando que lo apruebes`,
+    const n = new Notification(titulo, {
+      body: `${que} · ${plata}\n${esRecarga(c.lineas) ? 'Tocá para verla' : 'Esperando que lo apruebes'}`,
       // Con el tag, dos avisos de la misma compra no se apilan
       tag: 'pedido-' + c.clave
     });
-    n.onclick = () => { window.focus(); n.close(); };
+    // Tocar el aviso abre esa compra: en una recarga, ya con sus datos
+    n.onclick = async () => {
+      window.focus();
+      n.close();
+      window.abrirVistaAdmin?.('ventas');
+      if (!compraPorClave(c.clave)) await cargarTodo();
+      if (compraPorClave(c.clave)) abrirVer(c.clave);
+    };
   } catch { /* algunos navegadores la niegan en segundo plano */ }
 }
 
@@ -2453,7 +2891,7 @@ $('vtAvisos').addEventListener('click', async () => {
 // en window.pendientesAdmin para que admin/index.html lo conserve al
 // cambiar de vista.
 function actualizarTitulo(pendientes) {
-  // El mismo número, en rojo sobre "Ventas" en el menú
+  // El mismo número, en el globito de "Ventas" del menú
   window.ponerContador?.('ventas', pendientes,
     pendientes === 1 ? '1 pedido por atender' : `${pendientes} pedidos por atender`);
   window.pendientesAdmin = pendientes;

@@ -40,6 +40,7 @@ let VENDIDAS  = new Map();   // producto_id -> unidades pagadas en los últimos 
 let REBAJAS   = new Map();   // producto_id -> Bs que baja hoy (solo los que bajan algo)
 let abierto   = null; // qué producto está desplegado en la lista
 let verDadas  = null; // de qué producto se están mostrando las entregadas
+let quitando  = null; // de qué lote por vencer se está preguntando "¿Borrar...?"
 
 // El panel ya no pide ni muestra lo que costó cada cuenta (ni la ganancia
 // que salía de eso): se sacó a pedido, el 30/9/2026. La columna "costo"
@@ -95,7 +96,8 @@ css.textContent = `
     flex: none;
   }
   .st-pill.libre  { background: rgba(21,128,61,.11);  color: #15803d; }
-  .st-pill.cero   { background: rgba(219,39,119,.10);  color: #db2777; }
+  .st-pill.cero, .st-pill.ya { background: rgba(var(--alerta-rgb),.10); color: var(--alerta); }
+  .st-pill.pronto { background: rgba(var(--warn-rgb),.14);    color: var(--warn-tinta); }
   .st-pill.dadas  { background: var(--panel-2);        color: var(--gris); }
 
   .st-flecha { color: var(--gris-dim); font-size: 13px; flex: none; transition: transform .15s; }
@@ -159,8 +161,8 @@ css.textContent = `
     font-family: inherit; flex: none;
   }
   .st-mini:hover { border-color: var(--acento); color: var(--acento); }
-  .st-mini[data-anular]:hover { border-color: var(--error); color: var(--error); }
-  .st-mini.seguro, .st-mini.seguro:hover { background: #db2777; border-color: #db2777; color: #fff; }
+  .st-mini[data-anular]:hover { border-color: var(--borrar); color: var(--borrar); }
+  .st-mini.seguro, .st-mini.seguro:hover { background: var(--borrar); border-color: var(--borrar); color: #fff; }
 
   .st-vacio { padding: 46px 20px; text-align: center; color: var(--gris-dim); }
   .st-vacio .emo { font-size: 40px; margin-bottom: 10px; }
@@ -225,11 +227,11 @@ css.textContent = `
     font-family: ui-monospace, Consolas, monospace;
     max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .st-previa tr.mala td { background: rgba(219,39,119,.06); color: #db2777; }
+  .st-previa tr.mala td { background: rgba(var(--error-rgb),.10); color: var(--warn-tinta); }
 
   .st-resumen-previa { font-size: 13px; margin-top: 9px; font-weight: 600; }
   .st-resumen-previa .bien { color: #15803d; }
-  .st-resumen-previa .mal  { color: #db2777; }
+  .st-resumen-previa .mal  { color: var(--error); }
 
   /* ---------- Te conviene cargar ----------
      Lo que más se vende y no tiene cuentas: ahí es donde la entrega
@@ -250,6 +252,19 @@ css.textContent = `
   }
   .st-sug .vendidas { color: var(--gris); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .st-sugerir .bien { padding: 10px 0 12px; border-top: 1px solid var(--borde); font-size: 13px; color: #15803d; }
+
+  /* ---------- Cuentas por vencer ----------
+     Violeta las vencidas y las de 5 días o menos, ámbar hasta 10. Los
+     mismos colores en el renglón de cada cuenta. */
+  .st-tramo { margin: 8px 0 4px; font-size: 12.5px; font-weight: 700; color: var(--tinta); }
+  .st-sug + .st-tramo { margin-top: 12px; }
+  .st-dias { flex: none; font-size: 12px; color: var(--gris); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .st-dias.ya     { color: var(--alerta); font-weight: 700; }
+  .st-dias.pronto { color: var(--warn-tinta); font-weight: 700; }
+  .st-botones { flex: none; display: flex; gap: 12px; }
+  .st-sug small, .st-tramo small { font-size: 12px; font-weight: 400; color: var(--gris); }
+  .st-sug.pregunta .nom { white-space: normal; line-height: 1.4; }
+  .st-sug.pregunta small { display: block; }
 
   /* ---------- Rebaja automática ----------
      Se prende desde acá porque depende del stock: baja el precio mientras
@@ -283,7 +298,7 @@ css.textContent = `
     background: rgba(21,128,61,.06); border-bottom: 1px solid var(--borde);
     font-size: 13px; line-height: 1.5; color: #14532d;
   }
-  .st-rebaja-fila .falta { color: #b45309; font-weight: 600; }
+  .st-rebaja-fila .falta { color: var(--warn); font-weight: 600; }
 
   /* El interruptor del modal de carga */
   .st-campo label.st-switch {
@@ -300,6 +315,9 @@ css.textContent = `
     #vistaStock .resumen { grid-template-columns: repeat(3, 1fr); }
     .st-sug { flex-wrap: wrap; gap: 6px 12px; }
     .st-sug .nom { flex: 1 1 100%; white-space: normal; }
+    #stVencen .st-mini { min-height: 36px; padding: 6px 15px; font-size: 13px; }
+    .st-botones { flex: 1 1 100%; }
+    .st-sug.pregunta .st-mini { flex: 1; }
     .st-cuenta { padding-left: 16px; flex-wrap: wrap; row-gap: 4px; }
     .st-ver-dadas { padding-left: 16px; }
     .st-fila2  { grid-template-columns: 1fr; }
@@ -337,6 +355,7 @@ $('vistaStock').innerHTML = `
       <button class="btn btn-primario" id="stCargar">+ Cargar cuentas</button>
     </div>
 
+    <section class="st-sugerir" id="stVencen" hidden></section>
     <section class="st-sugerir" id="stSugerir" hidden></section>
 
     <div id="stLista"></div>
@@ -372,8 +391,8 @@ $('vistaStock').innerHTML = `
             <label for="stVence">Vencen el (opcional)</label>
             <input type="date" id="stVence">
             <div class="st-ayuda">
-              Para cuentas renovables. Las que vencen antes se entregan primero,
-              así no se te quedan venciendo en el cajón.
+              El panel te avisa 10 y 5 días antes, y las que vencen antes se
+              entregan primero. <span id="stVenceAyuda"></span>
             </div>
           </div>
         </div>
@@ -452,6 +471,8 @@ async function cargarTodo() {
     // después de "Zulu". Se reordena en JavaScript más abajo, con
     // localeCompare, que sí entiende tildes y ñ.
     //
+    // suscripcion son los días del plan, para "Cuentas por vencer".
+    //
     // descripcion, categoria y activo son para "Te conviene cargar": los
     // que piden el correo del cliente o son seguidores no se entregan con
     // stock, y los apagados no se venden.
@@ -459,7 +480,7 @@ async function cargarTodo() {
     // rebaja_auto y los precios son para el interruptor de la rebaja
     // automática y para mostrar a cuánto se vende hoy.
     sbAdmin.from('productos')
-      .select('id, nombre, imagen, descripcion, categoria, activo, rebaja_auto, precio, precio_oferta, oferta')
+      .select('id, nombre, imagen, descripcion, suscripcion, categoria, activo, rebaja_auto, precio, precio_oferta, oferta')
       .order('nombre'),
     sbAdmin.from('cuentas').select('*').order('creada_en', { ascending: false }),
     // Lo que se vendió (pagado) en el último mes, una fila por cuenta. Las
@@ -504,6 +525,7 @@ async function cargarTodo() {
 
   llenarSelectorProductos();
   metricas();
+  porVencer();
   sugerencias();
   listar();
 }
@@ -548,7 +570,7 @@ function metricas() {
   $('stDadas').textContent    = dadas.length;
   $('stSinStock').textContent = secos.length;
 
-  // Para que el contador rojo de "Stock" en el menú se ponga al día
+  // Para que el contador de "Stock" en el menú se ponga al día
   // (lo calcula admin-inicio.js, con la misma regla de la lista del Inicio)
   document.dispatchEvent(new CustomEvent('stock-cambiado'));
 }
@@ -665,7 +687,7 @@ function filaDeCuenta(c) {
       <span class="usuario">${escapar(cred.usuario || cred.email || '(sin usuario)')}</span>
       ${clave ? `<span class="st-clave tapada" data-clave title="Tocar para ver / copiar">${escapar(clave)}</span>` : ''}
       ${cred.perfil ? `<span class="dato">${escapar(cred.perfil)}</span>` : ''}
-      ${c.vence_en ? `<span class="dato">vence ${escapar(c.vence_en)}</span>` : ''}
+      ${c.estado === 'libre' ? cuandoVenceEsta(c) : c.vence_en ? `<span class="dato">vence ${fechaEntera(venceEl(c))}</span>` : ''}
       ${c.estado !== 'libre' && c.estado !== 'entregada' ? `<span class="st-estado ${c.estado}">${c.estado}</span>` : ''}
       ${c.estado === 'libre'
         ? `<button class="st-mini" data-anular="${c.id}">Anular</button>`
@@ -749,6 +771,190 @@ async function alternarRebaja(productoId, boton) {
 }
 
 // ------------------------------------------------------------
+// Cuentas por vencer
+// ------------------------------------------------------------
+// Avisa 10 y 5 días antes cuáles de las cuentas que cargaste se vencen sin
+// venderse, para sacarlas del stock.
+// El vencimiento es el que anotaste al cargarlas ("Vencen el"). Si lo
+// dejaste vacío, son los días del plan contando desde que las cargaste: lo
+// mismo que calcula la base para la rebaja (dias_de_la_proxima_cuenta, en
+// supabase/08-dias-de-la-rebaja.sql).
+// Las que se activan en el correo del cliente no corren mientras están
+// guardadas: esas avisan solo si les pusiste fecha.
+const TRAMOS = [
+  // La entrega automática no mira si venció: le toca al próximo que compre
+  { hasta: -1, titulo: 'Ya vencidas',        clase: 'ya', nota: 'si alguien compra, se entregan igual' },
+  { hasta:  5, titulo: 'En 5 días o menos',  clase: 'ya' },
+  { hasta: 10, titulo: 'En 10 días o menos', clase: 'pronto' }
+];
+const tramoDe = dias => TRAMOS.find(t => dias <= t.hasta);
+
+// Todo se cuenta por fecha, como lo diría una persona, y no por horas
+const soloFecha   = f => new Date(f.getFullYear(), f.getMonth(), f.getDate());
+const entreDias   = (desde, hasta) => Math.round((soloFecha(hasta) - soloFecha(desde)) / 864e5);
+const dosCifras   = n => String(n).padStart(2, '0');
+const fechaCorta  = f => `${dosCifras(f.getDate())}-${dosCifras(f.getMonth() + 1)}`;
+const fechaEntera = f => `${fechaCorta(f)}-${f.getFullYear()}`;
+
+// La misma regla que la tienda y la base: lo dice el nombre o la descripción
+const pideCorreo = p => `${p.nombre || ''} ${p.descripcion || ''}`.toLowerCase().includes('correo de cliente');
+
+/** Los días que dura el plan, con las reglas de dias_del_plan() en la base */
+function diasDelPlan(p) {
+  for (const t of [p.nombre, p.suscripcion].map(x => (x || '').toLowerCase())) {
+    const n = (regla, dias) => Math.min(730, (t.match(regla)?.[1] || 0) * dias);
+    const total = n(/(\d+)\s*mes/, 30) || n(/(\d+)\s*d[ií]a/, 1) || n(/(\d+)\s*semana/, 7) || n(/(\d+)\s*a[ñn]o/, 365)
+      || (/\banual\b/.test(t) ? 365 : t.includes('semestral') ? 180 : t.includes('trimestral') ? 90
+        : t.includes('mensual') ? 30 : t.includes('quincenal') ? 15 : t.includes('semanal') ? 7 : 0);
+    if (total) return total;
+  }
+  return 30;   // lo más común del catálogo
+}
+
+function sumarDias(fecha, dias) {
+  const f = soloFecha(fecha);
+  f.setDate(f.getDate() + dias);
+  return f;
+}
+
+/** El día en que vence una cuenta, o null si no se puede saber */
+function venceEl(c) {
+  if (c.vence_en) return new Date(`${c.vence_en}T00:00`);
+  const p = PRODUCTOS.find(x => x.id === c.producto_id);
+  return p && c.creada_en && !pideCorreo(p) ? sumarDias(new Date(c.creada_en), diasDelPlan(p)) : null;
+}
+
+function cuandoVence(dias, cuantas = 1) {
+  const [ya, va] = cuantas === 1 ? ['venció', 'vence'] : ['vencieron', 'vencen'];
+  if (dias < 0) return dias === -1 ? `${ya} ayer` : `${ya} hace ${-dias} días`;
+  return dias === 0 ? `${va} hoy` : dias === 1 ? `${va} mañana` : `${va} en ${dias} días`;
+}
+
+/** En el renglón de una cuenta libre: cuándo vence o, si no se sabe, desde cuándo está */
+function cuandoVenceEsta(c) {
+  const f = venceEl(c);
+  if (f) {
+    const dias = entreDias(new Date(), f);
+    return `<span class="st-dias ${tramoDe(dias)?.clase || ''}">${cuandoVence(dias)} · ${fechaEntera(f)}</span>`;
+  }
+  return c.creada_en ? `<span class="st-dias">cargada el ${fechaEntera(new Date(c.creada_en))}</span>` : '';
+}
+
+/** Las libres, juntas por producto y día en que vencen: la más urgente primero */
+function lotesPorFecha() {
+  const lotes = new Map();
+  for (const c of CUENTAS) {
+    const f = c.estado === 'libre' ? venceEl(c) : null;
+    if (!f) continue;
+    const clave = `${c.producto_id}|${fechaEntera(f)}`;
+    if (!lotes.has(clave)) lotes.set(clave, { clave, id: c.producto_id, f, dias: entreDias(new Date(), f), cuentas: [] });
+    lotes.get(clave).cuentas.push(c);
+  }
+  return [...lotes.values()].sort((a, b) => a.dias - b.dias);
+}
+
+const nombreDe = id => PRODUCTOS.find(p => p.id === id)?.nombre || 'Producto borrado';
+
+function porVencer() {
+  const caja = $('stVencen');
+  if (!CUENTAS.some(c => c.estado === 'libre')) { caja.hidden = true; return; }
+
+  const lotes = lotesPorFecha();
+  const hay   = lotes.filter(l => tramoDe(l.dias));
+  caja.hidden = false;
+  caja.innerHTML = `
+    <h3>Cuentas por vencer</h3>
+    <p class="sub">Sin vender y con pocos días, para que las quites a tiempo. Si no les pusiste fecha al
+       cargarlas, se cuentan los días del plan desde ese día. Las que van a correo de cliente avisan
+       solo si tienen fecha.</p>
+    ${hay.length ? TRAMOS.map(t => {
+      const suyos = hay.filter(l => tramoDe(l.dias) === t);
+      return suyos.length ? `<h4 class="st-tramo">${t.titulo}${t.nota ? ` <small>· ${t.nota}</small>` : ''}</h4>${suyos.map(l => filaPorVencer(l, t)).join('')}` : '';
+    }).join('')
+    : `<div class="bien">✓ Ninguna cuenta vence en los próximos 10 días.${lotes.length
+        ? ` La primera es ${escapar(nombreDe(lotes[0].id))}: ${cuandoVence(lotes[0].dias)}.` : ''}</div>`}`;
+}
+
+function filaPorVencer({ clave, id, f, dias, cuentas }, tramo) {
+  const nombre  = escapar(nombreDe(id));
+  const apagado = PRODUCTOS.find(p => p.id === id)?.activo === false;
+  const n       = cuentas.length;
+
+  if (quitando === clave) {
+    const quedan = CUENTAS.filter(c => c.producto_id === id && c.estado === 'libre').length - n;
+    const vence  = cuandoVence(dias, n);
+    return `
+      <div class="st-sug pregunta">
+        <span class="nom">¿Borrar ${n === 1 ? 'la cuenta' : `las ${n} cuentas`} de ${nombre}?
+          <small>${vence[0].toUpperCase()}${vence.slice(1)}. No se puede deshacer.${
+            quedan ? ` ${quedan === 1 ? 'La otra se queda' : `Las otras ${quedan} se quedan`}.` : ''}</small></span>
+        <button type="button" class="st-mini seguro" data-quitar-si="${clave}">Sí, borrar${n === 1 ? '' : ` ${n}`}</button>
+        <button type="button" class="st-mini" data-quitar-no>Volver</button>
+      </div>`;
+  }
+
+  return `
+      <div class="st-sug">
+        <span class="nom" title="${nombre}">${nombre}${apagado ? ' <small>· apagado, no se vende</small>' : ''}</span>
+        <span class="vendidas">${n} cuenta${n === 1 ? '' : 's'}, hasta el ${fechaCorta(f)}</span>
+        <span class="st-pill ${tramo.clase}">${cuandoVence(dias, n)}</span>
+        <span class="st-botones">
+          <button type="button" class="st-mini" data-ver-prod="${id}">Ver</button>
+          <button type="button" class="st-mini" data-quitar="${clave}">Quitar</button>
+        </span>
+      </div>`;
+}
+
+$('stVencen').addEventListener('click', async e => {
+  // Ver: abre ese producto en la lista de abajo, con sus cuentas
+  const ver = e.target.closest('[data-ver-prod]');
+  if (ver) {
+    abierto = ver.dataset.verProd;
+    verDadas = null;
+    $('stBuscar').value = '';
+    listar();
+    $('stLista').querySelector(`[data-prod="${abierto}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const quitar = e.target.closest('[data-quitar]');
+  if (quitar) {
+    quitando = quitar.dataset.quitar;
+    porVencer();
+    $('stVencen').querySelector('[data-quitar-no]')?.focus();
+    return;
+  }
+
+  if (e.target.closest('[data-quitar-no]')) { quitando = null; porVencer(); return; }
+
+  const si = e.target.closest('[data-quitar-si]');
+  if (si && !si.disabled) {
+    si.disabled = true;
+    si.textContent = 'Borrando…';
+    await quitarLote(si.dataset.quitarSi);
+  }
+});
+
+async function quitarLote(clave) {
+  const ids = (lotesPorFecha().find(l => l.clave === clave)?.cuentas || []).map(c => c.id);
+  // Solo las que siguen libres, igual que al anular una: entre que abriste
+  // la lista y tocaste, alguna pudo venderse
+  const { data, error } = await sbAdmin.from('cuentas')
+    .delete().in('id', ids).eq('estado', 'libre').select('id');
+
+  quitando = null;
+  if (error) {
+    aviso(`No se pudieron borrar: ${error.message}`, 'error');
+    porVencer();
+    return;
+  }
+  const n = data.length;
+  if (n === ids.length) aviso(n === 1 ? 'Cuenta borrada del stock' : `${n} cuentas borradas del stock`, 'ok');
+  else aviso(`Se borraron ${n} de ${ids.length}: las demás ya no estaban libres (¿se acaban de vender?)`, 'error');
+  await cargarTodo();
+}
+
+// ------------------------------------------------------------
 // Te conviene cargar
 // ------------------------------------------------------------
 // Casi todos los productos se entregan por WhatsApp porque no tienen
@@ -765,8 +971,7 @@ function sugerencias() {
   if (!VENDIDAS.size) { caja.hidden = true; return; }
 
   const libresDe  = id => CUENTAS.filter(c => c.producto_id === id && c.estado === 'libre').length;
-  const noSeCarga = p => (p.descripcion || '').toLowerCase().includes('correo de cliente')
-                      || p.categoria === 'seguidores' || p.activo === false;
+  const noSeCarga = p => pideCorreo(p) || p.categoria === 'seguidores' || p.activo === false;
 
   const lista = PRODUCTOS
     .filter(p => VENDIDAS.get(p.id) && !noSeCarga(p))
@@ -908,7 +1113,7 @@ $('stSugerir').addEventListener('click', e => {
 // tienen un pedido y un cliente apuntándoles.
 //
 // Borrar no tiene vuelta atrás, así que pide dos toques: el primero pone
-// el botón en rojo y el segundo borra. Si no confirmás, vuelve solo.
+// el botón en oscuro y el segundo borra. Si no confirmás, vuelve solo.
 function pedirAnular(btn) {
   if (btn.disabled) return false;
   if (btn.classList.contains('seguro')) { btn.disabled = true; return true; }
@@ -958,6 +1163,7 @@ function abrirModal(productoId) {
   $('stTexto').value = '';
   $('stVence').value = '';
   rebajaDelProducto();
+  ayudaVence();
   refrescarPrevia();
   $('stFondo').classList.add('abierto');
   $('stTexto').focus();
@@ -969,7 +1175,15 @@ function rebajaDelProducto() {
   $('stRebaja').checked = p?.rebaja_auto === true;
 }
 
-$('stProducto').addEventListener('change', rebajaDelProducto);
+// Sin fecha, el aviso sale de los días del plan: acá se ve cuál sería
+function ayudaVence() {
+  const p = PRODUCTOS.find(x => x.id === $('stProducto').value);
+  $('stVenceAyuda').textContent = !p ? ''
+    : pideCorreo(p) ? 'Si la dejás vacía no hay aviso: este plan se activa en el correo del cliente.'
+    : `Si la dejás vacía, se cuentan los ${diasDelPlan(p)} días del plan desde hoy: hasta el ${fechaEntera(sumarDias(new Date(), diasDelPlan(p)))}.`;
+}
+
+$('stProducto').addEventListener('change', () => { rebajaDelProducto(); ayudaVence(); });
 
 function cerrarModal() { $('stFondo').classList.remove('abierto'); }
 
@@ -1008,7 +1222,7 @@ function interpretar() {
       if (nota)   cred.notas  = nota;
 
       // Una línea sin usuario o sin clave no sirve para entregar nada.
-      // Se muestra en rojo en la previa y no se carga.
+      // Se marca en la previa y no se carga.
       const mala = !usuario || !clave;
 
       return { n, cred, mala, partes: partes.length };

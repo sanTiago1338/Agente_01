@@ -56,9 +56,9 @@ css.textContent = `
     font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
     padding:2px 7px; border-radius:20px;
   }
-  .jg-chip.pop  { background:rgba(154,116,0,.12);  color:var(--dorado); }
+  .jg-chip.pop  { background:rgba(154,116,0,.12);  color:#785a00; }
   .jg-chip.new  { background:rgba(21,128,61,.11);  color:var(--ok); }
-  .jg-chip.off  { background:rgba(219,39,119,.10);  color:var(--error); }
+  .jg-chip.off  { background:rgba(var(--warn-rgb),.15);  color:var(--warn-tinta); }
   .jg-chip.pk   { background:var(--panel-3);              color:var(--gris); }
   .jg-acciones { display:flex; gap:6px; margin-top:auto; }
   .jg-acciones button { flex:1; }
@@ -142,7 +142,7 @@ css.textContent = `
     background:none; border:none; color:var(--gris-dim); cursor:pointer;
     font-size:15px; padding:5px; border-radius:5px;
   }
-  .jg-pk .quitar:hover { color:#fff; background:var(--error); }
+  .jg-pk .quitar:hover { color:#fff; background:var(--borrar); }
   .jg-pk.consulta .precio { opacity:.4; }
   @media (max-width:640px) {
     .jg-pk { grid-template-columns:1fr 1fr 34px; }
@@ -166,7 +166,7 @@ css.textContent = `
   .jg-btn.rojo { background:var(--acento); color:#fff; }
   .jg-btn.gris { background:transparent; color:var(--gris); border-color:var(--borde-2); }
   .jg-btn.gris:hover { color:var(--tinta); background:var(--panel-2); }
-  .jg-btn.borrar { background:var(--error); color:#fff; }
+  .jg-btn.borrar { background:var(--borrar); color:#fff; }
   .jg-btn.chico { padding:7px 13px; font-size:13px; }
 
   .jg-confirmar { padding:22px; text-align:center; }
@@ -370,6 +370,13 @@ onSnapshot(juegosRef,
       </div>`;
   }
 );
+
+// La foto y la unidad de un juego ("Diamantes"): las usa Ventas en la
+// ventana de la recarga
+window.juegoDelPanel = id => {
+  const j = JUEGOS.find(x => x.id === id);
+  return j ? { logo: urlLogo(j.logo, j.nombre), unidad: j.unidad || '' } : null;
+};
 
 function metricas() {
   const paquetes = JUEGOS.reduce((s, j) => s + (j.paquetes?.length || 0), 0);

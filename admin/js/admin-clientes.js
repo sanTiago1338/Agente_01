@@ -46,9 +46,9 @@ let abierto  = null;      // el WhatsApp con el detalle abierto
 
 // Los mismos nombres y colores de estado que Ventas e Inicio
 const ESTADOS = {
-  sin_stock:      { txt: 'Sin stock',  color: '#db2777', bg: '#fdf2f8' },
-  esperando_pago: { txt: 'Esperando',  color: '#b45309', bg: '#fffbeb' },
-  pagado:         { txt: 'Pagado',     color: '#b45309', bg: '#fffbeb' },
+  sin_stock:      { txt: 'Sin stock',  color: 'var(--alerta)', bg: 'var(--alerta-suave)' },
+  esperando_pago: { txt: 'Esperando',  color: 'var(--warn-tinta)', bg: 'var(--warn-suave)' },
+  pagado:         { txt: 'Pagado',     color: 'var(--alerta)', bg: 'var(--alerta-suave)' },
   entregado:      { txt: 'Entregado',  color: '#15803d', bg: '#ecfdf3' },
   vencido:        { txt: 'Vencido',    color: '#6b7280', bg: '#f3f4f6' },
   cancelado:      { txt: 'Cancelado',  color: '#6b7280', bg: '#f3f4f6' }
@@ -88,8 +88,8 @@ css.textContent = `
   .cl-chip.noreg    { background: #f3f4f6; color: #6b7280; }
   .cl-chip.viejo    { background: #f3f4f6; color: #6b7280; font-weight: 600; }
   .cl-chip.activa   { background: #ecfdf3; color: #15803d; }
-  .cl-chip.porvencer{ background: #fffbeb; color: #b45309; }
-  .cl-chip.vencida  { background: #fdf2f8; color: #db2777; }
+  .cl-chip.porvencer{ background: var(--warn-suave); color: var(--warn-tinta); }
+  .cl-chip.vencida  { background: var(--alerta-suave); color: var(--alerta); }
   .cl-chip.ninguna  { background: none; color: var(--tinta-tenue); padding-left: 0; }
 
   .cl-acc { white-space: nowrap; text-align: right; }
@@ -586,7 +586,10 @@ function detalle(c) {
             <thead><tr><th>N°</th><th>Fecha</th><th>Producto</th><th class="cl-der">Precio</th><th>Estado</th><th>Vence</th></tr></thead>
             <tbody>
               ${peds.map(p => {
-                const e = ESTADOS[p.estado] || { txt: p.estado, color: '#6b7280', bg: '#f3f4f6' };
+                // Una recarga de juego ("… [ID: 123]") pagada y sin hacer no es "sin stock"
+                const recarga = / \[(ID|Correo): /.test(p.producto);
+                const e = ESTADOS[recarga && p.estado === 'sin_stock' ? 'pagado' : p.estado]
+                       || { txt: p.estado, color: '#6b7280', bg: '#f3f4f6' };
                 return `<tr>
                   <td class="cl-num">#${p.numero}</td>
                   <td class="cl-num">${fecha(p.fecha)}</td>

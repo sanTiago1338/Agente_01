@@ -39,7 +39,7 @@ const ICO = {
 // ============================================================
 const css = document.createElement('style');
 css.textContent = `
-  .mt-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 90px; }
+  .mt-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .mt-caja {
     background: var(--capa-tarjeta); -webkit-backdrop-filter: var(--capa-blur); backdrop-filter: var(--capa-blur);
     border: 1px solid var(--capa-canto); border-radius: var(--radio); box-shadow: var(--sombra);
@@ -90,7 +90,7 @@ css.textContent = `
   .mt-ban-cab .mt-mini { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
                          border: 1px solid var(--separador-2); background: #fff; color: var(--tinta-media); cursor: pointer; }
   .mt-ban-cab .mt-mini:disabled { opacity: .35; cursor: default; }
-  .mt-ban-cab .mt-mini.peligro { color: var(--error); }
+  .mt-ban-cab .mt-mini.peligro { color: var(--borrar); }
   .mt-banner .mt-campos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mt-color { display: flex; gap: 8px; align-items: center; }
   .mt-color input[type=color] { width: 44px; height: 40px; padding: 2px; border-radius: 10px; border: 1px solid var(--separador-2); background: #fff; }
@@ -103,7 +103,7 @@ css.textContent = `
     border: 1px solid var(--capa-canto); box-shadow: var(--sombra);
   }
   .mt-guardar .mt-estado { flex: 1; min-width: 160px; font-size: 12.5px; color: var(--tinta-suave); }
-  .mt-guardar .mt-estado.cambios { color: var(--marca-texto); font-weight: 700; }
+  .mt-guardar .mt-estado.cambios { color: var(--warn); font-weight: 700; }
 
   @media (max-width: 820px) {
     .mt-guardar { bottom: calc(var(--barra-movil, 68px) + 10px + env(safe-area-inset-bottom)); }

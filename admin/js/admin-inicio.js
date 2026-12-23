@@ -30,12 +30,12 @@ const POCO_STOCK = 2;
 
 // Los mismos colores y nombres de estado que usa Ventas
 const ESTADOS = {
-  sin_stock:      { txt: 'Sin stock',  color: '#db2777', bg: 'rgba(219,39,119,.10)' },
-  esperando_pago: { txt: 'Esperando',  color: '#b45309', bg: 'rgba(180,83,9,.10)' },
-  pagado:         { txt: 'Pagado',     color: '#b45309', bg: 'rgba(180,83,9,.10)' },
+  sin_stock:      { txt: 'Sin stock',  color: 'var(--alerta)', bg: 'rgba(var(--alerta-rgb),.10)' },
+  esperando_pago: { txt: 'Esperando',  color: 'var(--warn-tinta)', bg: 'rgba(var(--warn-rgb),.15)' },
+  pagado:         { txt: 'Pagado',     color: 'var(--alerta)', bg: 'rgba(var(--alerta-rgb),.10)' },
   entregado:      { txt: 'Entregado',  color: '#15803d', bg: 'rgba(21,128,61,.10)' },
-  vencido:        { txt: 'Vencido',    color: '#767c88', bg: 'rgba(20,22,26,.06)' },
-  cancelado:      { txt: 'Cancelado',  color: '#767c88', bg: 'rgba(20,22,26,.06)' }
+  vencido:        { txt: 'Vencido',    color: '#646b78', bg: 'rgba(20,22,26,.06)' },
+  cancelado:      { txt: 'Cancelado',  color: '#646b78', bg: 'rgba(20,22,26,.06)' }
 };
 
 
@@ -96,9 +96,9 @@ css.textContent = `
      y el texto dicen qué. Nunca el color solo. */
   .ini-cifra.alerta::before {
     content: ''; position: absolute; left: 0; top: 14px; bottom: 14px;
-    width: 3px; border-radius: 0 3px 3px 0; background: var(--warn);
+    width: 3px; border-radius: 0 3px 3px 0; background: rgb(var(--warn-rgb));
   }
-  .ini-cifra.urgente::before { background: var(--error); }
+  .ini-cifra.urgente::before { background: var(--alerta); }
   .ini-ir { position: absolute; top: 14px; right: 14px; color: var(--tinta-tenue); font-size: 15px; }
 
   /* ---- Tarjetas ---- */
@@ -125,7 +125,7 @@ css.textContent = `
   .ini-caja-cab > div { flex: 1; min-width: 0; }
   .ini-link {
     border: none; background: none; padding: 2px 0;
-    font: 700 12.5px var(--letra); color: var(--acento); cursor: pointer; white-space: nowrap;
+    font: 700 12.5px var(--letra); color: var(--acento-oscuro); cursor: pointer; white-space: nowrap;
   }
   .ini-link:hover { text-decoration: underline; }
 
@@ -212,8 +212,8 @@ css.textContent = `
     display: inline-block; padding: 3px 9px; border-radius: 99px;
     font-size: 11.5px; font-weight: 700; white-space: nowrap;
   }
-  .ini-pill.cero { background: rgba(219,39,119,.10); color: #be185d; }
-  .ini-pill.poco { background: rgba(180,83,9,.10);  color: #92400e; }
+  .ini-pill.cero { background: rgba(var(--alerta-rgb),.10); color: var(--alerta); }
+  .ini-pill.poco { background: rgba(var(--warn-rgb),.15);  color: var(--warn-tinta); }
 
   /* Clientes frecuentes: el nombre arriba y los números abajo, en chico.
      Va sola en su fila, a lo ancho (antes compartía con "Te están dejando
@@ -303,7 +303,7 @@ css.textContent = `
   .ini-paso-n { font-size: 18px; font-weight: 800; color: var(--tinta); text-align: right; font-variant-numeric: tabular-nums; }
   .ini-paso-pc { font-size: 12.5px; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
   .ini-paso-pc b { color: var(--tinta); }
-  .ini-paso-pc.peor b { color: #db2777; }
+  .ini-paso-pc.peor b { color: var(--warn); }
   .ini-embudo-nota { margin: 14px 0 0; font-size: 12.5px; color: var(--tinta-suave); }
   .ini-embudo-nota b { color: var(--tinta); }
 
@@ -364,7 +364,7 @@ $('vistaInicio').innerHTML = `
         <span class="ini-ir" aria-hidden="true">→</span>
         <div class="ini-cifra-l">${ICO('stock')} Para entregar a mano</div>
         <div class="ini-cifra-n" id="iniAtender">–</div>
-        <div class="ini-cifra-s">Pagados sin cuenta en stock</div>
+        <div class="ini-cifra-s">Ya pagaron y falta entregar</div>
       </button>
     </div>
 
@@ -499,7 +499,7 @@ async function cargar() {
       // Cinco semanas alcanzan para "hoy", "7 días contra los 7 anteriores",
       // el gráfico de 14 días y lo más vendido del mes.
       sbAdmin.from('pedidos')
-        .select('id, numero, producto_id, producto_nombre, precio, descuento, estado, grupo, cliente_nombre, creado_en, entregado_en')
+        .select('id, numero, producto_id, producto_nombre, precio, descuento, estado, grupo, cliente_nombre, creado_en, entregado_en, juego_id')
         .eq('prueba', false)
         .gte('creado_en', hace35)
         .order('creado_en', { ascending: false })
@@ -686,7 +686,7 @@ function pintarGrafico(pedidos) {
 // 7. STOCK QUE SE ACABA
 // ============================================================
 // Los productos que se están quedando sin stock. La usan la lista del
-// Inicio y el contador rojo de "Stock" en el menú: los dos dicen lo mismo.
+// Inicio y el contador de "Stock" en el menú: los dos dicen lo mismo.
 function conPocoStock(cuentas, productos) {
   const libres = new Map();
   const conStock = new Set();          // productos que alguna vez tuvieron cuentas
@@ -764,7 +764,10 @@ function pintarPedidos(pedidos) {
       <tbody>
         ${ultimos.map(c => {
           const estado = estadoPrincipal(c.lineas);
-          const e = ESTADOS[estado] || { txt: estado, color: '#767c88', bg: 'rgba(20,22,26,.06)' };
+          // Una recarga de juego pagada y sin hacer no es "sin stock"
+          const recarga = c.lineas.every(o => o.juego_id);
+          const e = ESTADOS[recarga && estado === 'sin_stock' ? 'pagado' : estado]
+                 || { txt: estado, color: '#767c88', bg: 'rgba(20,22,26,.06)' };
           const que = nombreDeCompra(c.lineas);
           return `
           <tr>
@@ -959,7 +962,7 @@ setInterval(() => {
   if (!$('vistaInicio').hidden && document.visibilityState === 'visible') cargar();
 }, 60000);
 
-// Contador rojo de Stock: al abrir el panel, cada 2 minutos y cada vez
+// Contador de Stock: al abrir el panel, cada 2 minutos y cada vez
 // que la vista Stock cambia cuentas (carga, anula, entrega a mano).
 contarStock();
 setInterval(() => { if (document.visibilityState === 'visible') contarStock(); }, 120000);

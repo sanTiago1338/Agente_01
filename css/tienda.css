@@ -2193,35 +2193,56 @@
     }
 
 
-    /* ===== "VER MÁS" ===== (debajo de las tarjetas) */
-    .mas-tarjetas {
+    /* ===== NÚMEROS DE PÁGINA ===== (js/tienda.js, renderPagination)
+       La página en la que estás es de vidrio rosa: css/vidrio.css. */
+    .pagination {
       display: flex;
-      flex-direction: column;
+      justify-content: center;
       align-items: center;
-      gap: 0.45rem;
-      padding: 1.1rem 1rem 0.4rem;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 1.1rem 1rem .4rem;
     }
-    /* Ya se ven todas: que tampoco quede el hueco */
-    .mas-tarjetas:empty { padding: 0; }
-    .mas-tarjetas small { font-size: .78rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
-    .ver-mas {
-      min-height: 48px;
-      padding: 0 1.9rem;
-      border-radius: 999px;
+    /* Con una sola página no hay botones: que tampoco quede el hueco */
+    .pagination:empty { padding: 0; }
+    .page-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* 10vw: el renglón más largo (ocho y los puntos) entra en un
+         celular de 320 */
+      width: clamp(32px, 10vw, 42px);
+      height: clamp(32px, 10vw, 42px);
+      padding: 0;
+      border-radius: 13px;
       background: var(--vidrio);
       -webkit-backdrop-filter: var(--vidrio-blur);
       backdrop-filter: var(--vidrio-blur);
       border: 1px solid var(--vidrio-borde);
       box-shadow: 0 2px 10px rgba(20,22,26,.06), 0 0 0 .5px rgba(20,22,26,.07), var(--vidrio-brillo);
-      color: var(--marca-texto);
-      font: inherit;
+      color: var(--texto-dim);
+      font-family: 'Outfit', sans-serif;
       font-size: .95rem;
-      font-weight: 800;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: transform .18s ease;
+      transition: all .2s;
     }
-    .ver-mas:active { transform: scale(.98); }
-    .ver-mas:focus-visible { outline: 2px solid var(--marca); outline-offset: 3px; }
+    /* El dedo tiene un poco más de lugar que lo que se ve */
+    .page-btn::before { content: ''; position: absolute; inset: -7px -2px; }
+    .page-btn:active { transform: scale(.94); }
+    .page-btn:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+    .page-mas { width: 16px; text-align: center; color: var(--texto-dim); }
+    .pagination small {
+      flex-basis: 100%;
+      margin-top: .5rem;
+      text-align: center;
+      font-size: .82rem;
+      color: var(--tinta-suave);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (min-width: 600px) { .pagination { gap: 7px; } }
 
     /* ===== PIE DE PÁGINA =====
        Una tarjeta de vidrio que flota, compacta: cuatro columnas en
@@ -2616,7 +2637,7 @@
     .page-header,
     .cat-tabs-wrap,
     .sub-pills,
-    .mas-tarjetas  { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .pagination    { padding-left: 0.5rem; padding-right: 0.5rem; }
     .ofertas-section { padding-left: 0.25rem; padding-right: 0.25rem; }
     .products-grid { padding: 0 0.5rem; gap: 0.5rem; }
     /* El pie es una tarjeta con su propio aire adentro (ver PIE DE PÁGINA) */
@@ -3377,7 +3398,7 @@
     @media (min-width: 600px) {
       .fi-barra { margin-left: -2rem; margin-right: -2rem; padding-left: 2rem; padding-right: 2rem; }
     }
-    @media (prefers-reduced-motion: reduce) { .fi-barra, .ver-mas { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .fi-barra, .page-btn { transition: none; } }
     .fi-comprar .cr-cant { flex: none; }
     .fi-comprar .cr-cant button { height: 100%; min-height: 48px; }
     .fi-comprar .plan-comprar { flex: 1; min-height: 50px; font-size: .95rem; }

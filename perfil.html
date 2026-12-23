@@ -301,20 +301,20 @@
   .rc-listo p { font-size: .9rem; line-height: 1.55; color: var(--tinta-media); margin: .4rem auto 0; max-width: 26rem; }
 </style>
   <!-- El vidrio común a todas las páginas: va después de los estilos propios -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261223001629">
-  <link rel="stylesheet" href="css/vidrio.css?v=20261223001629">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261223003727">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261223003727">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223001629">
-  <script src="js/barra-vidrio.js?v=20261223001629" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223003727">
+  <script src="js/barra-vidrio.js?v=20261223003727" defer></script>
   <!-- El perfil del cliente: crear perfil, iniciar sesión, la sesión -->
-  <script src="js/usuario.js?v=20261223001629" defer></script>
+  <script src="js/usuario.js?v=20261223003727" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261223001629"></script>
-  <script src="js/temporada.js?v=20261223001629"></script>
+  <script src="js/config-tienda.js?v=20261223003727"></script>
+  <script src="js/temporada.js?v=20261223003727"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261223001629"></script>
+  <script src="js/tenido.js?v=20261223003727"></script>
 </head>
 <body>
 
@@ -329,7 +329,7 @@
 <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
      La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
      tiene que estar antes de que arranquen los demás scripts. -->
-<script src="js/barra-abajo.js?v=20261223001629" data-activa="perfil"></script>
+<script src="js/barra-abajo.js?v=20261223003727" data-activa="perfil"></script>
 
 <script type="module">
 import { misCompras, traerComprasDelPerfil } from './js/historial.js';
@@ -883,6 +883,6 @@ document.addEventListener('perfil-cambiado', () => {
 cargar();
 </script>
 
-<script src="bg-burbujas.js?v=20261223001629" defer></script>
+<script src="bg-burbujas.js?v=20261223003727" defer></script>
 </body>
 </html>

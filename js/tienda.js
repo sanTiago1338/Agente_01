@@ -215,6 +215,8 @@
     window.addEventListener('resize', () => {
       const n = itemsPorPagina();
       if (n === porPaginaActual) return;
+      // En la página donde quedan las plataformas que estaba mirando
+      currentPage = Math.floor((currentPage - 1) * porPaginaActual / n) + 1;
       porPaginaActual = n;
       if (catalogoCargado) renderProducts();
     });
@@ -952,9 +954,9 @@
       const total = grupos.length;
       const porPagina = itemsPorPagina();
       porPaginaActual = porPagina;
-      // currentPage son las tandas que ya se ven ("Ver más" suma una)
-      currentPage = Math.max(1, Math.min(currentPage, Math.ceil(total / porPagina)));
-      const aLaVista = grupos.slice(0, currentPage * porPagina);
+      const paginas = Math.ceil(total / porPagina);
+      currentPage = Math.max(1, Math.min(currentPage, paginas));
+      const aLaVista = grupos.slice((currentPage - 1) * porPagina, currentPage * porPagina);
 
       const grid = document.getElementById('5');
 
@@ -963,17 +965,17 @@
           <div style="font-size:2.2rem; margin-bottom:.75rem; color:var(--tinta-tenue);">${icono('lupa')}</div>
           <div style="font-weight:900; color:var(--tinta); margin-bottom:.4rem;">Sin resultados</div>
           <div style="font-size:.9rem; color:var(--tinta-suave);">
-            ${currentSearch ? `No encontramos nada para «${currentSearch}»`
+            ${currentSearch ? `No encontramos nada para «${escaparHtml(currentSearch.trim())}»`
               : currentFormato !== 'all' ? `No hay planes de «${ETIQUETAS_FORMATO[currentFormato]}» acá`
               : 'No hay productos en esta categoría'}
           </div>
         </div>`;
-        pintarVerMas(0, 0);
+        renderPagination(0, 0);
         return;
       }
 
       grid.innerHTML = aLaVista.map(tarjetaPlataforma).join('');
-      pintarVerMas(aLaVista.length, total);
+      renderPagination(paginas, total);
     }
 
     function tarjetaPlataforma(g) {
@@ -1767,27 +1769,46 @@
     }
 
 
-    // "Ver más" suma otra tanda abajo, sin mover la página. Antes eran
-    // números (13 páginas en el celular) y cada toque volvía arriba de todo:
-    // había que pasar otra vez los banners y las ofertas para seguir mirando.
-    function pintarVerMas(vistas, total) {
-      document.getElementById('6').innerHTML = vistas >= total ? '' : `
-        <button type="button" class="ver-mas" onclick="verMas(event)">Ver más plataformas</button>
-        <small>${vistas} de ${total}</small>`;
+    // Los números de página. Se ven la primera, la última y la que se está
+    // mirando con sus vecinas: entran en un renglón hasta en el celular más
+    // angosto (antes ahí se partían en dos).
+    function renderPagination(paginas, total) {
+      const pag = document.getElementById('6');
+      if (paginas <= 1) { pag.innerHTML = ''; return; }
+      const boton = (n, texto, nombre) =>
+        `<button type="button" class="page-btn${texto === currentPage ? ' active" aria-current="page' : ''}"
+                 aria-label="${nombre}" onclick="goPage(${n}, event)">${texto}</button>`;
+
+      const desde = Math.max(1, Math.min(currentPage - 1, paginas - 2));
+      const van = [...new Set([1, desde, desde + 1, desde + 2, paginas])].filter(n => n <= paginas);
+      let html = currentPage > 1 ? boton(currentPage - 1, '‹', 'Página anterior') : '';
+      van.forEach((n, i) => {
+        const salto = i ? n - van[i - 1] : 1;
+        if (salto === 2) html += boton(n - 1, n - 1, `Página ${n - 1}`);   // "…" por un solo número, no
+        if (salto > 2)   html += '<span class="page-mas" aria-hidden="true">…</span>';
+        html += boton(n, n, `Página ${n}`);
+      });
+      if (currentPage < paginas) html += boton(currentPage + 1, '›', 'Página siguiente');
+
+      pag.innerHTML = `${html}<small>Página ${currentPage} de ${paginas} · ${total} plataformas</small>`;
     }
 
-    function verMas(e) {
-      const grid = document.getElementById('5');
-      const vistas = currentPage * porPaginaActual;
-      currentPage++;
-      // Solo las nuevas: las que ya están no se vuelven a dibujar
-      const nuevas = PLATAFORMAS_VISIBLES.slice(vistas, currentPage * porPaginaActual);
-      grid.insertAdjacentHTML('beforeend', nuevas.map(tarjetaPlataforma).join(''));
-      pintarVerMas(vistas + nuevas.length, PLATAFORMAS_VISIBLES.length);
-      // Con teclado (un clic sin puntero: detail 0) se sigue desde la primera
-      // nueva. Con el dedo o el mouse no: en iPhone le quedaba un aro marcado.
-      const primera = grid.children[vistas];
-      if (primera && e.detail === 0) primera.focus({ preventScroll: true });
+    // Lleva al comienzo de las plataformas, no arriba de todo: ahí había que
+    // volver a pasar los banners y las ofertas para seguir mirando.
+    function goPage(n, e) {
+      currentPage = n;
+      renderProducts();
+      const menu = document.querySelector('.nav-principal');
+      const lista = document.querySelector('.page-header');
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: lista.getBoundingClientRect().top + window.scrollY - (menu ? menu.offsetHeight : 0) - 20,
+        behavior: quieto ? 'auto' : 'smooth'
+      });
+      // Con el teclado (un clic sin puntero: detail 0) se sigue desde la
+      // primera tarjeta. Con el dedo no: en iPhone quedaba un aro marcado.
+      const primera = document.querySelector('.plat-card');
+      if (primera && e && e.detail === 0) primera.focus({ preventScroll: true });
     }
 
     // ==========================================================

@@ -1149,9 +1149,12 @@ async function anularCuenta(id) {
 // 7. EL MODAL DE CARGA
 // ============================================================
 function llenarSelectorProductos() {
+  // Si estás cargando cuentas mientras se actualiza, no te cambia el producto
+  const elegido = $('stProducto').value;
   $('stProducto').innerHTML = PRODUCTOS
     .map(p => `<option value="${p.id}">${escapar(p.nombre)}</option>`)
     .join('');
+  if (PRODUCTOS.some(p => p.id === elegido)) $('stProducto').value = elegido;
 }
 
 function abrirModal(productoId) {
@@ -1317,13 +1320,20 @@ $('stGuardar').addEventListener('click', async () => {
 // ============================================================
 // 8. ARRANQUE
 // ============================================================
-// No se carga nada hasta que abras la pestaña. Son dos consultas que la
-// mayoría de las veces del día no vas a mirar, y el panel abre en
-// Productos.
-let yaCargado = false;
+// Se carga cada vez que entrás, como Ventas y Clientes: así lo vendido y
+// los días que le quedan a cada cuenta están al día. Y si dejaste el panel
+// abierto acá y cambió la fecha, también al volver.
+let diaCargado = '';
+function cargarDeHoy() {
+  diaCargado = new Date().toDateString();
+  quitando = null;
+  cargarTodo();
+}
 document.addEventListener('vista-cambiada', e => {
-  if (e.detail.vista !== 'stock') return;
-  if (!yaCargado) { yaCargado = true; cargarTodo(); }
+  if (e.detail.vista === 'stock') cargarDeHoy();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !$('vistaStock').hidden && diaCargado !== new Date().toDateString()) cargarDeHoy();
 });
 
 console.log('%c✓ Stock de cuentas listo', 'color:#22c55e;font-weight:bold');

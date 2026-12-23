@@ -148,7 +148,7 @@ correr de nuevo sin romper nada.
 | `37-recargas-de-juegos.sql` | Las recargas de juegos son pedidos (`crear_pedido_juego`): precio de la base, entran a Ventas, se pagan con QR o saldo, y la entrega es a mano |
 | `38-mi-tienda.sql` | Panel → Mi tienda: WhatsApp, grupo, correo, QR del banco, avisos, banners del inicio, tema, combo y billetera (`config_tienda`, `guardar_config_tienda`) |
 | `39-redes-freno-y-permisos.sql` | Facebook, Instagram y TikTok en Mi tienda; freno contra pedidos falsos en `crear_compra`; los visitantes sin permisos de más sobre las tablas |
-| `40-lo-mas-vendido.sql` | El puesto de cada producto entre los más vendidos de 60 días (`puesto_ventas`), recalculado cada noche: con eso arranca "Recomendado" en la tienda |
+| `40-lo-mas-vendido.sql` | El puesto de cada producto entre los más vendidos de 60 días (`puesto_ventas`), recalculado cada noche. Hoy la tienda no lo usa: "Recomendado" sigue el orden del panel |
 | `41-aviso-recarga-hecha.sql` | El aviso de Telegram de una recarga pagada con saldo dice "Recarga hecha", que es el botón del panel (antes decía "Listo") |
 | `functions/webhook-pago/` | La puerta para que la pasarela confirme sola |
 | `functions/telegram-boton/` | Recibe los toques de los botones de Telegram (solo con la clave y desde tu chat) |

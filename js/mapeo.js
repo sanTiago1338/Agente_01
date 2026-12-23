@@ -136,10 +136,6 @@ export function filaAProducto(fila) {
 
   p.fechaCreacion      = aFecha(fila.fecha_creacion);
   p.fechaActualizacion = aFecha(fila.fecha_actualizacion);
-  // Su puesto entre los más vendidos (1 = el que más). Lo escribe solo la
-  // base, cada noche (supabase/40-lo-mas-vendido.sql): por eso va acá y no
-  // en CAMPOS_PRODUCTO, así el panel nunca lo manda al guardar.
-  p.puestoVentas = fila.puesto_ventas ?? null;
   return p;
 }
 

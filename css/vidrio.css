@@ -180,7 +180,8 @@ body::before {
 .ck-pagar, .ck-pagar:hover,
 .btn-primary, .btn-primary:hover,
 .btn-tienda,
-.hero-cta, .hero-cta:hover {
+.hero-cta, .hero-cta:hover,
+.page-btn:hover, .page-btn.active {
   position: relative;
   isolation: isolate;
   background: var(--vidrio-reflejo),
@@ -205,7 +206,8 @@ body::before {
 .plan-comprar:not(:disabled)::after,
 .ck-pagar:not(:disabled)::after,
 .btn-primary::after,
-.btn-tienda::after {
+.btn-tienda::after,
+.page-btn.active::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -266,7 +268,8 @@ body::before {
 .plan-comprar, .plan-comprar:hover,
 .ck-pagar, .ck-pagar:hover,
 .btn-primary, .btn-primary:hover,
-.btn-tienda {
+.btn-tienda,
+.page-btn.active {
   background: var(--vidrio-rosa);
   border-color: rgba(255,255,255,.7);
   color: var(--marca-tinta, #500724);
@@ -633,7 +636,7 @@ html:not(.tenido) .header-logo { text-shadow: none; }
   backdrop-filter: none !important;
 }
 @media (pointer: coarse) {
-  .hero-tag, .hero-cta, .hero-arrow, .hero-dots, .ver-mas,
+  .hero-tag, .hero-cta, .hero-arrow, .hero-dots, .page-btn,
   .banner-top, .promo-banner, .promo-wa, .search-input-wrap, .cat-tabs, .sub-pill,
   .badge-check, .badge-nuevo, .badge-promo,
   .etiqueta-vidrio-desc, .etiqueta-vidrio-agotado, .etiqueta-vidrio-oro,

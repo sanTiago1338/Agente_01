@@ -72,6 +72,7 @@
         suscripcion: p.suscripcion  || '',
         soldOut:     p.activo    === false,
         destacado:   p.destacado === true,
+        puesto:      p.puestoVentas || 0,        // 1 = lo que más se vende; 0 = no está entre los primeros
         oferta:      p.oferta    === true,
         // Hay una cuenta comprada esperando: se entrega en el momento de
         // pagar, sin que vos tengas que hacer nada.

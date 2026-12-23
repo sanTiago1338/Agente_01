@@ -287,7 +287,9 @@
     '  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);',
     '  border:1px solid rgba(255,255,255,.9);',
     '  box-shadow:0 10px 30px rgba(20,22,26,.14),0 0 0 .5px rgba(20,22,26,.08),inset 0 1px 0 #fff;',
-    '  animation:tu-aviso .25s ease-out}',
+    '  animation:tu-aviso .25s ease-out;pointer-events:none}',
+    /* Con la ventana de pagar abierta va arriba: abajo tapaba el total y el botón */
+    '.tu-aviso.arriba{bottom:auto;top:calc(12px + env(safe-area-inset-top))}',
     /* El puntito verde del botón Usuario: ya se registró */
     '.usuario-punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;',
     '  box-shadow:0 0 0 2px #fff;vertical-align:middle;margin-left:5px}',
@@ -618,7 +620,7 @@
   function avisar(texto) {
     ponerEstilos();
     var el = document.createElement('div');
-    el.className = 'tu-aviso';
+    el.className = 'tu-aviso' + (document.querySelector('.modal-overlay.open,.modal-overlay.show') ? ' arriba' : '');
     el.setAttribute('role', 'status');
     el.textContent = texto;
     document.body.appendChild(el);

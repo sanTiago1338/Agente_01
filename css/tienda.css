@@ -379,6 +379,10 @@
     .cr-listo-accesos { width: 100%; margin-top: .3rem; }
     .cr-listo-botones { display: grid; gap: .4rem; width: 100%; max-width: 360px; margin-top: .4rem; }
     .cr-listo-botones .ck-pagar { display: block; text-decoration: none; text-align: center; }
+    /* La ventana es vidrio: con algo oscuro detrás, estas letras en gris no
+       se leían (como en el pie del carrito, más abajo) */
+    .cr-listo-txt, .cr-listo .cr-atras, .cr-listo .pp-accesos-cab small { color: var(--tinta); }
+    .cr-listo .cr-atras:hover { color: var(--marca-texto); }
     #crAvisoPagar.error { color: var(--error, #dc2626); font-weight: 600; }
     #crAvisoPagar.error a { color: inherit; text-decoration: underline; }
     .cr-metodo-nombre { font-weight: 800; font-size: 0.92rem; color: var(--tinta); }
@@ -2081,7 +2085,7 @@
         padding: 1rem 0 calc(1rem + env(safe-area-inset-bottom));
       }
       .cr-acciones { display: contents; }
-      .cr-atras { grid-area: atras; justify-self: start; }
+      .cr-pie .cr-atras { grid-area: atras; justify-self: start; }
       .cr-pie .cr-total {
         grid-area: total;
         margin: 0;

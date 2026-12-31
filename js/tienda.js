@@ -50,6 +50,7 @@
       renderSubfiltros();
       renderProducts();
       actualizarFotosDePlataforma();   // banners con la foto de su plataforma, y las Ofertas
+      volverALaAltura();
       if (guardado) return;
       // El carrito se rearma con los precios frescos que acaban de llegar.
       reconstruirCarrito();
@@ -4117,6 +4118,54 @@
 
       start();
     })();
+
+    // ==========================================================
+    // CUANDO SE ACTUALIZA SOLA, QUE NO SE NOTE (js/al-dia.js)
+    // ==========================================================
+    // La pestaña que quedó abierta se recarga para traer lo nuevo y vuelve
+    // a donde estaba: la misma página, categoría, búsqueda, filtro y orden,
+    // y a la misma altura. La ventana abierta (un plan, el carrito) la
+    // repone restaurarPantalla, que sigue al historial; de acá sale cuántos
+    // quería llevar. Va antes de dibujar el catálogo. Si el cliente recarga
+    // a mano, empieza de cero como siempre.
+    const LLAVE_VISTA = 'tiago-vista';
+    document.addEventListener('al-dia-antes', () => {
+      try {
+        sessionStorage.setItem(LLAVE_VISTA, JSON.stringify({
+          t: Date.now(), cat: currentCat, sub: currentSub, formato: currentFormato, busca: currentSearch,
+          orden: document.getElementById('4').value, pagina: currentPage, y: Math.round(window.scrollY),
+          ficha: fichaId, cantidad: fichaCantidad, vino: fichaDesde
+        }));
+      } catch (e) { /* sin almacenamiento: arranca desde el principio */ }
+    });
+
+    let alturaDeAntes = 0;
+    (function volverDondeEstaba() {
+      try {
+        const v = JSON.parse(sessionStorage.getItem(LLAVE_VISTA) || 'null');
+        sessionStorage.removeItem(LLAVE_VISTA);
+        if (!v || !(Date.now() - v.t < 60000)) return;
+        currentCat     = String(v.cat || 'all');
+        currentSub     = String(v.sub || 'all');
+        currentFormato = ETIQUETAS_FORMATO[v.formato] ? v.formato : 'all';
+        currentSearch  = String(v.busca || '');
+        currentPage    = Math.max(1, Number(v.pagina) || 1);
+        alturaDeAntes  = Math.max(0, Number(v.y) || 0);
+        fichaId        = v.ficha ?? null;
+        fichaCantidad  = Math.max(1, Number(v.cantidad) || 1);
+        fichaDesde     = v.vino ?? null;
+        document.getElementById('2').value = currentSearch;
+        const orden = document.getElementById('4');
+        if ([...orden.options].some(o => o.value === v.orden)) orden.value = v.orden;
+        pintarFormato();
+      } catch (e) { /* nada guardado: desde el principio */ }
+    })();
+    // Con las tarjetas ya dibujadas. El que ya deslizó se queda donde está.
+    function volverALaAltura() {
+      const y = alturaDeAntes;
+      alturaDeAntes = 0;
+      if (y && window.scrollY < 10) window.scrollTo(0, y);
+    }
 
     // ==========================================================
     // EL ÚLTIMO CATÁLOGO, AL INSTANTE

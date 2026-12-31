@@ -596,6 +596,9 @@ async function guardar() {
   aviso('✓ Guardado: la tienda ya lo muestra', 'ok');
 }
 
+// Con cambios sin guardar, el panel no se recarga solo (js/al-dia.js)
+(window.tiagoOcupado = window.tiagoOcupado || []).push(() => cambios);
+
 // Si salís con cambios sin guardar, te avisa
 window.addEventListener('beforeunload', e => {
   if (cambios) { e.preventDefault(); e.returnValue = ''; }

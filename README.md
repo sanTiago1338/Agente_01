@@ -48,6 +48,12 @@ esto un cliente podía recibir la página nueva con el script viejo (y
 romperse). Con la versión nueva, el navegador baja los archivos en el
 momento.
 
+Con ese mismo número se ponen al día las pestañas que ya estaban abiertas
+(`js/al-dia.js`): al volver a la pestaña mira si cambió, baja lo nuevo y se
+recarga sola en la misma pantalla. Si la persona está en medio de algo
+(pagando, escribiendo, con cambios sin guardar en el panel) no la toca. Por
+eso hay que correrlo siempre, aunque el cambio sea chico.
+
 ---
 
 ## Qué hay en cada lado
@@ -100,6 +106,7 @@ deja guardar.
 | `js/modo-prueba.js` | El modo prueba de la tienda (lo abre "Probar la tienda" del panel, `admin/js/admin-prueba.js`) |
 | `js/usuario.js` | El perfil del cliente: la ventana de **Crear perfil** (usuario, contraseña y WhatsApp) e **Iniciar sesión** (usuario y contraseña), la sesión guardada en el navegador y los botones "Perfil" (punto verde si entró). Sale al agregar algo al carrito y es obligatoria al tocar Pagar |
 | `js/pagar-con-saldo.js` | "Pagar con mi saldo" arriba del QR: con saldo, la compra se paga con un toque y se entrega al instante |
+| `js/al-dia.js` | Las pestañas abiertas (la tienda y el panel) se ponen al día solas cuando se publica algo, sin molestar al que está en medio de una compra o escribiendo |
 | `js/barra-abajo.js`, `css/barra-abajo.css` | La barra de abajo, igual en todas las páginas (Plataformas · Juegos · Historial · Carro · Usuario). En el celular, la burbuja de WhatsApp y el botón del vidrio se corren al bajar y vuelven al subir |
 
 ### La base

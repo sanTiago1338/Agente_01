@@ -11,6 +11,9 @@
 # funcion que el script viejo no tiene). Con el ?v= nuevo, para el
 # navegador es otro archivo y lo baja en el momento.
 #
+# Con ese numero, ademas, las pestanas que ya estaban abiertas se dan
+# cuenta de que hay algo nuevo y se ponen al dia solas (js/al-dia.js).
+#
 # Solo toca lo que cargan las paginas directamente. Los modulos que esos
 # importan adentro (supabase-config.js, admin-compras.js...) siguen con
 # los 10 minutos: cambian poco.

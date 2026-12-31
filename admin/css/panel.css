@@ -1161,6 +1161,15 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 .aviso.error { border-left-color: var(--error); }
 @keyframes entrar { from { opacity: 0; transform: translateY(8px); } }
 
+/* ---- "Hay una versión nueva" (js/al-dia.js) ----
+   La píldora de vidrio de css/vidrio.css, con los colores del panel.
+   Debajo de la barra (40), del menú y de las ventanas. */
+.al-dia { z-index: 39; }
+.al-dia-ico { background: var(--acento-pastilla); color: var(--acento-oscuro); }
+.al-dia-si { background: var(--acento-boton); border-color: transparent; box-shadow: var(--canto-color); color: #fff; }
+.al-dia-si:hover { background: var(--acento-boton-2); }
+@media (min-width: 900px) { .al-dia { left: calc(50% + var(--menu-ancho) / 2); } }   /* al medio de lo que queda al lado del menú */
+
 /* ---- Íconos de línea dentro de textos ---- */
 .emo svg, .lupa svg, .icono svg, .btn-icono svg, .desc-lapiz svg {
   display: inline-block;

@@ -479,6 +479,85 @@ body .wa-bubble svg { filter: drop-shadow(0 1px 1px rgba(0,60,30,.3)); }
 }
 
 /* ============================================================
+   "HAY UNA VERSIÓN NUEVA" (js/al-dia.js)
+   ============================================================
+   Una píldora chica de vidrio, arriba al medio, justo debajo del menú
+   (la altura la pone js/al-dia.js). Sale solo si la persona está usando la
+   página; si no, se actualiza sola. Nunca con una ventana abierta: al que
+   está comprando no le aparece. En el panel, sus colores están en
+   admin/css/panel.css. */
+.al-dia {
+  position: fixed;
+  left: 50%;
+  z-index: 89;                      /* debajo del menú (90) y de las ventanas (200) */
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: .38rem .35rem .38rem .45rem;
+  border-radius: 999px;
+  background: var(--vidrio-flota);
+  -webkit-backdrop-filter: var(--vidrio-flota-blur);
+  backdrop-filter: var(--vidrio-flota-blur);
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: var(--vidrio-flota-sombra);
+  color: var(--tinta, #14161a);
+  line-height: 1.25;
+  text-align: left;
+  transform: translate(-50%, -16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .35s cubic-bezier(.3,.7,.4,1.2), opacity .25s ease;
+}
+.al-dia.visible { transform: translateX(-50%); opacity: 1; pointer-events: auto; }
+.al-dia-ico {
+  flex: none;
+  width: 32px; height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--vidrio-rosado);
+  box-shadow: var(--vidrio-etiqueta-canto);
+  color: var(--marca-texto, #be185d);
+}
+.al-dia-ico svg { width: 17px; height: 17px; display: block; }
+.al-dia-txt { min-width: 0; }
+.al-dia-txt b { display: block; font-size: .84rem; font-weight: 800; }
+.al-dia-txt small { display: block; font-size: .72rem; color: var(--tinta-media, #3d424b); }
+.al-dia-si {
+  flex: none;
+  min-height: 34px;
+  padding: 0 .9rem;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 999px;
+  background: var(--vidrio-rosa);
+  box-shadow: var(--vidrio-rosa-canto), 0 4px 12px rgba(var(--marca-rgb, 236,72,153),.22);
+  color: var(--marca-tinta, #500724);
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.al-dia-no {
+  flex: none;
+  width: 32px; height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta-media, #3d424b);
+  font: inherit;
+  font-size: .95rem;
+  cursor: pointer;
+}
+.al-dia-si:active, .al-dia-no:active { transform: scale(.96); }
+.al-dia-si:focus-visible, .al-dia-no:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+@media (max-width: 359px) { .al-dia-txt small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .al-dia { transition: opacity .2s ease; transform: translateX(-50%); } }
+
+
+/* ============================================================
    TRANSPARENTE O TEÑIDO: EL CONTROL (js/tenido.js)
    ============================================================
    El ajuste de Liquid Glass del iPhone, parado: abajo Transparente,

@@ -150,6 +150,7 @@ correr de nuevo sin romper nada.
 | `39-redes-freno-y-permisos.sql` | Facebook, Instagram y TikTok en Mi tienda; freno contra pedidos falsos en `crear_compra`; los visitantes sin permisos de más sobre las tablas |
 | `40-lo-mas-vendido.sql` | El puesto de cada producto entre los más vendidos de 60 días (`puesto_ventas`), recalculado cada noche: con eso arranca "Recomendado" en la tienda |
 | `41-aviso-recarga-hecha.sql` | El aviso de Telegram de una recarga pagada con saldo dice "Recarga hecha", que es el botón del panel (antes decía "Listo") |
+| `42-un-solo-pedido.sql` | Un solo pedido por compra (`crear_compra_una_vez`: si el perfil ya tiene uno igual sin pagar, sigue con ese) y un solo aviso de Telegram por venta con saldo, "entregado · pagado con saldo" |
 | `functions/webhook-pago/` | La puerta para que la pasarela confirme sola |
 | `functions/telegram-boton/` | Recibe los toques de los botones de Telegram (solo con la clave y desde tu chat) |
 

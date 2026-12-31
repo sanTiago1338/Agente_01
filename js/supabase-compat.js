@@ -120,7 +120,7 @@ function aErrorClaro(error, quePasaba) {
     mensaje = 'Uno de los valores tiene el tipo equivocado (por ejemplo, texto donde va un número).';
   } else if (texto.includes('jwt') || texto.includes('expired')) {
     mensaje = 'Se venció tu sesión. Recargá la página y volvé a entrar.';
-  } else if (texto.includes('failed to fetch') || texto.includes('network')) {
+  } else if (/failed to fetch|load failed|network/.test(texto)) {
     mensaje = 'Sin conexión con Supabase. Revisá tu internet.';
   } else {
     mensaje = error?.message || 'Error desconocido';

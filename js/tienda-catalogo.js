@@ -184,11 +184,15 @@
 
     // ---------- COBRO: TIPO DE CAMBIO Y BINANCE ----------
     // Cuántos Bs vale 1 USDT y si ya cargaste tu QR de Binance (Ventas →
-    // Cobros en el panel). Sin eso la tienda queda solo en Bs, como antes.
-    sb.rpc('datos_de_cobro').then(({ data, error }) => {
-      if (error || !data || !window.__aplicarCobro) return;
-      window.__aplicarCobro(data);
-    }).catch(() => { /* sin datos: solo Bs */ });
+    // Cobros en el panel). Sin eso la tienda queda solo en Bs. Si falla
+    // internet insiste: si no, Binance no aparecía en toda la visita.
+    (async () => {
+      for (const antes of [0, 2000, 8000]) {
+        await new Promise(listo => setTimeout(listo, antes));
+        const { data } = await sb.rpc('datos_de_cobro').then(r => r, () => ({}));
+        if (data) { if (window.__aplicarCobro) window.__aplicarCobro(data); return; }
+      }
+    })();
 
     // ---------- REBAJAS ----------
     // Igual que el stock: llegan aparte y, si hay alguna, se repinta. El

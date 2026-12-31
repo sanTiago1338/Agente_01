@@ -301,20 +301,20 @@
   .rc-listo p { font-size: .9rem; line-height: 1.55; color: var(--tinta-media); margin: .4rem auto 0; max-width: 26rem; }
 </style>
   <!-- El vidrio común a todas las páginas: va después de los estilos propios -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261223084347">
-  <link rel="stylesheet" href="css/vidrio.css?v=20261223084347">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231010153">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231010153">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223084347">
-  <script src="js/barra-vidrio.js?v=20261223084347" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231010153">
+  <script src="js/barra-vidrio.js?v=20261231010153" defer></script>
   <!-- El perfil del cliente: crear perfil, iniciar sesión, la sesión -->
-  <script src="js/usuario.js?v=20261223084347" defer></script>
+  <script src="js/usuario.js?v=20261231010153" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261223084347"></script>
-  <script src="js/temporada.js?v=20261223084347"></script>
+  <script src="js/config-tienda.js?v=20261231010153"></script>
+  <script src="js/temporada.js?v=20261231010153"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261223084347"></script>
+  <script src="js/tenido.js?v=20261231010153"></script>
 </head>
 <body>
 
@@ -329,7 +329,7 @@
 <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
      La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
      tiene que estar antes de que arranquen los demás scripts. -->
-<script src="js/barra-abajo.js?v=20261223084347" data-activa="perfil"></script>
+<script src="js/barra-abajo.js?v=20261231010153" data-activa="perfil"></script>
 
 <script type="module">
 import { misCompras, traerComprasDelPerfil } from './js/historial.js';
@@ -595,9 +595,9 @@ async function datosDeCobro() {
   if (COBRO) return COBRO;
   try {
     const { data } = await sb.rpc('datos_de_cobro');
-    COBRO = data || {};
-  } catch { COBRO = {}; }
-  return COBRO;
+    if (data) COBRO = data;      // si falló no queda anotado: se vuelve a pedir
+  } catch { /* sin conexión */ }
+  return COBRO || {};
 }
 
 // Montos sugeridos y límites: los de Mi tienda (js/config-tienda.js). La
@@ -698,6 +698,16 @@ function abrirRecarga() {
 }
 
 async function pasoQr() {
+  // Los datos de Binance primero: lo de abajo sale todo junto, con lo que
+  // tiene elegido en ese momento
+  const esta = RC;
+  let cobro = {};
+  if (RC.metodo === 'binance' && !COBRO) {
+    $('rcSeguir').disabled = true;
+    cobro = await datosDeCobro();
+    if (RC !== esta || !$('rcSeguir')) return;      // cerró la ventana
+    $('rcSeguir').disabled = false;
+  }
   const m = Math.round(Number(RC.monto) * 100) / 100;
   const REG = reglasBilletera();
   if (!(m >= REG.minimo && m <= REG.maximo)) {
@@ -706,10 +716,12 @@ async function pasoQr() {
     return;
   }
   RC.monto = m;
-  const cobro = await datosDeCobro();
+  if (COBRO) cobro = COBRO;
   const binance = RC.metodo === 'binance';
   if (binance && !cobro.binance_qr) {
-    $('rcError1').textContent = 'El pago por Binance no está disponible ahora: elegí QR Bolivianos.';
+    $('rcError1').textContent = COBRO
+      ? 'El pago por Binance no está disponible ahora: elegí QR Bolivianos.'
+      : 'No pudimos cargar el QR de Binance. Revisá tu internet y tocá Continuar de nuevo.';
     $('rcError1').hidden = false;
     return;
   }
@@ -723,6 +735,7 @@ async function pasoQr() {
   $('rcQr').alt = binance ? 'QR de Binance de Tiago Store' : 'QR de Tiago Store para pagar en Bolivianos';
   $('rcBajar').href = binance ? cobro.binance_qr : qrBs();
   $('rcBajar').setAttribute('download', binance ? 'QR-Binance-Tiago-Store' : 'QR-Tiago-Store.jpg');
+  $('rcError2').hidden = true;
   $('rcPaso1').hidden = true;
   $('rcPaso2').hidden = false;
   hoja.querySelector('.tu-caja').scrollTop = 0;
@@ -797,8 +810,10 @@ async function enviarRecarga() {
     }
     const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
 
-    // 2. La recarga (una sola vez: si falla la subida, se reintenta con la misma)
-    if (!RC.id) {
+    // 2. La recarga (una sola vez: si falla la subida, se reintenta con la
+    // misma, salvo que haya vuelto a cambiar el monto o cómo paga)
+    const elegido = `${RC.monto} ${RC.metodo}`;
+    if (!RC.id || RC.creada !== elegido) {
       const r = await TU.rpc('crear_recarga', {
         p_sesion: sesion, p_monto: RC.monto, p_metodo: RC.metodo, p_referencia: $('rcRef').value.trim()
       });
@@ -808,6 +823,7 @@ async function enviarRecarga() {
       }
       RC.id = r.id;
       RC.numero = r.numero;
+      RC.creada = elegido;
     }
 
     // 3. La foto al bucket privado, en la carpeta de esta recarga
@@ -829,7 +845,10 @@ async function enviarRecarga() {
     $('rcPaso3').hidden = false;
     cargar();
   } catch (err) {
-    error(err.message || 'No se pudo enviar. Probá de nuevo.');
+    // Sin internet el navegador lo dice en inglés
+    error(/fetch|load failed|network/i.test(err.message || '')
+      ? 'Se cortó la conexión. Revisá tu internet y tocá Enviar de nuevo.'
+      : err.message || 'No se pudo enviar. Probá de nuevo.');
   } finally {
     mandando = false;
     if ($('rcEnviar')) { $('rcEnviar').disabled = false; $('rcEnviar').textContent = 'Enviar comprobante'; }
@@ -883,6 +902,6 @@ document.addEventListener('perfil-cambiado', () => {
 cargar();
 </script>
 
-<script src="bg-burbujas.js?v=20261223084347" defer></script>
+<script src="bg-burbujas.js?v=20261231010153" defer></script>
 </body>
 </html>

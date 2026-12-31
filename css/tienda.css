@@ -321,6 +321,7 @@
       cursor: pointer;
       transition: border-color .2s, background .2s, box-shadow .2s, transform .2s;
     }
+    .cr-metodo[hidden] { display: none; }
     .cr-metodo:hover { border-color: rgba(20,22,26,.28); transform: translateY(-1px); }
     .cr-metodo.elegido {
       border-color: var(--marca);
@@ -387,8 +388,24 @@
        se leían (como en el pie del carrito, más abajo) */
     .cr-listo-txt, .cr-listo .cr-atras, .cr-listo .pp-accesos-cab small { color: var(--tinta); }
     .cr-listo .cr-atras:hover { color: var(--marca-texto); }
-    #crAvisoPagar.error { color: var(--error, #dc2626); font-weight: 600; }
+    /* El aviso va sobre el vidrio del pie: en rojo no se leía con algo oscuro
+       detrás. La letra va en tinta, y lo rojo es la marca de adelante. */
+    .cr-pie #crAvisoPagar.error { color: var(--tinta); font-weight: 700; }
+    #crAvisoPagar.error::before {
+      content: "!"; display: inline-block; width: 1.25em; margin-right: .4em;
+      border-radius: 50%; background: var(--error, #dc2626); color: #fff;
+      font-size: .92em; font-weight: 900; line-height: 1.25; text-align: center;
+    }
+    /* Si el texto del botón va en dos renglones, que queden parejos */
+    #crPagarTexto { text-wrap: balance; }
     #crAvisoPagar.error a { color: inherit; text-decoration: underline; }
+    /* "Ya tenés el pedido #N, igual a este": qué hacer. Van en la línea del
+       aviso, así siguen su alineación (al medio, o a la derecha en la compu) */
+    .cr-opciones { display: block; }
+    .cr-opciones a, .cr-opciones button {
+      display: inline-block; margin: 0 .45rem; padding: .5rem 0; border: none; background: none;
+      font: inherit; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer;
+    }
     .cr-metodo-nombre { font-weight: 800; font-size: 0.92rem; color: var(--tinta); }
     .cr-metodo-sub { font-size: 0.7rem; line-height: 1.3; color: var(--tinta-suave); }
     .cr-metodo-monto {
@@ -1618,6 +1635,12 @@
       flex-shrink: 0;
     }
     .ck-cerrar:hover { color: var(--tinta); background: var(--superficie-2); }
+
+    /* Botones chicos: se ven igual, pero la zona que se puede tocar es más
+       grande que el dibujo, para acertarles con el dedo. */
+    .ck-cerrar, .cr-editar, .cr-atras { position: relative; }
+    .ck-cerrar::after, .cr-editar::after { content: ""; position: absolute; inset: -8px; }
+    .cr-atras::after { content: ""; position: absolute; inset: -4px 0; }
 
     .ck-caja {
       border: 1px solid var(--borde);

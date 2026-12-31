@@ -209,9 +209,11 @@
     '.tu-cab{display:flex;align-items:center;gap:.75rem;padding-bottom:1rem;margin-bottom:1.1rem;',
     '  border-bottom:1px solid var(--borde,rgba(20,22,26,.09))}',
     '.tu-cab h3{margin:0;flex:1;font-size:1.05rem;font-weight:900;line-height:1.3;color:var(--tinta,#14161a)}',
-    '.tu-x{flex-shrink:0;padding:.25rem .45rem;border:none;border-radius:8px;background:none;',
+    '.tu-x{position:relative;flex-shrink:0;padding:.25rem .45rem;border:none;border-radius:8px;background:none;',
     '  color:var(--tinta-suave,#4b515c);font-size:1.3rem;line-height:1;cursor:pointer}',
     '.tu-x:hover{color:var(--tinta,#14161a);background:rgba(255,255,255,.55)}',
+    // se ve igual: la zona que se toca es más grande que la ✕
+    '.tu-x::after{content:"";position:absolute;inset:-8px}',
     '.tu-cuerpo{padding:0 .5rem .25rem}',
     /* El ícono, en la lente de vidrio de la tienda (lo activo de las
        pestañas): más clara arriba, con brillo y el borde tornasolado */

@@ -30,7 +30,7 @@
 
 import { sb } from './supabase-base.js';
 import { clavePrueba } from './modo-prueba.js';
-import { ligarCompra } from './historial.js';
+import { ligarCompra, usuarioDelPerfil } from './historial.js';
 
 // Cada cuánto se le pregunta a la base si ya confirmaron el pago.
 // 4 segundos es un equilibrio: más rápido no aporta nada (el pago lo
@@ -93,24 +93,58 @@ export function lineasEntregables(items) {
 // ============================================================
 // 2. CREAR EL PEDIDO
 // ============================================================
+// UN SOLO PEDIDO POR COMPRA (supabase/42-un-solo-pedido.sql)
+//   El que empezaba en el navegador de TikTok y seguía en Chrome, o al que
+//   se le cortaba internet justo al armar el pedido, dejaba dos iguales: el
+//   pagado y otro "para confirmar". Con la sesión del perfil abierta se
+//   pide con crear_compra_una_vez: si ya tiene uno IGUAL esperando el pago,
+//   la base devuelve ese (repetida: true) en vez de armar otro. Por eso
+//   esta se puede volver a pedir si no contestó, y crear_compra no.
+//
+//   Sin sesión, en modo prueba, o si la base todavía no tiene esa función,
+//   crear_compra como siempre.
+async function pedirCompra(datos, { total, otra }) {
+  const prueba = clavePrueba();
+  const tu     = window.tiagoUsuario;
+  const sesion = !prueba && tu && tu.sesion ? tu.sesion() : null;
+
+  if (sesion) {
+    const pedir = () => sb.rpc('crear_compra_una_vez', {
+      p_sesion: sesion, ...datos, p_total: Number(total) || null, p_otra: otra === true
+    });
+    let r = await pedir();
+    // Sin código de error no contestó la base: fue internet. Una vez más.
+    if (r.error && !r.error.code) {
+      await new Promise(listo => setTimeout(listo, 1500));
+      r = await pedir();
+    }
+    // PGRST202: la base no tiene la función · 28000: la sesión ya venció
+    if (!r.error || !['PGRST202', '28000'].includes(r.error.code)) return r;
+  }
+
+  // En modo prueba la compra sale marcada (ver js/modo-prueba.js)
+  return sb.rpc('crear_compra', { ...datos, ...(prueba ? { p_prueba: prueba } : {}) });
+}
+
 /**
- * @param {Object} item     el del carrito, con fid
- * @param {Object} cliente  { nombre, whatsapp, email }
- * @returns {Promise<Object|null>} { token, numero, precio, producto } o null
+ * @param {Array}  lineas   lo que devolvió lineasEntregables()
+ * @param {Object} cliente  { nombre, whatsapp, email, renovar }, más:
+ *   total  lo que está viendo el cliente: uno de antes solo se retoma si
+ *          cuesta lo mismo o menos
+ *   otra   true = quiere otro igual aunque tenga uno sin pagar
+ * @returns {Promise<Object|null>} { token, grupo, total, cuantos, repetida } o null
  */
 export async function crearCompra(lineas, cliente = {}) {
   try {
-    const { data, error } = await sb.rpc('crear_compra', {
+    const { data, error } = await pedirCompra({
       p_items:    lineas,
       p_nombre:   (cliente.nombre   || '').slice(0, 80),
       p_whatsapp: (cliente.whatsapp || '').slice(0, 30),
       p_email:    (cliente.email    || '').slice(0, 120),
       // Pidio que le avisemos antes de que se le venza. La fecha no viaja:
       // la calcula la base, que es la que sabe cuando se le entrego.
-      p_renovar:  cliente.renovar === true,
-      // En modo prueba la compra sale marcada (ver js/modo-prueba.js)
-      ...(clavePrueba() ? { p_prueba: clavePrueba() } : {})
-    });
+      p_renovar:  cliente.renovar === true
+    }, cliente);
 
     if (error) {
       // Errores esperables: un producto que todavía no está en la base, o
@@ -309,15 +343,23 @@ export function seguirPedido(token, onCambio) {
 
 /**
  * Una consulta suelta, sin quedarse preguntando.
+ *
+ * null puede ser "no existe" o "no se pudo preguntar". Donde confundirlos
+ * hace daño (la página de pago armaría otro pedido igual), se le pide que
+ * insista: si falla internet, pregunta de nuevo al segundo, a los dos…
+ *
+ * @param {string} token
+ * @param {number} [insistir] cuántas veces más, si no contesta la base
  * @returns {Promise<Object|null>}
  */
-export async function mirarPedido(token) {
-  try {
-    const { data, error } = await sb.rpc('ver_mi_compra', { p_token: token });
-    if (error || !data || data.error) return null;
-    return data;
-  } catch {
-    return null;
+export async function mirarPedido(token, insistir = 0) {
+  for (let i = 0; ; i++) {
+    try {
+      const { data, error } = await sb.rpc('ver_mi_compra', { p_token: token });
+      if (!error) return data && !data.error ? data : null;
+    } catch { /* sin internet */ }
+    if (i >= insistir) return null;
+    await new Promise(listo => setTimeout(listo, 1000 * (i + 1)));
   }
 }
 
@@ -340,9 +382,12 @@ export async function mirarPedido(token) {
 // qué cantidades. Es lo que permite, al arrancar, decidir si la compra
 // guardada es la de este carrito o la de otro, sin preguntarle nada a la
 // base primero — y sigue sirviendo aunque esa consulta falle.
+//
+// Y DE QUIÉN ES (el usuario del perfil): en un celular con dos perfiles, el
+// saldo de uno no puede pagar el pedido del otro.
 function recordar(token, huella) {
   try {
-    localStorage.setItem(LLAVE, JSON.stringify({ token, huella, cuando: Date.now() }));
+    localStorage.setItem(LLAVE, JSON.stringify({ token, huella, de: usuarioDelPerfil(), cuando: Date.now() }));
   } catch { /* modo incógnito: queda el de la URL */ }
 
   // replaceState y no push: que el botón "atrás" del navegador siga
@@ -366,7 +411,7 @@ export function tokenDeLaUrl() {
 }
 
 /**
- * La última compra que hizo este navegador, como { token, huella }.
+ * La última compra que hizo este navegador, como { token, huella, de, cuando }.
  *
  * ⚠️ ESTA NO SE USA A CIEGAS, Y ES IMPORTANTE.
  *   Al principio la página retomaba la compra guardada siempre que
@@ -378,7 +423,7 @@ export function tokenDeLaUrl() {
  *   huellaDeCarrito() de lo que se está comprando, antes de retomarla.
  *   Ver el arranque en pagar-qr.html.
  *
- * @returns {{token: string, huella: string|null}|null}
+ * @returns {{token: string, huella: string|null, de: string|null, cuando: number}|null}
  */
 export function compraRecordada() {
   try {
@@ -394,7 +439,10 @@ export function compraRecordada() {
     // Con la huella: sin ella, pagar-qr.html no reconocía el carrito como
     // el mismo y cada "Pagar con QR" creaba otro pedido igual (los
     // "Pedido duplicado" del panel).
-    return { token: guardado.token, huella: guardado.huella || null };
+    return {
+      token: guardado.token, huella: guardado.huella || null,
+      de: guardado.de || null, cuando: guardado.cuando || 0
+    };
   } catch {
     return null;
   }

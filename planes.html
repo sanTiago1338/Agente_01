@@ -63,25 +63,25 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Tiago Store">
-  <link rel="stylesheet" href="styles.css?v=20261223084347">
+  <link rel="stylesheet" href="styles.css?v=20261231010153">
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261223084347">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231010153">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261223084347">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231010153">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223084347">
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231010153">
   <!-- Mariposas y pétalos que flotan (js/mariposas.js): una capa suelta, sin clics -->
-  <script src="js/mariposas.js?v=20261223084347" defer></script>
-  <script src="js/barra-vidrio.js?v=20261223084347" defer></script>
+  <script src="js/mariposas.js?v=20261231010153" defer></script>
+  <script src="js/barra-vidrio.js?v=20261231010153" defer></script>
   <!-- El registro del cliente: usuario y WhatsApp (botón "Usuario" del menú) -->
-  <script src="js/usuario.js?v=20261223084347" defer></script>
+  <script src="js/usuario.js?v=20261231010153" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261223084347"></script>
-  <script src="js/temporada.js?v=20261223084347"></script>
+  <script src="js/config-tienda.js?v=20261231010153"></script>
+  <script src="js/temporada.js?v=20261231010153"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261223084347"></script>
+  <script src="js/tenido.js?v=20261231010153"></script>
 </head>
 <body>
 
@@ -454,8 +454,10 @@
           <div style="text-align:center; padding:3rem 1rem;">
             <div style="font-size:2rem; margin-bottom:0.6rem; display:flex; justify-content:center; color:var(--rojo);"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
             <div style="color:var(--blanco); font-weight:700; margin-bottom:0.3rem;">No se pudieron cargar los precios</div>
-            <div style="color:var(--texto-dim); font-size:0.9rem;">${escapar(error.message)}</div>
+            <div style="color:var(--texto-dim); font-size:0.9rem;">Revisá tu internet y probá de nuevo.</div>
+            <button type="button" onclick="location.reload()" style="margin-top:1.1rem; padding:.7rem 1.4rem; border:1px solid rgba(255,255,255,.9); border-radius:999px; background:rgba(255,255,255,.65); color:var(--tinta); font:800 .9rem 'Outfit',sans-serif; cursor:pointer; box-shadow:0 4px 12px rgba(20,22,26,.08), 0 0 0 .5px rgba(20,22,26,.1);">Probar de nuevo</button>
           </div>`;
+        window.addEventListener('online', () => { if (!TODOS.length) location.reload(); }, { once: true });
       }
     );
   </script>
@@ -463,8 +465,8 @@
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261223084347"></script>
-  <script src="wa-bubble.js?v=20261223084347" defer></script>
-  <script src="bg-burbujas.js?v=20261223084347" defer></script>
+  <script src="js/barra-abajo.js?v=20261231010153"></script>
+  <script src="wa-bubble.js?v=20261231010153" defer></script>
+  <script src="bg-burbujas.js?v=20261231010153" defer></script>
 </body>
 </html>

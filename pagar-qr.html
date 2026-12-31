@@ -859,6 +859,24 @@
   .pp-btn svg { width: 18px; height: 18px; flex: none; }
   .pp-btn.girando svg { animation: spin .8s linear infinite; }
 
+  /* ---- Se paga con lo que eligió, y con nada más ----
+     .sin-cobro: lo que eligió no se puede mostrar ahora (no cargó, o ya no
+     está). Queda el aviso con cómo seguir, y se va todo lo de pagar.
+     Con "Mi saldo" cobra la tarjeta de la billetera (js/pagar-con-saldo.js):
+     ni QR, ni pasos del banco, ni "estamos verificando el pago". */
+  .pp-no-esta { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; padding: .35rem 0 .1rem; }
+  .pp-no-esta[hidden], .pp-no-esta [hidden] { display: none; }
+  .pp-no-esta p { flex: 0 0 100%; margin: 0 0 .3rem; font-size: 1rem; line-height: 1.5; color: var(--tinta-media); }
+  .sin-cobro .pp-cobro > :not(.pay-metodo):not(.pp-no-esta),
+  .sin-cobro .pay-instructions, .sin-cobro #pedidoEsperando,
+  .sin-cobro #btnYaPague, .sin-cobro #ayudaYaPague,
+  .cargando-cobro #btnYaPague, .cargando-cobro #ayudaYaPague,
+  [data-metodo="saldo"]:not(.sin-cobro) #qrCard,
+  [data-metodo="saldo"] .pay-instructions, [data-metodo="saldo"] #pedidoEsperando,
+  [data-metodo="saldo"] #btnYaPague, [data-metodo="saldo"] #ayudaYaPague { display: none !important; }
+  /* Sin forma de pagar en pantalla, "Volver a la tienda" siempre está */
+  .sin-cobro #btnVolver, .saldo-trabado #btnVolver { display: block !important; }
+
   /* ---- El detalle del pago ---- */
   .pp-detalle,
   .pago-der .pp-detalle { padding: 1.1rem 1.2rem 1rem; margin-bottom: .75rem; }
@@ -877,7 +895,8 @@
   #orderItems { border-top: 1px solid var(--separador); margin-top: .3rem; padding-top: .2rem; }
   .pp-detalle .pay-order-item .item-name { color: var(--tinta-media); }
   .pp-ayuda {
-    display: inline-block; margin-top: .75rem; font-size: .86rem; font-weight: 700;
+    /* El renglón se ve igual; el relleno es para acertarle con el dedo */
+    display: inline-block; margin: .15rem 0 -.6rem; padding: .6rem 0; font-size: .86rem; font-weight: 700;
     color: var(--marca-texto); text-decoration: underline; text-underline-offset: 3px;
   }
 
@@ -926,22 +945,22 @@
 
   </style>
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261223084347">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231010153">
   <!-- Los accesos de la cuenta entregada (css/accesos.css): los mismos de Mis compras -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261223084347">
+  <link rel="stylesheet" href="css/accesos.css?v=20261231010153">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223084347">
-  <script src="js/barra-vidrio.js?v=20261223084347" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231010153">
+  <script src="js/barra-vidrio.js?v=20261231010153" defer></script>
   <!-- El usuario registrado (js/usuario.js), para que el pedido salga a su
        nombre. Sin la ventana: acá no se interrumpe a nadie que está pagando. -->
-  <script src="js/usuario.js?v=20261223084347" defer data-ventana="no"></script>
+  <script src="js/usuario.js?v=20261231010153" defer data-ventana="no"></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261223084347"></script>
-  <script src="js/temporada.js?v=20261223084347"></script>
+  <script src="js/config-tienda.js?v=20261231010153"></script>
+  <script src="js/temporada.js?v=20261231010153"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261223084347"></script>
+  <script src="js/tenido.js?v=20261231010153"></script>
 </head>
 <body>
 
@@ -999,6 +1018,14 @@
         <p class="pp-lead" id="payLead">Escanea con la app de tu banco y paga exactamente:</p>
         <div class="pay-amount" id="payAmount">0.00 Bs</div>
         <div class="pay-amount-label" id="payAmountLabel"></div>
+
+        <!-- Lo que eligió no se puede mostrar ahora. Pagar de otra forma lo
+             decide él con este botón: la página nunca lo cambia sola. -->
+        <div class="pp-no-esta" id="metodoNoEsta" hidden>
+          <p id="metodoNoEstaTxt" role="alert"></p>
+          <button type="button" class="pp-btn-primario" id="metodoDeNuevo" onclick="probarDeNuevo()">Probar de nuevo</button>
+          <button type="button" class="pp-btn" onclick="pagarConQr()">Pagar con QR Bolivia</button>
+        </div>
 
         <div class="pay-qr-wrap">
           <img id="qrImage" src="" alt="QR BancoSol">
@@ -1289,21 +1316,25 @@
       });
     }
 
-    // ---------- CÓMO PAGA: QR BOLIVIA (Bs) O BINANCE PAY (USDT) ----------
-    // Viene elegido desde el carrito (?metodo=binance) y acá se muestra
-    // solo ese: para cambiarlo, vuelve al carrito. Los datos de Binance (QR, Pay ID y cuántos Bs vale 1 USDT) los
-    // cargás en el panel, Ventas → Cobros; llegan por __aplicarCobro desde
-    // el módulo de abajo. Sin QR de Binance cargado, todo queda como antes:
-    // solo el QR del banco.
-    // cargado: ya llegaron los datos de la base. Antes de eso no se sabe si
-    // hay QR de Binance, y mostrar el del banco a quien eligió Binance es
-    // invitarlo a escanear el que no es.
+    // ---------- CÓMO PAGA: LO QUE ELIGIÓ EN EL CARRITO, Y NADA MÁS ----------
+    // Viene en la dirección (?metodo=…) y acá se muestra solo ese: para
+    // cambiarlo, vuelve al carrito. Si no se puede mostrar (sus datos no
+    // cargaron, o Binance ya no está), la página lo dice y espera: NUNCA pasa
+    // sola a otro. Antes, con que fallara internet una vez, el que eligió
+    // Binance terminaba viendo el QR del banco.
+    //
+    // Los datos de Binance (QR, Pay ID y cuántos Bs vale 1 USDT) los cargás
+    // en el panel, Ventas → Cobros; llegan por __aplicarCobro desde el
+    // módulo de abajo. cargado: ya se sabe si están. fallo: no llegaron.
     const COBRO = { usdtBs: 10, binanceQr: null, binancePayId: null, bscDireccion: null,
-                    automatico: false, cargado: false };
-    // 'qr' (QR Bolivia, Bs) o 'binance' (USDT: Binance Pay con tu QR, o
-    // desde otra billetera por la red BSC a tu dirección; es UNA opción)
+                    automatico: false, cargado: false, fallo: false };
+    //   'qr'       QR Bolivia, en Bs
+    //   'binance'  USDT: Binance Pay con tu QR, o desde otra billetera por la
+    //              red BSC a tu dirección (es UNA opción)
+    //   'saldo'    su billetera: la cobra js/pagar-con-saldo.js
     const METODO_URL = new URLSearchParams(location.search).get('metodo');
-    let METODO = (METODO_URL === 'binance' || METODO_URL === 'bsc') ? 'binance' : 'qr';
+    let METODO = (METODO_URL === 'binance' || METODO_URL === 'bsc') ? 'binance'
+      : METODO_URL === 'saldo' ? 'saldo' : 'qr';
     // El tipo de cambio con el que se armó el pedido, si ya eligió Binance
     // antes: el monto que se le pidió no cambia aunque cambies el tipo.
     let TASA_PEDIDO = null;
@@ -1311,12 +1342,16 @@
     // es el que identifica su pago, así se confirma solo. Puede tener unos
     // centavos más que la cuenta si otro cliente espera el mismo monto.
     let MONTO_PEDIDO = null;
+    // Hasta que la base no lo asigna no se muestra ningún monto: con unos
+    // centavos de diferencia el pago no se reconoce solo. sinMonto: no lo va
+    // a asignar (no hay pedido en la base), y entonces vale la cuenta.
+    let sinMonto = false;
 
     const hayBinance = () => !!COBRO.binanceQr;
     const conBinance = () => METODO === 'binance' && hayBinance();
-    // El que de verdad se muestra (Binance sin QR cargado = QR del banco)
-    const metodoEfectivo = () => (conBinance() ? 'binance' : 'qr');
-    const NOMBRE_METODO = { qr: 'QR Bolivia', binance: 'Binance (USDT)' };
+    // ¿Ya está en pantalla con qué pagar? (el saldo no se escanea)
+    const metodoListo = () => METODO === 'qr' || (conBinance() && (!!MONTO_PEDIDO || sinMonto));
+    const NOMBRE_METODO = { qr: 'QR Bolivia', binance: 'Binance (USDT)', saldo: 'Mi saldo' };
 
     // Igual que en la tienda: hacia arriba, al centavo
     const aUsdt = nBs => {
@@ -1339,23 +1374,42 @@
     // Los íconos del encabezado "con qué paga" (los mismos del carrito)
     const ICONO_METODO = {
       qr:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>',
-      binance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8h8M12 8v9"/><path d="M8.5 11.5c0 1 1.6 1.7 3.5 1.7s3.5-.7 3.5-1.7"/></svg>'
+      binance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8h8M12 8v9"/><path d="M8.5 11.5c0 1 1.6 1.7 3.5 1.7s3.5-.7 3.5-1.7"/></svg>',
+      saldo:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4z"/></svg>'
+    };
+    const TITULO_METODO = {
+      qr: 'Pagás con QR Bolivia · Bolivianos', binance: 'Pagás con Binance · USDT', saldo: 'Pagás con tu saldo'
     };
 
     // Muestra SOLO el método que eligió en el carrito: su encabezado, su
     // monto, su QR y sus pasos. Para cambiarlo, vuelve al carrito.
     function aplicarMetodo() {
       const s = window._payState;
-      const binance = conBinance();
       if (!s) return;
+      const binance = METODO === 'binance';
+      const cab  = document.getElementById('payMetodo');
+      const img  = document.getElementById('qrImage');
+      const caja = document.getElementById('payContent');
 
-      const cab = document.getElementById('payMetodo');
-      const img = document.getElementById('qrImage');
+      caja.dataset.metodo = METODO;
+      cab.className = 'pay-metodo' + (binance ? ' binance' : '');
+      cab.innerHTML = `${ICONO_METODO[METODO]} ${TITULO_METODO[METODO]}`;
 
-      // Eligió Binance y todavía no llegaron los datos: "cargando", sin QR
-      if (METODO === 'binance' && !COBRO.cargado) {
-        cab.className = 'pay-metodo binance';
-        cab.innerHTML = `${ICONO_METODO.binance} Pagás con Binance · USDT`;
+      // Lo que eligió no está: se dice, con cómo seguir
+      const falta = METODO === 'saldo' ? saldoNoCargo && !window.__billeteraLista
+        : binance && COBRO.cargado && !hayBinance();
+      caja.classList.toggle('sin-cobro', falta);
+      caja.classList.toggle('cargando-cobro', binance && !falta && !metodoListo());
+      document.getElementById('metodoNoEsta').hidden = !falta;
+      document.getElementById('metodoDeNuevo').hidden = binance && !COBRO.fallo;
+      document.getElementById('metodoNoEstaTxt').textContent = !falta ? ''
+        : !binance ? 'No pudimos abrir tu billetera. Revisá tu internet y probá de nuevo.'
+        : COBRO.fallo ? 'No pudimos cargar el QR de Binance. Revisá tu internet y probá de nuevo.'
+        : 'Binance no está disponible en este momento.';
+      if (falta || METODO === 'saldo') { pintarDetalle(); return; }
+
+      // Eligió Binance y todavía falta su QR o el monto exacto: "cargando"
+      if (!metodoListo()) {
         document.getElementById('payAmount').textContent = '…';
         document.getElementById('payAmountLabel').textContent = 'Cargando el QR de Binance…';
         document.getElementById('payLead').textContent = 'Escanea con tu app de Binance y envía exactamente:';
@@ -1366,11 +1420,6 @@
         return;
       }
       img.style.visibility = '';
-
-      cab.className = 'pay-metodo' + (binance ? ' binance' : '');
-      cab.innerHTML = binance
-        ? `${ICONO_METODO.binance} Pagás con Binance · USDT`
-        : `${ICONO_METODO.qr} Pagás con QR Bolivia · Bolivianos`;
 
       const monto = montoAPagar();
       document.getElementById('payAmount').textContent = monto;
@@ -1384,8 +1433,14 @@
       const enUsdt = document.getElementById('orderTotalUsdt');
       enUsdt.textContent = binance ? `Por Binance: ${monto}` : '';
       enUsdt.hidden = !binance;
-      img.src = binance ? COBRO.binanceQr : (window.qrTienda ? window.qrTienda() : 'Img/QR%20Bolivianos.jpg');
+      // Con Binance se le saca la marca de js/config-tienda.js: si los
+      // ajustes de la tienda llegan después, ponía acá el QR del banco
+      const bajar = document.getElementById('btnDescargarQr');
+      if (binance) [img, bajar].forEach(e => delete e.dataset.qrTienda);
+      const foto = binance ? COBRO.binanceQr : (window.qrTienda ? window.qrTienda() : 'Img/QR%20Bolivianos.jpg');
+      if (img.getAttribute('src') !== foto) img.src = foto;
       img.alt = binance ? 'QR Binance Pay' : 'QR BancoSol';
+      bajar.setAttribute('href', foto);
 
       document.getElementById('instruccionesPago').hidden = binance;
       document.getElementById('instruccionesBinance').hidden = !binance;
@@ -1415,11 +1470,16 @@
     function pintarDetalle() {
       const s = window._payState;
       if (!s) return;
-      const cargandoBinance = METODO === 'binance' && !COBRO.cargado;
-      const metodo = cargandoBinance ? 'binance' : metodoEfectivo();
+      // Sin pagar: con lo que eligió. Ya pagado: con lo que se pagó de verdad
+      // (empezó por el QR, volvió y lo pagó con su saldo: es este mismo pedido)
+      const compra = (window.__compraPintada || {}).compra;
+      const lineas = (compra && compra.lineas) || [];
+      const pagado = lineas.length > 0 && !lineas.some(l => ['esperando_pago', 'vencido'].includes(l.estado));
+      const metodo = !pagado ? METODO : ['binance', 'bsc'].includes(compra.metodo) ? 'binance'
+        : compra.metodo === 'saldo' ? 'saldo' : 'qr';
       document.getElementById('detImporte').textContent = `${Number(s.total).toFixed(2)} Bs`;
       document.getElementById('detMetodo').textContent = NOMBRE_METODO[metodo];
-      // La glosa es de la transferencia del banco: con USDT no va
+      // La glosa es de la transferencia del banco: con USDT o saldo no va
       document.getElementById('detGlosaFila').hidden = metodo !== 'qr';
       document.getElementById('detFecha').textContent = fechaOrden(window._pedidoCreado);
     }
@@ -1481,22 +1541,57 @@
       setTimeout(() => { texto.textContent = antes; btn.disabled = false; }, 2200);
     }
 
-    // Llega del módulo de abajo (datos_de_cobro() en la base)
+    // Llega del módulo de abajo (datos_de_cobro() en la base). null: insistió
+    // y no hubo caso.
     window.__aplicarCobro = function (datos) {
-      if (!datos) return;
-      const tasa = Number(datos.usdt_bs);
-      COBRO.usdtBs       = tasa > 0 ? tasa : 10;
-      COBRO.binanceQr    = datos.binance_qr || null;
-      COBRO.binancePayId = datos.binance_pay_id || null;
-      COBRO.bscDireccion = datos.bsc_direccion || null;
-      COBRO.automatico   = datos.automatico === true;
-      COBRO.cargado      = true;
+      COBRO.cargado = true;
+      COBRO.fallo   = !datos;
+      if (datos) {
+        const tasa = Number(datos.usdt_bs);
+        COBRO.usdtBs       = tasa > 0 ? tasa : 10;
+        COBRO.binanceQr    = datos.binance_qr || null;
+        COBRO.binancePayId = datos.binance_pay_id || null;
+        COBRO.bscDireccion = datos.bsc_direccion || null;
+        COBRO.automatico   = datos.automatico === true;
+      }
       aplicarMetodo();
       buildWhatsappUrl();
     };
-    // Si el módulo de abajo no llega a cargar (sin conexión con la base),
-    // a los 8 segundos se muestra el QR del banco en vez de "cargando"
-    setTimeout(() => { if (!COBRO.cargado) window.__aplicarCobro({}); }, 8000);
+    // El módulo de abajo, o el de la billetera, no llegaron a cargar (sin
+    // conexión): a los 10 segundos se dice, en vez de "cargando" para siempre
+    let saldoNoCargo = false;
+    setTimeout(() => {
+      if (METODO === 'saldo' && !window.__billeteraLista) { saldoNoCargo = true; aplicarMetodo(); }
+      if (!COBRO.cargado && !window.__traerCobro) window.__aplicarCobro(null);
+    }, 10000);
+    // La base no contesta el monto exacto (internet muy lento): vale la cuenta
+    setTimeout(() => { if (METODO === 'binance' && !MONTO_PEDIDO) window.__sinMontoUnico(); }, 15000);
+
+    function probarDeNuevo() {
+      if (METODO !== 'binance' || !window.__traerCobro) { location.reload(); return; }
+      COBRO.cargado = COBRO.fallo = false;
+      aplicarMetodo();                       // "Cargando el QR de Binance…"
+      window.__traerCobro();
+    }
+    // Volvió internet: se prueba solo
+    window.addEventListener('online', () => { if (METODO === 'binance' && COBRO.fallo) probarDeNuevo(); });
+
+    // "Pagar con QR Bolivia": lo que eligió no se puede usar ahora, y el que
+    // lo cambia es él. Queda en la dirección: al recargar sigue con el QR, y
+    // no se le cobra de su saldo algo que quizá ya transfirió.
+    function pagarConQr() {
+      METODO = 'qr';
+      TASA_PEDIDO = MONTO_PEDIDO = null;
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('metodo', 'qr');
+        history.replaceState(history.state, '', u);
+      } catch (e) { /* da igual */ }
+      aplicarMetodo();
+      buildWhatsappUrl();
+      if (window.__guardarMetodo) window.__guardarMetodo('qr');
+      document.dispatchEvent(new CustomEvent('metodo-cambiado'));
+    }
 
     // "YA PAGUÉ · ENVIAR COMPROBANTE": solo cuando la cuenta NO llega sola
     // en esta página (falta stock) o cuando no se puede saber. Con stock
@@ -1523,8 +1618,13 @@
       aplicarMetodo();
       buildWhatsappUrl();
     };
-    // El que de verdad se muestra (USDT sin datos cargados = QR del banco)
-    window.__metodoElegido = () => metodoEfectivo();
+    // La base no va a asignar un monto: vale la cuenta
+    window.__sinMontoUnico = function () {
+      sinMonto = true;
+      aplicarMetodo();
+      buildWhatsappUrl();
+    };
+    window.__metodoElegido = () => METODO;
 
     let timerInterval = null;
 
@@ -1590,7 +1690,6 @@
 
       document.getElementById('payAmount').textContent = `${total.toFixed(2)} Bs`;
       document.getElementById('instrMonto').textContent = `${total.toFixed(2)} Bs`;
-      document.getElementById('qrImage').src = window.qrTienda ? window.qrTienda() : 'Img/QR%20Bolivianos.jpg';
       document.getElementById('orderTotal').textContent = `${total.toFixed(2)} Bs`;
       // Al lado de "Pedido", en el detalle: "#12" o la referencia ZV-…
       document.getElementById('payRef').textContent = String(ref).replace(/^Pedido\s*/, '');
@@ -1606,7 +1705,7 @@
       orderItems.innerHTML = items.map(item => `
         <div class="pay-order-item">
           <span class="item-name">${item.qty}x ${limpio(item.name)}${item.dias && item.diasPlan && item.dias < item.diasPlan
-            ? ` <small class="item-dias">Suscripción: ${item.dias} días (de ${item.diasPlan})</small>` : ''}</span>
+            ? ` <small class="item-dias">Suscripción: ${diasTxt(item.dias)} (de ${item.diasPlan})</small>` : ''}</span>
           <span class="item-price">${(item.price * item.qty).toFixed(2)} Bs</span>
         </div>
       `).join('') + (descuento > 0 ? `
@@ -1637,6 +1736,8 @@
 
       startCountdown();
     }
+
+    function diasTxt(n) { return Number(n) === 1 ? '1 día' : n + ' días'; }
 
     // "07-09-2026 18:52 PM"
     //
@@ -1693,10 +1794,10 @@
       // Cuánto compró de cada uno: "· 30 días", o en un plan rebajado
       // "· 18 días (de 30)", así queda escrito en el chat lo que pagó
       const diasDe = i => !i.dias ? ''
-        : (i.diasPlan && i.dias < i.diasPlan ? ` · ${i.dias} días (de ${i.diasPlan})` : ` · ${i.dias} días`);
+        : (i.diasPlan && i.dias < i.diasPlan ? ` · ${diasTxt(i.dias)} (de ${i.diasPlan})` : ` · ${diasTxt(i.dias)}`);
       // Cómo pagó: con USDT va el monto en USDT y, al lado, lo que son en Bs
-      const metodo = metodoEfectivo();
-      const montoTxt = metodo !== 'qr'
+      const metodo = METODO;
+      const montoTxt = metodo === 'binance'
         ? `${usdtAPagar().toFixed(2)} USDT (${s.total.toFixed(2)} Bs)`
         : `${s.total.toFixed(2)} Bs`;
       const metodoTxt = NOMBRE_METODO[metodo];
@@ -1724,14 +1825,28 @@
       }
       let segundos = ESPERA_SEGUNDOS;
       document.getElementById('timerDisplay').textContent = formatearEspera(segundos);
+      clearInterval(timerInterval);          // se redibujó: que no queden dos
       timerInterval = setInterval(() => {
+        if (!metodoListo()) return;          // todavía no tiene con qué pagar
         segundos--;
         document.getElementById('timerDisplay').textContent = formatearEspera(segundos);
         if (segundos <= 0) {
           clearInterval(timerInterval);
+          anotarYaPague();
           window.location.href = window._waUrl || `https://wa.me/${waNumTienda()}`;
         }
       }, 1000);
+    }
+
+    // Mandó el comprobante, o la página lo llevó sola al chat: quizá ya
+    // pagó este pedido con el QR. Queda anotado para que la tienda no le
+    // cobre el mismo pedido con su saldo sin preguntarle
+    // (pagarConSaldoEnElCarrito en js/tienda.js).
+    function anotarYaPague() {
+      try {
+        const p = window.__compraPintada;
+        if (p && p.token) localStorage.setItem('tiago-ya-pague', p.token);
+      } catch (e) { /* da igual */ }
     }
 
     function irAWhatsApp(e) {
@@ -1767,6 +1882,7 @@
         window.__guardarCorreo(document.getElementById('customerEmail').value, true);
       }
       buildWhatsappUrl();
+      anotarYaPague();
       window.location.href = window._waUrl || `https://wa.me/${waNumTienda()}`;
     }
 
@@ -1822,25 +1938,51 @@
 
   // ---- Cómo paga: QR del banco o Binance Pay ----
   // El QR de Binance, el Pay ID y el tipo de cambio (los cargás en el
-  // panel). Si no llegan, la página sigue solo con el QR del banco.
-  const cobroListo = sb.rpc('datos_de_cobro')
-    .then(({ data, error }) => { if (window.__aplicarCobro) window.__aplicarCobro(!error && data ? data : {}); })
-    .catch(() => { if (window.__aplicarCobro) window.__aplicarCobro({}); });   // sin datos: el QR del banco
+  // panel). Sin eso el que eligió Binance no puede pagar, así que insiste.
+  // Si no hay caso, la página se lo dice; nunca le muestra otro QR. La
+  // respuesta que llega tarde también sirve.
+  const pausa = ms => new Promise(listo => setTimeout(listo, ms));
+  window.__traerCobro = async () => {
+    let llego = false;
+    const pedir = () => sb.rpc('datos_de_cobro').then(({ data, error }) => {
+      if (error || !data || llego) return;
+      llego = true;
+      window.__aplicarCobro(data);
+    }, () => {});
+    for (const antes of [0, 1200, 3000]) {
+      await pausa(antes);
+      if (!llego) await Promise.race([pedir(), pausa(6000)]);
+      if (llego) return;
+    }
+    window.__aplicarCobro(null);
+  };
+  window.__traerCobro();
 
-  // El cliente cambió de QR: queda anotado en su pedido, así en Ventas ves
-  // si te pagó en Bs o en USDT (y a cuánto estaba el USDT)
+  // Cómo va a pagar queda anotado en su pedido, así en Ventas ves si te
+  // pagó en Bs o en USDT (y a cuánto estaba el USDT). Si falla internet,
+  // insiste: sin esto en el registro quedaba "QR" habiendo pagado con
+  // Binance, y el pago no se reconocía solo.
   //
   // Con Binance, la base le responde con su monto único: ese es el que se
   // muestra. Si mientras tanto cambió de opción otra vez, la respuesta
   // vieja se ignora.
-  window.__guardarMetodo = metodo => {
-    if (!tokenActual) return;
-    sb.rpc('elegir_metodo_pago', { p_token: tokenActual, p_metodo: metodo })
-      .then(({ data, error }) => {
-        if (error || !data || !window.__metodoDelPedido) return;
-        if (window.__metodoElegido && window.__metodoElegido() !== data.metodo) return;
-        window.__metodoDelPedido(data.metodo, data.usdt_bs, data.usdt_monto);
-      }, () => {});
+  window.__guardarMetodo = async metodo => {
+    const token = tokenActual;
+    if (!token) return;
+    const sigueIgual = () => tokenActual === token && window.__metodoElegido() === metodo;
+    for (const antes of [0, 1200, 3000]) {
+      await pausa(antes);
+      if (!sigueIgual()) return;
+      const { data } = await sb.rpc('elegir_metodo_pago', { p_token: token, p_metodo: metodo })
+        .then(r => r, () => ({}));
+      if (!sigueIgual()) return;
+      if (data) { window.__metodoDelPedido(data.metodo, data.usdt_bs, data.usdt_monto); return; }
+    }
+    window.__sinMontoUnico();
+    // Sigue probando de fondo mientras espera el pago
+    setTimeout(() => {
+      if (sigueIgual() && resumirCompra(compraActual).estado === 'esperando_pago') window.__guardarMetodo(metodo);
+    }, 15000);
   };
 
   // ---- El correo, en los productos "a correo de cliente" ----
@@ -1852,7 +1994,9 @@
   // Al tocar "Ya pagué" la página se va a WhatsApp en el mismo momento:
   // keepalive deja que el pedido a la base termine igual.
   const CORREO_BIEN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const LLAVE_CORREO = 'tiago-correo-dado';     // el pedido del que ya lo tenemos
   let correoGuardado = '';
+  let pidiendoCorreo = false;                   // ya pagó, y solo falta eso
 
   window.__guardarCorreo = (email, alSalir = false) => {
     const limpio = String(email || '').trim().toLowerCase();
@@ -1869,7 +2013,11 @@
       },
       body: JSON.stringify({ p_token: tokenActual, p_email: limpio })
     })
-      .then(r => { if (!r.ok) correoGuardado = ''; })     // se reintenta con el próximo cambio
+      .then(async r => {
+        if (!r.ok || await r.json() !== true) { correoGuardado = ''; return; }   // se reintenta con el próximo cambio
+        try { localStorage.setItem(LLAVE_CORREO, tokenActual); } catch (e) { /* si recarga, se lo pide de nuevo */ }
+        if (pidiendoCorreo) decirCorreo(true);
+      })
       .catch(() => { correoGuardado = ''; });
   };
 
@@ -1880,11 +2028,36 @@
     if (!campo) return;
     let espera;
     campo.addEventListener('input', () => {
+      $('customerDataError').style.display = 'none';
       clearTimeout(espera);
       espera = setTimeout(() => window.__guardarCorreo(campo.value), 900);
     });
-    campo.addEventListener('change', () => { clearTimeout(espera); window.__guardarCorreo(campo.value); });
+    campo.addEventListener('change', () => {
+      clearTimeout(espera);
+      window.__guardarCorreo(campo.value);
+      const mal = pidiendoCorreo && campo.value.trim() && !CORREO_BIEN.test(campo.value.trim());
+      $('customerDataError').textContent = mal ? 'Revisá el correo: le falta algo.' : '';
+      $('customerDataError').style.display = mal ? 'block' : 'none';
+    });
   })();
+
+  // ---- "A CORREO DE CLIENTE", PAGADO CON SALDO ----
+  // Con el QR, escribe el correo mientras espera que le confirmemos. Con
+  // saldo el pago sale solo apenas se arma el pedido, y el casillero se iba
+  // antes de que llegara a escribirlo: quedaba pagado sin saber a qué correo
+  // activarlo. Ahora se queda ahí, debajo de "¡Recibimos tu pago!".
+  const aCorreo = new Set(((window._payState || {}).items || []).filter(i => i.needsEmail).map(i => i.fid));
+  const porActivar = r => r.lineas.filter(l => l.estado === 'sin_stock' && aCorreo.has(l.producto_id));
+  const yaLoDio = () => { try { return localStorage.getItem(LLAVE_CORREO) === tokenActual; } catch (e) { return false; } };
+  // Mientras lo está escribiendo no se le saca, aunque ya se haya guardado
+  const faltaSuCorreo = (compra, r) => compra.metodo === 'saldo' && porActivar(r).length > 0
+    && (pidiendoCorreo || document.activeElement === $('customerEmail') || !yaLoDio());
+  function decirCorreo(listo) {
+    pidiendoCorreo = true;
+    $('customerDataHint').textContent = listo
+      ? '✓ Listo, ya lo tenemos. Si te equivocaste, corregilo acá.'
+      : 'Tu pago ya está. Escribí el correo de tu cuenta y la activamos.';
+  }
 
   let compraActual = null;
   let tokenActual  = null;   // el de la compra que se esta mostrando
@@ -1958,6 +2131,7 @@
     // (js/pagar-con-saldo.js), que se muestra solo mientras espera el pago
     // (y queda a mano por si ese archivo llega después del primer dibujo)
     window.__compraPintada = { token: tokenActual, compra };
+    if (typeof pintarDetalle === 'function') pintarDetalle();
     try {
       document.dispatchEvent(new CustomEvent('compra-pintada', { detail: window.__compraPintada }));
     } catch (e) { /* da igual */ }
@@ -2003,7 +2177,7 @@
     // también es "Pagado": el pago entró, lo que falta es la cuenta.
     // Vencido sigue "Pendiente": para el cliente el pedido sigue en pie.
     if (esperando)            estadoDelPago('pendiente', 'Pendiente');
-    else if (listo || sinStock) estadoDelPago('pagado', 'Pagado');
+    else if (listo || sinStock) estadoDelPago('pagado', compra.metodo === 'saldo' ? 'Pagado con saldo' : 'Pagado');
     else if (cancelado)       estadoDelPago('cancelado', 'Cancelado');
 
     // ---- LA PROMESA TIENE QUE SER VERDAD ----
@@ -2075,6 +2249,8 @@
       const texto = caja && caja.querySelector('.pp-res-texto');
       if (texto) texto.textContent = esJuego
         ? 'Estamos haciendo tu recarga: en 5 a 30 minutos la tenés en tu juego. Te avisamos por WhatsApp.'
+        : porActivar(r).length === r.lineas.filter(l => l.estado === 'sin_stock').length
+        ? 'Lo activamos en el correo de tu cuenta, hoy mismo, y te avisamos por WhatsApp. Tu pago está registrado.'
         : 'Justo se nos agotó este producto. Te la mandamos por WhatsApp apenas la tengamos, hoy mismo. Tu pago está registrado.';
       const wa = caja && caja.querySelector('.pp-btn-wa');
       if (wa) wa.href = `https://wa.me/${(window.tiagoConfig && window.tiagoConfig.whatsapp) || '59157707335'}?text=` + encodeURIComponent(esJuego
@@ -2084,7 +2260,7 @@
     if (listo || sinStock) {
       apagarReloj();
       avisarArriba(listo, r);
-      esconderLoDePagar();
+      esconderLoDePagar(faltaSuCorreo(compra, r));
     }
 
     // Cancelado: se saca todo lo de pagar y se dice arriba, para que no
@@ -2164,12 +2340,13 @@
   // comprobante de que compro y el otro es por donde sigue. En el lugar
   // del QR queda el resultado (#cajaPedido): "¡Pago confirmado!" con los
   // accesos, "Recibimos tu pago" o "Este pedido fue cancelado".
-  function esconderLoDePagar() {
+  function esconderLoDePagar(menosElCorreo = false) {
     mostrarYaPague(false);     // y queda decidido: el reloj de 8 s no lo vuelve a mostrar
     ['qrCard', 'instruccionesPago', 'instruccionesBinance', 'customerDataBox'].forEach(id => {
       const el = $(id);
-      if (el) el.style.display = 'none';
+      if (el && !(menosElCorreo && id === 'customerDataBox')) el.style.display = 'none';
     });
+    if (menosElCorreo && !pidiendoCorreo) decirCorreo(yaLoDio());
   }
 
   function apagarReloj() {
@@ -2281,17 +2458,19 @@
   // manda lo que eligió ahí, y se anota en el pedido si la base dice otra
   // cosa. Si vino por el link del pedido, manda lo que dice la base: ve el
   // mismo QR y el mismo monto que la primera vez.
-  async function sincronizarMetodo(compra) {
-    await cobroListo;
-    const enLaBase = ['binance', 'bsc'].includes(compra.metodo) ? 'binance' : 'qr';
-    const elegido = new URLSearchParams(location.search).has('metodo')
-      ? (window.__metodoElegido ? window.__metodoElegido() : 'qr')
-      : enLaBase;
+  const metodoEnLaBase = compra => (['binance', 'bsc'].includes(compra.metodo) ? 'binance' : 'qr');
+  const vinoConMetodo  = () => new URLSearchParams(location.search).has('metodo');
+  function sincronizarMetodo(compra) {
+    const enLaBase = metodoEnLaBase(compra);
+    if (!vinoConMetodo()) window.__metodoDelPedido(enLaBase, compra.usdt_bs, compra.usdt_monto);
+    const elegido = window.__metodoElegido();
+    // Con saldo no hay nada que anotar: lo pone la base al cobrarlo
+    if (elegido === 'saldo') return;
     // USDT sin monto asignado (un pedido de antes del monto único): se le
     // pide uno a la base, así también se puede confirmar solo
     if (elegido !== enLaBase || (elegido !== 'qr' && !compra.usdt_monto)) {
       window.__guardarMetodo(elegido);
-    } else if (window.__metodoDelPedido) {
+    } else {
       window.__metodoDelPedido(enLaBase, compra.usdt_bs, compra.usdt_monto);
     }
   }
@@ -2324,7 +2503,19 @@
         needsPassword: !!desdeCarrito.needsPassword
       } : {})
     }));
+    // Vino por el link de su pedido: el método es el del pedido, desde el
+    // primer dibujo (si no, aparecía un instante el QR del banco)
+    if (!vinoConMetodo()) window.__metodoDelPedido(metodoEnLaBase(compra), compra.usdt_bs, compra.usdt_monto);
     renderPayment(items, Number(compra.total) || 0, 'Pedido #' + compra.numero);
+  }
+
+  // Sin pedido en la base: con Binance vale la cuenta, y la billetera avisa
+  // (js/pagar-con-saldo.js) porque no hay nada que cobrar
+  function sinPedido() {
+    mostrarYaPague(true);
+    window.__sinMontoUnico();
+    window.__sinCompra = true;
+    document.dispatchEvent(new CustomEvent('compra-fallida'));
   }
 
   (async function arrancar() {
@@ -2338,7 +2529,7 @@
     // demas, incluso si la URL tambien trae un carrito.
     const deLaUrl = tokenDeLaUrl();
     if (deLaUrl) {
-      const compra = await mirarPedido(deLaUrl);
+      const compra = await mirarPedido(deLaUrl, 3);
       if (compra) {
         if (!s) dibujarDesdeCompra(compra);
         engancharCompra(deLaUrl, compra);
@@ -2364,10 +2555,18 @@
     // mismas cantidades, sin importar el orden.
     const recordada = compraRecordada();
     if (recordada && (!lineas || recordada.huella === huellaDeCarrito(lineas))) {
-      const compra = await mirarPedido(recordada.token);
+      // Insiste si falla internet: tomarlo como "no existe" armaba otro
+      // pedido igual, y al dueño le quedaban dos para confirmar
+      const compra = await mirarPedido(recordada.token, 3);
       const r = compra && resumirCompra(compra);
-      if (compra && r && !['cancelado', 'vacio'].includes(r.estado)) {
+      // Sin pagar y ahora cuesta menos que cuando se armó: va uno nuevo,
+      // con el precio que el cliente acaba de ver en la tienda
+      const diferencia = compra && s ? (Number(compra.total) || 0) - (Number(s.total) || 0) : 0;
+      const masCaro = r && r.estado === 'esperando_pago' && diferencia >= 0.01;
+      if (compra && r && !masCaro && !['cancelado', 'vacio'].includes(r.estado)) {
+        // El total que vale es el del pedido (ver "Compra nueva", abajo)
         if (!s) dibujarDesdeCompra(compra);
+        else if (r.estado === 'esperando_pago' && diferencia <= -0.01) dibujarDesdeCompra(compra, s);
         engancharCompra(recordada.token, compra);
         return;
       }
@@ -2381,7 +2580,7 @@
     if (!lineas) {
       // Ni carrito ni pedido guardado: "No tenés ningún pedido abierto"
       if (!s && window.__sinPedido) { window.__sinPedido(); return; }
-      mostrarYaPague(true);
+      sinPedido();
       return;
     }
 
@@ -2404,15 +2603,16 @@
       nombre:   ((campoNombre || {}).value || '').trim() || (yo ? yo.usuario : ''),
       email:    ($('customerEmail')    || {}).value || '',
       whatsapp: wa,
-      renovar:  url.get('recordar') === '1' && wa !== ''
+      renovar:  url.get('recordar') === '1' && wa !== '',
+      total:    s.total
     });
-    if (!compra) { mostrarYaPague(true); return; }   // Supabase no contesto: sigue el flujo viejo
+    if (!compra) { sinPedido(); return; }   // Supabase no contesto: sigue el flujo viejo
 
     // Se vuelve a preguntar por la compra recien creada en vez de armarla a
     // mano: asi la pantalla se dibuja con la misma forma que en todos los
     // demas caminos, y no hay dos maneras de construir lo mismo.
-    const completa = await mirarPedido(compra.token);
-    if (!completa) { mostrarYaPague(true); return; }
+    const completa = await mirarPedido(compra.token, 3);
+    if (!completa) { sinPedido(); return; }
 
     // El que cobra es la base. Si su total no es el que se mostro (cambio un
     // precio o la rebaja automatica mientras el carrito estaba abierto), se
@@ -2437,8 +2637,8 @@
 
   <!-- "Pagar con mi saldo": con perfil y saldo, se paga con un toque y se
        entrega al instante (supabase/31-perfiles-y-billetera.sql) -->
-  <script type="module" src="js/pagar-con-saldo.js?v=20261223084347"></script>
+  <script type="module" src="js/pagar-con-saldo.js?v=20261231010153"></script>
 
-  <script src="bg-burbujas.js?v=20261223084347" defer></script>
+  <script src="bg-burbujas.js?v=20261231010153" defer></script>
 </body>
 </html>

@@ -380,7 +380,7 @@ function pintarAvisos() {
       <small>${a.recargas ? 'Te llega el monto, cómo pagó y quién es, apenas sube el comprobante' : 'Apagado: las ves solo acá'}</small></div>
       ${interruptor('recargas', !!a.recargas)}</li>
     <li><div><b id="biAv-ventas_saldo">Ventas con saldo</b>
-      <small>${a.ventas_saldo ? 'Cada compra pagada con saldo, y si quedó sin stock' : 'Apagado: igual te llega el aviso de pedido nuevo'}</small></div>
+      <small>${a.ventas_saldo ? 'Cada compra pagada con saldo, y si quedó sin stock' : 'Apagado: no te avisa de lo que se paga con saldo'}</small></div>
       ${interruptor('ventas_saldo', !!a.ventas_saldo)}</li>`;
 }
 

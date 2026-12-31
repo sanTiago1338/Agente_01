@@ -340,7 +340,9 @@ function dibujar() {
       : 'Apagado: los avisos llegan sin botones y "Sin pagar desde ayer" no manda nada'}</small>
     <span class="aj-der">${interruptor('botones', !!e.clave_botones)}</span></li>`);
 
-  // Los dos de la billetera: llegan en el momento, sin reloj
+  // Los dos de la billetera. Las recargas llegan en el momento; las ventas
+  // con saldo las manda el reloj de Pedidos nuevos (supabase/42)
+  const relojPedidos = trabajos ? trabajos.find(x => x.nombre === 'avisar-pedidos-nuevos') : null;
   if (e.billetera) {
     const filaBilletera = (cual, nombre, prendido, si, no) =>
       `<li class="${prendido ? '' : 'apagado'}"><b id="ajAv-billetera:${cual}">${nombre}</b>
@@ -350,8 +352,9 @@ function dibujar() {
       'En el momento: monto, cómo pagó y quién es. Se aprueban en Billeteras',
       'Apagado: las recargas las ves solo en Billeteras'));
     filas.push(filaBilletera('ventas_saldo', 'Ventas con saldo', !!e.billetera.ventas_saldo,
-      'En el momento: cada compra pagada con saldo, y si quedó sin stock',
-      'Apagado: igual te llega el aviso de pedido nuevo'));
+      'Cada minuto · qué compró, que ya está pagado, y si quedó sin stock' +
+        (relojPedidos && !relojPedidos.activo ? ' · con Pedidos nuevos apagado tampoco llega' : ''),
+      'Apagado: no te avisa de lo que se paga con saldo'));
   }
 
   $('ajCuerpo').innerHTML = `

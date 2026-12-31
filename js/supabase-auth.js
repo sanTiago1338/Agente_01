@@ -52,7 +52,7 @@ function conCodigoFirebase(error) {
     equivalente = 'auth/user-disabled';
   } else if (error.status === 429 || texto.includes('rate limit') || texto.includes('too many')) {
     equivalente = 'auth/too-many-requests';
-  } else if (texto.includes('failed to fetch') || texto.includes('network')) {
+  } else if (/failed to fetch|load failed|network/.test(texto)) {
     equivalente = 'auth/network-request-failed';
   } else if (texto.includes('should be at least') || texto.includes('missing password')) {
     equivalente = 'auth/missing-password';

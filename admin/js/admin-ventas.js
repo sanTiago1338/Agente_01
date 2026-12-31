@@ -401,6 +401,8 @@ css.textContent = `
     display: block; font-size: 12px; color: var(--gris-dim);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  /* "Pagado con saldo": no hay nada que buscar en el banco */
+  .vt-f-compra small span { font-weight: 700; color: var(--gris); }
   /* Más de un día esperando el pago: probablemente no paga. Apagada y
      con la raya gris en vez de la naranja */
   .vt-fila.vieja { opacity: .62; }
@@ -1322,6 +1324,7 @@ function queYQuien(c) {
 
   const cli = clienteDe(c);
   const quien = cli.nombre || (cli.whatsapp ? '+591 ' + celularParaMostrar(cli.whatsapp) : '');
+  const pago = conSaldo(c) ? '<span>Pagado con saldo</span>' : '';
 
   // Una recarga: el juego y el paquete arriba, el ID y el cliente abajo.
   // Antes iba todo en un renglón y el ID quedaba cortado.
@@ -1331,14 +1334,14 @@ function queYQuien(c) {
     return `
       <span class="vt-f-compra">
         <b title="${escapar(todo)}"><svg class="ico vt-f-juego" aria-hidden="true"><use href="#i-juegos"/></svg>${escapar(juegoYPaquete(o))}</b>
-        <small>${escapar([...datos, quien].filter(Boolean).join(' · ')) || 'Sin datos'}</small>
+        <small>${[escapar(datos.join(' · ')), pago, escapar(quien)].filter(Boolean).join(' · ') || 'Sin datos'}</small>
       </span>`;
   }
 
   return `
       <span class="vt-f-compra">
         <b title="${escapar(todo)}">${escapar(texto)}</b>
-        <small>${quien ? escapar(quien) : 'Sin datos del cliente'}</small>
+        <small>${[pago, quien ? escapar(quien) : 'Sin datos del cliente'].filter(Boolean).join(' · ')}</small>
       </span>`;
 }
 
@@ -1517,6 +1520,21 @@ function usdtDe(c) {
 // desde el panel: "Binance automático", "Binance Pay automático" o
 // "USDT por red BSC automático"
 const confirmadoSolo = c => c.lineas.some(o => / automático$/.test(o.confirmado_por || ''));
+
+// La pagó con el saldo de su billetera (Billeteras)
+const conSaldo = c => c.lineas.some(o => o.metodo_pago === 'saldo');
+
+// Con saldo y con cuentas para todo: la entregó la base (pagar_con_saldo
+// firma "saldo:usuario"). Si quedó sin stock, o la cerraste a mano, no.
+const entregadoSolo = c => c.lineas.every(o => o.estado === 'entregado' && /^saldo:/.test(o.confirmado_por || ''));
+
+// El número del comprobante. Con saldo la base anota "saldo": eso ya lo
+// dice "Pagado con saldo"
+const comprobanteDe = L => L.find(o => o.referencia_pago && o.metodo_pago !== 'saldo')?.referencia_pago;
+
+// Cómo la pagó, para el Excel
+const comoPago = p => p.metodo_pago === 'saldo' ? 'Saldo'
+  : ['binance', 'bsc'].includes(p.metodo_pago) ? 'Binance (USDT)' : 'QR Bolivia';
 
 const badgeEstado = (estado, txt) => {
   const e = ESTADOS[estado] || ESTADOS.cancelado;
@@ -1779,7 +1797,7 @@ function pintarRecarga(c) {
   }).join('');
 
   // Qué falta, en una frase
-  const pago = L.some(o => o.metodo_pago === 'saldo') ? ' con su saldo'
+  const pago = conSaldo(c) ? ' con su saldo'
              : confirmadoSolo(c) ? ` por ${metodoUsdt(c)}` : '';
   const paso = !porHacer ? ''
     : principal === 'sin_stock' || principal === 'pagado'
@@ -1790,7 +1808,7 @@ function pintarRecarga(c) {
 
   // Quién es. El nombre y el WhatsApp se pueden anotar acá: sin el número
   // después no hay a quién avisarle.
-  const comprobante = L.find(o => o.referencia_pago)?.referencia_pago;
+  const comprobante = comprobanteDe(L);
   const cuando = cuandoFue(p.creado_en);
   const quien = [
     `<b>${escapar(cli.nombre || 'Sin nombre')}</b>`,
@@ -1825,6 +1843,7 @@ function pintarRecarga(c) {
         <span class="vt-rec-bs">
           <b>${bsTxt(c.total)}</b>
           ${usdtDe(c) ? `<small>${metodoUsdt(c)} · ${usdtDe(c)}</small>` : ''}
+          ${conSaldo(c) ? '<small>Pagado con saldo</small>' : ''}
           ${cartelDe(c)}
         </span>
       </div>
@@ -1872,7 +1891,7 @@ function pintarCompra(c) {
   const cartel = cartelDe(c);
 
   const wa = (p.cliente_whatsapp || '').replace(/[^0-9]/g, '');
-  const comprobante = L.find(o => o.referencia_pago)?.referencia_pago;
+  const comprobante = comprobanteDe(L);
   // Entregada, manda el momento de la entrega (la última, si fue de a
   // partes): es el dato que se busca cuando alguien reclama.
   const entregadaEn = L.map(o => o.entregado_en).filter(Boolean).sort().pop();
@@ -1994,8 +2013,9 @@ function pintarCompra(c) {
         <span class="vt-precio" title="Lo que paga el cliente${c.descuento > 0 ? ', ya con el descuento combo' : ''}">${bsTxt(c.total)}</span>
         ${usdtDe(c) ? `<span class="vt-usdt" title="Eligió pagar en USDT">${metodoUsdt(c)} · ${usdtDe(c)}${
           confirmadoSolo(c) ? ' · confirmado solo' : ''}</span>` : ''}
-        ${c.lineas.some(o => o.metodo_pago === 'saldo')
-          ? '<span class="vt-usdt" title="Lo pagó con el saldo de su billetera (Billeteras)">Pagado con saldo · entregado solo</span>' : ''}
+        ${conSaldo(c)
+          ? `<span class="vt-usdt" title="Lo pagó con el saldo de su billetera (Billeteras)">Pagado con saldo${
+            entregadoSolo(c) ? ' · entregado solo' : ''}</span>` : ''}
         ${cartel}
         ${acciones}
       </div>
@@ -2953,7 +2973,8 @@ async function leerVentasDelMes(mes) {
       precio:    aDosDec(p.precio),
       descuento: aDosDec(p.descuento),
       estado:    p.estado === 'entregado' ? 'Entregado' : 'Pagado, falta entregar',
-      referencia: p.referencia_pago || ''
+      pago:      comoPago(p),
+      referencia: comprobanteDe([p]) || ''
     }));
 
   const totales = {
@@ -3014,13 +3035,13 @@ async function bajarExcel() {
 
     // ---- Hoja 1: las ventas, una por renglón ----
     const titulos = ['Fecha', 'Pedido', 'Producto', 'Suscripción (días)', 'Cliente', 'WhatsApp',
-                     'Precio cobrado (Bs)', 'Descuento combo (Bs)', 'Estado', 'Nombre en la transferencia'];
+                     'Precio cobrado (Bs)', 'Descuento combo (Bs)', 'Estado', 'Pagó con', 'Nombre en la transferencia'];
     const renglones = filas.map(f => [
       fechaExcel(f.fecha), f.numero, f.producto, f.dias, f.cliente, f.whatsapp,
-      f.precio, f.descuento, f.estado, f.referencia
+      f.precio, f.descuento, f.estado, f.pago, f.referencia
     ]);
     const total = ['Total', '', `${totales.ventas} ventas`, '', '', '',
-                   totales.vendido, '', '', ''];
+                   totales.vendido, '', '', '', ''];
     const hoja = XLSX.utils.aoa_to_sheet([titulos, ...renglones, [], total]);
 
     // Formatos: la fecha como fecha y la plata con dos decimales
@@ -3033,7 +3054,7 @@ async function bajarExcel() {
         if (celda && typeof celda.v === 'number') celda.z = '#,##0.00';
       }
     }
-    hoja['!cols'] = [16, 8, 38, 10, 20, 14, 12, 12, 20, 24].map(wch => ({ wch }));
+    hoja['!cols'] = [16, 8, 38, 10, 20, 14, 12, 12, 20, 15, 24].map(wch => ({ wch }));
     hoja['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: renglones.length, c: titulos.length - 1 } }) };
 
     // ---- Hoja 2: resumen por producto ----

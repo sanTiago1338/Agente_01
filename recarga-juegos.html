@@ -1476,27 +1476,27 @@
 
   </style>
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261223084347">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231010153">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261223084347">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231010153">
   <!-- Acabado premium de las tarjetas, todo el año (css/premium.css): solo colores, sombras y reflejos -->
-  <link rel="stylesheet" href="css/premium.css?v=20261223084347">
+  <link rel="stylesheet" href="css/premium.css?v=20261231010153">
   <!-- Efectos (js/efectos.js): nieve al comprar, inclinación 3D al pasar el puntero, el carrito que salta -->
-  <script src="js/efectos.js?v=20261223084347" defer></script>
+  <script src="js/efectos.js?v=20261231010153" defer></script>
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261223084347">
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231010153">
   <!-- Mariposas y pétalos que flotan (js/mariposas.js): una capa suelta, sin clics -->
-  <script src="js/mariposas.js?v=20261223084347" defer></script>
-  <script src="js/barra-vidrio.js?v=20261223084347" defer></script>
+  <script src="js/mariposas.js?v=20261231010153" defer></script>
+  <script src="js/barra-vidrio.js?v=20261231010153" defer></script>
   <!-- El registro del cliente: usuario y WhatsApp (botón "Usuario") -->
-  <script src="js/usuario.js?v=20261223084347" defer></script>
+  <script src="js/usuario.js?v=20261231010153" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261223084347"></script>
-  <script src="js/temporada.js?v=20261223084347"></script>
+  <script src="js/config-tienda.js?v=20261231010153"></script>
+  <script src="js/temporada.js?v=20261231010153"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261223084347"></script>
+  <script src="js/tenido.js?v=20261231010153"></script>
 </head>
 <body>
 
@@ -1598,9 +1598,9 @@
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261223084347" data-activa="juegos"></script>
+  <script src="js/barra-abajo.js?v=20261231010153" data-activa="juegos"></script>
   <!-- Las fotos en dos tamaños: la chica para las tarjetas (js/fotos.js) -->
-  <script src="js/fotos.js?v=20261223084347"></script>
+  <script src="js/fotos.js?v=20261231010153"></script>
 
   <!-- MODAL -->
   <div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
@@ -1682,8 +1682,10 @@
       if (grid) grid.innerHTML =
         `<div style="grid-column:1/-1; text-align:center; padding:3rem 1rem; color:#9a9a9a;">` +
         `<div style="font-size:2.5rem; margin-bottom:.7rem; display:flex; justify-content:center; color:var(--error, #dc2626);"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>` +
-        `<div style="font-weight:900; color:#fff; margin-bottom:.35rem;">No se pudieron cargar los juegos</div>` +
-        `<div style="font-size:.9rem;">${mensaje}</div></div>`;
+        `<div style="font-weight:900; color:var(--tinta); margin-bottom:.35rem;">No se pudieron cargar los juegos</div>` +
+        `<div style="font-size:.9rem; color:var(--tinta-media);">Revisá tu internet y probá de nuevo.</div>` +
+        `<button type="button" onclick="location.reload()" style="margin-top:1.1rem; padding:.7rem 1.4rem; border:1px solid rgba(255,255,255,.9); border-radius:999px; background:rgba(255,255,255,.65); color:var(--tinta); font:800 .9rem 'Outfit',sans-serif; cursor:pointer; box-shadow:0 4px 12px rgba(20,22,26,.08), 0 0 0 .5px rgba(20,22,26,.1);">Probar de nuevo</button></div>`;
+      window.addEventListener('online', () => { if (!GAMES.length) location.reload(); }, { once: true });
     };
 
     // Redirige cualquier imagen de /Img a su versión liviana de /Img/opt.
@@ -1936,6 +1938,26 @@
     // pedido, se puede pagar con el saldo del perfil y el precio no se
     // puede tocar desde el link. Devuelve { token } o { error }; null si
     // no hubo forma de hablar con la base (entonces va el camino de antes).
+    //
+    // UNA QUE YA ARMÓ Y NO PAGÓ: si vuelve atrás y toca "Comprar ahora" de
+    // nuevo con el mismo paquete y los mismos datos, sigue con ese pedido en
+    // vez de dejar dos iguales para confirmar. La que ya pagó (o avisó que
+    // pagó, 'tiago-ya-pague' de pagar-qr.html) no cuenta: puede querer dos.
+    const LLAVE_RECARGA = 'tiago-recarga-en-curso';
+    async function recargaSinPagar(huella, precio) {
+      let r = null, yaPago = null;
+      try {
+        r = JSON.parse(localStorage.getItem(LLAVE_RECARGA) || 'null');
+        yaPago = localStorage.getItem('tiago-ya-pague');
+      } catch (e) { /* sin almacenamiento: va una nueva */ }
+      if (!r || r.huella !== huella || r.token === yaPago || Date.now() - r.cuando > 864e5) return null;
+      const { mirarPedido } = await import(new URL('js/pedido-automatico.js', document.baseURI).href);
+      const c = await mirarPedido(r.token, 2);
+      const lineas = (c && c.lineas) || [];
+      return lineas.length && lineas.every(l => l.estado === 'esperando_pago')
+        && Math.abs(Number(c.total) - Number(precio)) < 0.01 ? r.token : null;
+    }
+
     async function crearPedidoJuego(pkg, datos) {
       try {
         const base = document.baseURI;
@@ -1947,6 +1969,10 @@
         let wa = tu ? tu.whatsappCompleto : '';
         if (!wa) { try { wa = (localStorage.getItem('tiago-whatsapp') || '').replace(/\D/g, ''); } catch (e) { /* nada */ } }
         const clave = prueba && prueba.clavePrueba ? prueba.clavePrueba() : null;
+        const huella = JSON.stringify([CURRENT_GAME.id, pkg.tab || '', pkg.label || '', datos.id || '',
+          datos.servidor || '', datos.correo || '', tu ? tu.usuario : '', clave ? 'prueba' : '']);
+        const deAntes = await recargaSinPagar(huella, pkg.price).catch(() => null);
+        if (deAntes) return { token: deAntes };
         const { data, error } = await sb.rpc('crear_pedido_juego', {
           p_juego:    CURRENT_GAME.id,
           p_grupo:    pkg.tab || '',
@@ -1965,6 +1991,9 @@
         }
         const fila = Array.isArray(data) ? data[0] : data;
         if (!fila || !fila.token) return null;
+        try {
+          localStorage.setItem(LLAVE_RECARGA, JSON.stringify({ token: fila.token, huella, cuando: Date.now() }));
+        } catch (e) { /* da igual */ }
         // Con la sesión del perfil abierta, la recarga queda en su perfil
         import(new URL('js/historial.js', base).href).then(h => h.ligarCompra(fila.token)).catch(() => {});
         return { token: fila.token };
@@ -2361,7 +2390,7 @@
     );
   </script>
 
-  <script src="wa-bubble.js?v=20261223084347" defer></script>
-  <script src="bg-burbujas.js?v=20261223084347" defer></script>
+  <script src="wa-bubble.js?v=20261231010153" defer></script>
+  <script src="bg-burbujas.js?v=20261231010153" defer></script>
 </body>
 </html>

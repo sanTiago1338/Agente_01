@@ -401,12 +401,14 @@ html.navidad .ofertas-title::after {
    -7 %" en una cinta verde pino */
 html.navidad .plan-desc {
   color: #fff;
-  background: linear-gradient(180deg, #2fb072, #157a4a);
+  background: linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,0) 52%),
+              linear-gradient(180deg, rgba(47,176,114,.94), rgba(21,122,74,.92));
   border-radius: 999px;
   padding: .16rem .55rem;
   letter-spacing: .04em;
   text-transform: uppercase;
-  box-shadow: 0 3px 10px rgba(21,122,74,.25);
+  box-shadow: 0 3px 10px rgba(21,122,74,.28), var(--vidrio-canto-color);
+  text-shadow: 0 1px 1px rgba(4,56,32,.4);
 }
 html.navidad .plan-desc::before { content: 'Navidad '; }
 

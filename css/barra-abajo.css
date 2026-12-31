@@ -150,13 +150,13 @@ html.con-barra-abajo body {
   min-width: 16px; height: 16px;
   padding: 0 4px;
   border-radius: 99px;
-  background: var(--rojo, #f472b6);
+  background: var(--vidrio-rosa, #f472b6);
   color: var(--marca-tinta, #500724);
   font-size: 0.58rem;
   font-weight: 800;
   display: flex; align-items: center; justify-content: center;
   /* El aro blanco lo despega del ícono, como en los avisos de iOS */
-  box-shadow: 0 0 0 2px rgba(255,255,255,.95);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.95), inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 2px rgba(157,23,77,.16);
 }
 
 @media (prefers-reduced-motion: reduce) {

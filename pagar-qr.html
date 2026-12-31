@@ -690,14 +690,15 @@
     font-weight: 800;
     letter-spacing: .02em;
     color: var(--marca-texto);
-    background: rgba(var(--marca-rgb),.07);
-    border: 1px solid rgba(var(--marca-rgb),.14);
+    background: var(--vidrio-rosado);
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(var(--marca-rgb),.3), 0 2px 8px rgba(var(--marca-rgb),.1);
   }
   .pay-metodo:empty { display: none; }
   .pay-metodo svg { width: 16px; height: 16px; flex: none; }
   .pay-metodo.binance {
-    color: #f0b90b; background: linear-gradient(180deg, rgba(47,51,59,.9), rgba(24,26,31,.88));
-    border-color: rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 2px 8px rgba(20,22,26,.18);
+    color: #f7c52c; background: var(--vidrio-oscuro);
+    border-color: rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.42), 0 2px 8px rgba(20,22,26,.18);
   }
   /* Desde otra billetera, por la red BSC: debajo de los pasos de Binance,
      separado. El aviso de la red bien visible, y la dirección larga que se
@@ -841,18 +842,19 @@
     display: inline-flex; align-items: center; padding: .2rem .72rem;
     border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap;
     border: 1px solid transparent;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 1px 4px rgba(20,22,26,.06);
   }
-  .pp-pill.pendiente { background: rgba(20,22,26,.06);  color: var(--tinta-media); border-color: rgba(20,22,26,.12); }
-  .pp-pill.pagado    { background: rgba(18,140,126,.12); color: #0b6e57;           border-color: rgba(18,140,126,.32); }
-  .pp-pill.cancelado { background: rgba(220,38,38,.08);  color: var(--error);       border-color: rgba(220,38,38,.25); }
+  .pp-pill.pendiente { background: var(--vidrio-humo);   color: var(--tinta-media); border-color: rgba(20,22,26,.12); }
+  .pp-pill.pagado    { background: var(--vidrio-menta);  color: #0b6e57;           border-color: rgba(18,140,126,.32); }
+  .pp-pill.cancelado { background: var(--vidrio-rosado); color: var(--error);       border-color: rgba(220,38,38,.25); }
 
   /* El correo o el usuario que pide un plan: vidrio claro, como los campos
      de "Crear perfil" (js/usuario.js) */
   .campo-vidrio {
     width: 100%; box-sizing: border-box; padding: .7rem .85rem; border-radius: 12px;
     font: 500 .9rem 'Outfit', sans-serif; color: var(--tinta);
-    background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85);
-    box-shadow: inset 0 1px 2px rgba(20,22,26,.06), 0 0 0 .5px rgba(20,22,26,.18);
+    background: var(--vidrio-campo); border: 1px solid rgba(255,255,255,.85);
+    box-shadow: var(--vidrio-campo-canto);
     transition: box-shadow .2s, background .2s;
   }
   .campo-vidrio::placeholder { color: var(--tinta-tenue); }
@@ -963,22 +965,22 @@
 
   </style>
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261231110815">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231150936">
   <!-- Los accesos de la cuenta entregada (css/accesos.css): los mismos de Mis compras -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261231110815">
+  <link rel="stylesheet" href="css/accesos.css?v=20261231150936">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231110815">
-  <script src="js/barra-vidrio.js?v=20261231110815" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231150936">
+  <script src="js/barra-vidrio.js?v=20261231150936" defer></script>
   <!-- El usuario registrado (js/usuario.js), para que el pedido salga a su
        nombre. Sin la ventana: acá no se interrumpe a nadie que está pagando. -->
-  <script src="js/usuario.js?v=20261231110815" defer data-ventana="no"></script>
+  <script src="js/usuario.js?v=20261231150936" defer data-ventana="no"></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261231110815"></script>
-  <script src="js/temporada.js?v=20261231110815"></script>
+  <script src="js/config-tienda.js?v=20261231150936"></script>
+  <script src="js/temporada.js?v=20261231150936"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261231110815"></script>
+  <script src="js/tenido.js?v=20261231150936"></script>
 </head>
 <body>
 
@@ -1105,12 +1107,24 @@
          migrado o Supabase no contesta, esto queda invisible y la página
          funciona como siempre. Lo maneja js/pedido-automatico.js.
          ========================================================== -->
+    <!-- El sello de "¡Pago confirmado!", una sola vez: la forma y el brillo de
+         vidrio que lleva encima. Los tres resultados de abajo lo usan. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="selloForma" d="M25.1 6.4Q32 -1.5 38.9 6.4Q48.8 3 50.7 13.3Q61 15.2 57.6 25.1Q65.5 32 57.6 38.9Q61 48.7 50.7 50.7Q48.8 61 38.9 57.6Q32 65.5 25.1 57.6Q15.3 61 13.3 50.7Q3 48.8 6.4 38.9Q-1.5 32 6.4 25.1Q3 15.3 13.3 13.3Q15.2 3 25.1 6.4Z"/>
+        <linearGradient id="selloBrillo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".58"/>
+          <stop offset=".52" stop-color="#fff" stop-opacity=".06"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    </svg>
     <div id="cajaPedido" style="display:none;">
 
       <!-- Entregado: acá están los accesos -->
       <section class="pay-card pp-resultado" id="pedidoEntregado" style="display:none;">
         <div class="pp-sello ok" aria-hidden="true">
-          <svg viewBox="-2 -2 68 68"><path fill="currentColor" d="M25.1 6.4Q32 -1.5 38.9 6.4Q48.8 3 50.7 13.3Q61 15.2 57.6 25.1Q65.5 32 57.6 38.9Q61 48.7 50.7 50.7Q48.8 61 38.9 57.6Q32 65.5 25.1 57.6Q15.3 61 13.3 50.7Q3 48.8 6.4 38.9Q-1.5 32 6.4 25.1Q3 15.3 13.3 13.3Q15.2 3 25.1 6.4Z"/><path d="m22 32.5 7 7 13.5-14" fill="none" stroke="#06231b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="-2 -2 68 68"><use href="#selloForma" fill="currentColor"/><use href="#selloForma" fill="url(#selloBrillo)" stroke="rgba(255,255,255,.65)" stroke-width="1.2"/><path d="m22 32.5 7 7 13.5-14" fill="none" stroke="#06231b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <h2 class="pp-res-titulo">¡Pago confirmado!</h2>
         <!-- El texto lo pone js: cambia si se entregó por WhatsApp o a medias -->
@@ -1150,7 +1164,7 @@
       <!-- Pago confirmado pero sin stock -->
       <section class="pay-card pp-resultado" id="pedidoSinStock" style="display:none;">
         <div class="pp-sello ok" aria-hidden="true">
-          <svg viewBox="-2 -2 68 68"><path fill="currentColor" d="M25.1 6.4Q32 -1.5 38.9 6.4Q48.8 3 50.7 13.3Q61 15.2 57.6 25.1Q65.5 32 57.6 38.9Q61 48.7 50.7 50.7Q48.8 61 38.9 57.6Q32 65.5 25.1 57.6Q15.3 61 13.3 50.7Q3 48.8 6.4 38.9Q-1.5 32 6.4 25.1Q3 15.3 13.3 13.3Q15.2 3 25.1 6.4Z"/><path d="m22 32.5 7 7 13.5-14" fill="none" stroke="#06231b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="-2 -2 68 68"><use href="#selloForma" fill="currentColor"/><use href="#selloForma" fill="url(#selloBrillo)" stroke="rgba(255,255,255,.65)" stroke-width="1.2"/><path d="m22 32.5 7 7 13.5-14" fill="none" stroke="#06231b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <h2 class="pp-res-titulo">¡Recibimos tu pago!</h2>
         <p class="pp-res-texto">
@@ -1169,7 +1183,7 @@
            un pedido que ya no existia. Decirselo es lo minimo. -->
       <section class="pay-card pp-resultado" id="pedidoCancelado" style="display:none;">
         <div class="pp-sello no" aria-hidden="true">
-          <svg viewBox="-2 -2 68 68"><path fill="currentColor" d="M25.1 6.4Q32 -1.5 38.9 6.4Q48.8 3 50.7 13.3Q61 15.2 57.6 25.1Q65.5 32 57.6 38.9Q61 48.7 50.7 50.7Q48.8 61 38.9 57.6Q32 65.5 25.1 57.6Q15.3 61 13.3 50.7Q3 48.8 6.4 38.9Q-1.5 32 6.4 25.1Q3 15.3 13.3 13.3Q15.2 3 25.1 6.4Z"/><path d="m24 24 16 16M40 24 24 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+          <svg viewBox="-2 -2 68 68"><use href="#selloForma" fill="currentColor"/><use href="#selloForma" fill="url(#selloBrillo)" stroke="rgba(255,255,255,.65)" stroke-width="1.2"/><path d="m24 24 16 16M40 24 24 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
         </div>
         <h2 class="pp-res-titulo">Este pedido fue cancelado</h2>
         <p class="pp-res-texto">
@@ -2814,8 +2828,8 @@
 
   <!-- "Pagar con mi saldo": con perfil y saldo, se paga con un toque y se
        entrega al instante (supabase/31-perfiles-y-billetera.sql) -->
-  <script type="module" src="js/pagar-con-saldo.js?v=20261231110815"></script>
+  <script type="module" src="js/pagar-con-saldo.js?v=20261231150936"></script>
 
-  <script src="bg-burbujas.js?v=20261231110815" defer></script>
+  <script src="bg-burbujas.js?v=20261231150936" defer></script>
 </body>
 </html>

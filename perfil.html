@@ -223,7 +223,7 @@
   .pf-revision {
     display: inline-flex; align-items: center; gap: .4rem; margin-top: .8rem;
     padding: .4rem .8rem; border-radius: 999px; font-size: .78rem; font-weight: 800;
-    color: #92400e; background: rgba(245,158,11,.16);
+    color: #92400e; background: var(--vidrio-ambar); box-shadow: var(--vidrio-etiqueta-canto);
   }
   .pf-revision::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
 
@@ -263,10 +263,10 @@
   .pf-btn[aria-busy="true"] { opacity: .7; pointer-events: none; }
   .pf-debe-aviso { flex: 1 0 100%; text-align: center; padding-bottom: .2rem; }
   .pf-nota { font-size: .8rem; line-height: 1.5; color: var(--tinta-media); padding-top: .7rem; border-top: 1px solid rgba(20,22,26,.07); }
-  .pf-chip { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 800; }
-  .pf-chip.revisando { color: #92400e; background: rgba(245,158,11,.16); }
-  .pf-chip.acreditada { color: #15803d; background: rgba(22,163,74,.13); }
-  .pf-chip.rechazada { color: #b91c1c; background: rgba(220,38,38,.1); }
+  .pf-chip { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 800; box-shadow: var(--vidrio-etiqueta-canto); }
+  .pf-chip.revisando { color: #92400e; background: var(--vidrio-ambar); }
+  .pf-chip.acreditada { color: #15803d; background: var(--vidrio-menta); }
+  .pf-chip.rechazada { color: #b91c1c; background: var(--vidrio-rosado); }
 
   .pf-cuenta { display: grid; gap: .5rem; }
   .pf-cuenta .pf-btn { justify-content: flex-start; }
@@ -321,20 +321,20 @@
   .rc-listo p { font-size: .9rem; line-height: 1.55; color: var(--tinta-media); margin: .4rem auto 0; max-width: 26rem; }
 </style>
   <!-- El vidrio común a todas las páginas: va después de los estilos propios -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231110815">
-  <link rel="stylesheet" href="css/vidrio.css?v=20261231110815">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231150936">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231150936">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231110815">
-  <script src="js/barra-vidrio.js?v=20261231110815" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231150936">
+  <script src="js/barra-vidrio.js?v=20261231150936" defer></script>
   <!-- El perfil del cliente: crear perfil, iniciar sesión, la sesión -->
-  <script src="js/usuario.js?v=20261231110815" defer></script>
+  <script src="js/usuario.js?v=20261231150936" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261231110815"></script>
-  <script src="js/temporada.js?v=20261231110815"></script>
+  <script src="js/config-tienda.js?v=20261231150936"></script>
+  <script src="js/temporada.js?v=20261231150936"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261231110815"></script>
+  <script src="js/tenido.js?v=20261231150936"></script>
 </head>
 <body>
 
@@ -349,7 +349,7 @@
 <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
      La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
      tiene que estar antes de que arranquen los demás scripts. -->
-<script src="js/barra-abajo.js?v=20261231110815" data-activa="perfil"></script>
+<script src="js/barra-abajo.js?v=20261231150936" data-activa="perfil"></script>
 
 <script type="module">
 // Enteros y no por nombre: recién publicado, el navegador puede tener guardados
@@ -1006,6 +1006,6 @@ document.addEventListener('perfil-cambiado', () => {
 cargar();
 </script>
 
-<script src="bg-burbujas.js?v=20261231110815" defer></script>
+<script src="bg-burbujas.js?v=20261231150936" defer></script>
 </body>
 </html>

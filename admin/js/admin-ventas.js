@@ -285,7 +285,7 @@ css.textContent = `
   .vt-prueba {
     display: inline-block; margin-left: 6px; vertical-align: 1px;
     padding: 1px 8px; border-radius: 99px;
-    background: #1f2430; color: #fde68a;
+    background: var(--oscuro-vidrio); box-shadow: inset 0 1px 0 rgba(255,255,255,.42); color: #fde68a;
     font-family: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: .03em;
   }
   .vt-prueba-fila {
@@ -355,7 +355,7 @@ css.textContent = `
     font-size: 12.5px; cursor: default;
   }
   .vt-f-correo b { font-weight: 700; overflow-wrap: anywhere; }
-  .vt-f-correo .vt-mini { padding: 3px 10px; background: var(--capa-campo); }
+  .vt-f-correo .vt-mini { padding: 3px 10px; }
   .vt-f-correo.falta { background: rgba(var(--warn-rgb),.13); color: var(--warn-tinta); font-weight: 600; }
   /* En "Ver", adentro de la tarjeta, como un renglón más del cliente */
   .vt-correo {
@@ -365,7 +365,7 @@ css.textContent = `
     font-size: 12.5px;
   }
   .vt-correo b { font-weight: 700; overflow-wrap: anywhere; }
-  .vt-correo .vt-mini { padding: 3px 10px; text-decoration: none; background: var(--capa-campo); }
+  .vt-correo .vt-mini { padding: 3px 10px; text-decoration: none; }
   .vt-correo.falta { background: rgba(var(--warn-rgb),.13); color: var(--warn-tinta); font-weight: 600; }
   .vt-correo.falta .vt-mini { color: var(--warn-tinta); border-color: rgba(var(--warn-rgb),.45); }
 
@@ -580,7 +580,7 @@ css.textContent = `
   .vt-rec-dato > b.largo { font-size: 15px; }
   .vt-rec-dato > i { flex: 1; min-width: 0; font-style: normal; font-size: 13.5px; color: var(--gris); }
   .vt-rec-dato .vt-mini {
-    flex: none; min-width: 82px; min-height: 38px; background: var(--capa-campo); text-align: center; text-decoration: none;
+    flex: none; min-width: 82px; min-height: 38px; text-align: center; text-decoration: none;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .vt-rec-dato .vt-mini:hover { border-color: var(--acento); color: var(--acento-oscuro); }

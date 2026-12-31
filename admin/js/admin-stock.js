@@ -276,21 +276,22 @@ css.textContent = `
     font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .st-rebaja:hover { border-color: rgba(21,128,61,.45); }
-  .st-rebaja.on { color: #15803d; border-color: rgba(21,128,61,.35); background: rgba(21,128,61,.1); }
+  .st-rebaja.on { color: #15803d; border-color: rgba(21,128,61,.35); background: var(--luz-etiqueta), rgba(21,128,61,.14); }
   .st-rebaja:disabled { opacity: .6; cursor: wait; }
   /* El interruptor, a la izquierda de la palabra: gris apagado, verde prendido */
   .st-rebaja .knob, .st-switch .knob {
     position: relative; flex: none;
     width: 24px; height: 14px; border-radius: 99px;
-    background: rgba(20,22,26,.2); transition: background .15s;
+    background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.34)), var(--riel, rgba(20,22,26,.2));
+    box-shadow: inset 0 1px 2px rgba(16,24,40,.2), inset 0 -1px 0 rgba(255,255,255,.45); transition: background .15s;
   }
   .st-rebaja .knob::after, .st-switch .knob::after {
     content: ''; position: absolute; top: 2px; left: 2px;
     width: 10px; height: 10px; border-radius: 50%;
-    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25);
+    background: linear-gradient(180deg, #fff, rgba(255,255,255,.84)); box-shadow: 0 1px 2px rgba(0,0,0,.28), inset 0 1px 0 #fff;
     transition: transform .15s;
   }
-  .st-rebaja.on .knob, .st-switch input:checked + .knob { background: #16a34a; }
+  .st-rebaja.on .knob, .st-switch input:checked + .knob { --riel: #16a34a; }
   .st-rebaja.on .knob::after, .st-switch input:checked + .knob::after { transform: translateX(10px); }
 
   .st-rebaja-fila {

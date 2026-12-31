@@ -193,7 +193,7 @@
     '  animation:tu-aparecer .2s ease-out}',
     '.tu-fondo[hidden]{display:none}',
     '.tu-caja{position:relative;box-sizing:border-box;width:100%;max-width:600px;max-height:85vh;overflow-y:auto;',
-    '  padding:1.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;color:var(--tinta,#14161a);',
+    '  padding:1.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;--tinta-media:#14161a;--tinta-suave:#262a33;color:var(--tinta,#14161a);',
     '  background:linear-gradient(180deg,rgba(255,255,255,.37),rgba(255,255,255,.3));',
     '  -webkit-backdrop-filter:blur(28px) saturate(170%) brightness(1.15);backdrop-filter:blur(28px) saturate(170%) brightness(1.15);',
     '  border:1px solid rgba(255,255,255,.9);box-shadow:0 -12px 40px rgba(20,22,26,.18),inset 0 1px 0 #fff;',
@@ -239,8 +239,8 @@
     /* Los campos: vidrio claro, como el buscador de la tienda. El de
        WhatsApp es una sola cápsula con el +591 adentro. */
     '.tu-caja input,.tu-tel{width:100%;box-sizing:border-box;height:50px;border-radius:14px;',
-    '  border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.55);color:var(--tinta,#14161a);',
-    '  box-shadow:inset 0 1px 2px rgba(20,22,26,.06),0 0 0 .5px rgba(20,22,26,.12);',
+    '  border:1px solid rgba(255,255,255,.85);background:var(--vidrio-campo,rgba(255,255,255,.55));color:var(--tinta,#14161a);',
+    '  box-shadow:var(--vidrio-campo-canto,inset 0 1px 2px rgba(20,22,26,.06),0 0 0 .5px rgba(20,22,26,.12));',
     '  transition:border-color .2s,box-shadow .2s,background .2s}',
     '.tu-caja input{padding:0 .95rem;font:inherit;font-size:1rem}',
     '.tu-caja input::placeholder{color:var(--tinta-tenue,#656b77)}',
@@ -324,7 +324,7 @@
     '.tu-ayuda{margin:.35rem 0 0 .2rem;font-size:.74rem;color:var(--tinta-media,#3d424b)}',
     '.tu-ok[disabled]{opacity:.6;cursor:progress}',
     '.tu-olvido{display:block;margin:.2rem auto 0;text-align:center;font-size:.82rem;font-weight:700;',
-    '  color:var(--marca-texto,#db2777);text-decoration:none}',
+    '  color:#9d174d;text-decoration:none}',
     '.tu-olvido[hidden]{display:none}'
   ].join('\n');
 

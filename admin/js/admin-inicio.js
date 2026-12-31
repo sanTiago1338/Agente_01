@@ -51,10 +51,10 @@ css.textContent = `
   .ini-refrescar {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 7px 12px; border-radius: 9px;
-    border: 1px solid var(--borde-2); background: var(--capa-campo); box-shadow: var(--canto-campo);
+    border: 1px solid var(--borde-2); background: var(--capa-boton); box-shadow: var(--canto-boton);
     font: 600 13px var(--letra); color: var(--tinta-media); cursor: pointer;
   }
-  .ini-refrescar:hover { background: var(--superficie-2); color: var(--tinta); }
+  .ini-refrescar:hover { background: var(--capa-boton-2); color: var(--tinta); }
   .ini-refrescar:disabled { opacity: .5; cursor: wait; }
 
   /* ---- Cifras ---- */
@@ -283,11 +283,11 @@ css.textContent = `
   .ini-embudo { margin-bottom: 12px; }
   .ini-caja-cab > .ini-rango { display: inline-flex; border: 1px solid var(--borde-2); border-radius: 9px; overflow: hidden; flex: none; }
   .ini-rango button {
-    border: none; background: var(--capa-campo); padding: 6px 11px;
+    border: none; background: var(--capa-boton); box-shadow: inset 0 1px 0 #fff; padding: 6px 11px;
     font: 600 12.5px var(--letra); color: var(--tinta-media); cursor: pointer;
   }
   .ini-rango button + button { border-left: 1px solid var(--borde-2); }
-  .ini-rango button.on { background: var(--oscuro-vidrio); color: #fff; }
+  .ini-rango button.on { background: var(--oscuro-vidrio); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); color: #fff; }
   .ini-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .ini-paso {
     display: grid;
@@ -299,7 +299,7 @@ css.textContent = `
   .ini-paso-nom small { display: block; font-weight: 400; font-size: 12px; color: var(--tinta-suave); }
   .ini-paso-riel { height: 14px; border-radius: 7px; background: var(--superficie-2); overflow: hidden; }
   .ini-paso-barra { height: 100%; border-radius: 7px; background: var(--barra-cielo-h); min-width: 2px; }
-  .ini-paso:last-child .ini-paso-barra { background: #15803d; }
+  .ini-paso:last-child .ini-paso-barra { background: var(--brillo), #15803d; }
   .ini-paso-n { font-size: 18px; font-weight: 800; color: var(--tinta); text-align: right; font-variant-numeric: tabular-nums; }
   .ini-paso-pc { font-size: 12.5px; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
   .ini-paso-pc b { color: var(--tinta); }

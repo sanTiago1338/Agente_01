@@ -360,8 +360,8 @@
     }
     .cr-metodo-img.binance {
       color: #f0b90b;
-      background: linear-gradient(180deg, rgba(47,51,59,.88), rgba(24,26,31,.84));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 0 0 1px rgba(255,255,255,.08);
+      background: var(--vidrio-oscuro);
+      box-shadow: var(--vidrio-oscuro-canto);
     }
     /* Mi saldo: la billetera en verde, la entrega al instante */
     .cr-metodo-img.saldo {
@@ -382,13 +382,15 @@
     .cr-listo-sello {
       width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
       font-size: 2rem; color: #fff;
-      background: linear-gradient(180deg, #34d399, #059669);
-      box-shadow: 0 8px 22px rgba(5,150,105,.3), inset 0 1px 0 rgba(255,255,255,.45);
+      border: 1px solid rgba(255,255,255,.6);
+      background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 56%),
+                  linear-gradient(180deg, rgba(52,211,153,.92), rgba(5,150,105,.88));
+      box-shadow: 0 8px 22px rgba(5,150,105,.3), inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -4px 9px rgba(4,90,62,.2);
     }
     .cr-listo-sello .ico { stroke-width: 3; }
     .cr-listo-tit { font-size: 1.25rem; font-weight: 900; color: var(--tinta); }
     .cr-listo-txt { font-size: .9rem; color: var(--tinta-media); }
-    .cr-listo-aviso { font-size: .84rem; font-weight: 600; color: #92400e; background: rgba(245,158,11,.14); padding: .5rem .8rem; border-radius: 12px; }
+    .cr-listo-aviso { font-size: .84rem; font-weight: 600; color: #92400e; background: var(--vidrio-ambar); box-shadow: var(--vidrio-etiqueta-canto); padding: .5rem .8rem; border-radius: 12px; }
     .cr-listo-accesos { width: 100%; margin-top: .3rem; }
     .cr-listo-botones { display: grid; gap: .4rem; width: 100%; max-width: 360px; margin-top: .4rem; }
     .cr-listo-botones .ck-pagar { display: block; text-decoration: none; text-align: center; }
@@ -444,8 +446,8 @@
       place-items: center;
       font-size: 0.8rem;
       color: var(--marca-tinta);
-      background: var(--marca);
-      box-shadow: 0 2px 6px rgba(var(--marca-rgb),.35);
+      background: var(--vidrio-rosa);
+      box-shadow: 0 2px 6px rgba(var(--marca-rgb),.35), var(--vidrio-rosa-canto);
       opacity: 0;
       transform: scale(.5);
       transition: opacity .2s, transform .2s;
@@ -1439,14 +1441,21 @@
       padding: .24rem .6rem;
       border-radius: 30px;
       white-space: nowrap;
+      box-shadow: var(--vidrio-etiqueta-canto);
     }
-    .plan-chip.ok   { background: rgba(18,140,126,.11); color: #0f7a6e; }
-    .plan-chip.off  { background: rgba(var(--marca-rgb),.09);   color: var(--marca-texto); }
-    .plan-chip.zona { background: var(--superficie-2);  color: var(--tinta-suave); }
-    .plan-chip.correo { background: rgba(154,116,0,.12); color: var(--oro); }
+    .plan-chip.ok   { background: var(--vidrio-menta);  color: #0b6248; }
+    .plan-chip.off  { background: var(--vidrio-rosado); color: #9d174d; }
+    .plan-chip.zona { background: var(--vidrio-humo);   color: var(--tinta-suave); }
+    .plan-chip.correo { background: var(--vidrio-ambar); color: #6b4f00; }
     /* Sale solo cuando hay una cuenta comprada esperando. Verde fuerte:
        es el argumento de venta más fuerte, "la tenés en el momento". */
-    .plan-chip.ya { background: #128C7E; color: #fff; box-shadow: 0 1px 3px rgba(18,140,126,.35); }
+    .plan-chip.ya {
+      color: #fff;
+      background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,0) 52%),
+                  linear-gradient(180deg, rgba(20,150,134,.94), rgba(14,118,106,.92));
+      box-shadow: 0 1px 4px rgba(18,140,126,.35), var(--vidrio-canto-color);
+      text-shadow: 0 1px 1px rgba(3,60,52,.4);
+    }
 
     /* Características: cada una es un bloquecito (rótulo arriba, dato
        abajo) y entran tantos por fila como permita la tarjeta. */
@@ -1508,8 +1517,9 @@
     .plan-ahorro { display: flex; align-items: center; gap: .4rem; margin-top: .35rem; font-size: .78rem; color: var(--tinta-suave); }
     .plan-ahorro s { text-decoration-thickness: 1.5px; }
     .plan-desc {
-      background: rgba(var(--marca-rgb),.1);
-      color: var(--marca-texto);
+      background: var(--vidrio-rosado);
+      box-shadow: var(--vidrio-etiqueta-canto);
+      color: #9d174d;
       font-weight: 800;
       font-size: .7rem;
       padding: .12rem .45rem;
@@ -1551,8 +1561,15 @@
       cursor: not-allowed;
       box-shadow: none;
     }
-    /* El de "Consultar" es un enlace a WhatsApp, no un botón */
-    a.plan-comprar { background: var(--verde-wa, #128C7E); box-shadow: 0 4px 14px rgba(18,140,126,.24); }
+    /* El de "Consultar" es un enlace a WhatsApp, no un botón: el vidrio
+       verde de los demás de WhatsApp */
+    a.plan-comprar, a.plan-comprar:hover {
+      background: var(--vidrio-verde);
+      border-color: rgba(255,255,255,.55);
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(3,60,52,.5);
+      box-shadow: 0 6px 18px rgba(18,140,126,.26), var(--vidrio-canto-color);
+    }
 
     /* Tarjeta angosta (celular): el botón ocupa todo el ancho, al dedo */
     @container (max-width: 380px) {
@@ -1596,7 +1613,8 @@
       border-radius: 11px;
       display: grid;
       place-items: center;
-      background: rgba(var(--marca-rgb),.09);
+      background: var(--vidrio-rosado);
+      box-shadow: var(--vidrio-etiqueta-canto);
       color: var(--marca-texto);
       font-size: 1.05rem;
       flex-shrink: 0;
@@ -1711,7 +1729,7 @@
     }
     .ck-terminos-caja:has(input:checked) {
       border-color: rgba(var(--marca-rgb),.35);
-      background: rgba(var(--marca-rgb),.03);
+      background: linear-gradient(rgba(var(--marca-rgb),.05), rgba(var(--marca-rgb),.05)), var(--vidrio-caja);
     }
     @keyframes ck-latido {
       0%, 100% { opacity: 0; }
@@ -1735,12 +1753,28 @@
       color: var(--tinta-media);
       user-select: none;
     }
+    /* La casilla: una baldosa de vidrio que se llena de rosa al tildarla */
     .ck-terminos input {
-      width: 19px; height: 19px;
-      accent-color: var(--marca);
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 20px;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 6px;
+      background: var(--vidrio-campo);
+      box-shadow: inset 0 1px 2px rgba(20,22,26,.1), 0 0 0 .5px rgba(20,22,26,.3), 0 1px 4px rgba(20,22,26,.12);
       cursor: pointer;
       flex-shrink: 0;
-      margin-top: .02rem;
+      margin: 0;
+      transition: background .15s, box-shadow .15s;
+    }
+    .ck-terminos input:checked {
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23500724' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.4 8.5 3.1 3.1 6.1-6.8'/%3E%3C/svg%3E") center / 14px no-repeat,
+        var(--vidrio-rosa);
+      box-shadow: var(--vidrio-rosa-canto), 0 0 0 .5px rgba(var(--marca-rgb),.45), 0 2px 8px rgba(var(--marca-rgb),.3);
+    }
+    .ck-terminos input:focus-visible { outline: 2px solid var(--marca-texto); outline-offset: 2px; }
+    @media (forced-colors: active) {
+      .ck-terminos input { -webkit-appearance: auto; appearance: auto; }
     }
     .ck-terminos a { color: var(--marca-texto); font-weight: 600; }
     .ck-terminos b { color: var(--tinta); font-weight: 700; }
@@ -1752,10 +1786,10 @@
       padding: .5rem 0;
       background: none;
       border: none;
-      color: var(--marca-texto);
+      color: #9d174d;
       font-family: inherit;
       font-size: .77rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       text-decoration: underline;
     }
@@ -1793,7 +1827,7 @@
     /* Botón de pago del carrito: gris mientras no se acepten los términos */
     #cartPagarQR:disabled {
       background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.1)) !important;
-      color: var(--tinta-suave) !important;
+      color: #4b515c !important;
       box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 0 .5px rgba(20,22,26,.12) !important;
       cursor: not-allowed;
     }
@@ -1937,7 +1971,8 @@
       margin-bottom: .9rem;
       padding: .7rem .9rem;
       border-radius: 10px;
-      background: rgba(21,128,61,.09);
+      background: var(--vidrio-menta);
+      box-shadow: var(--vidrio-etiqueta-canto);
       color: #14632f;
       font-size: .9rem;
     }
@@ -1972,7 +2007,8 @@
       margin-top: .45rem;
       padding: .25rem .6rem;
       border-radius: 7px;
-      background: rgba(var(--marca-rgb),.09);
+      background: var(--vidrio-rosado);
+      box-shadow: var(--vidrio-etiqueta-canto);
       color: var(--marca-texto);
       font-size: .8rem;
       font-weight: 800;
@@ -2043,7 +2079,8 @@
     .cr-combo b { color: var(--tinta); }
     .cr-combo.aplicado {
       border: 1.5px solid rgba(21,128,61,.35);
-      background: rgba(21,128,61,.08);
+      background: var(--vidrio-menta);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.95);
       color: #14632f;
     }
     .cr-combo.aplicado b { color: #14632f; }
@@ -3044,6 +3081,14 @@
       backdrop-filter: blur(16px) saturate(140%);
     }
     .modal-sheet {
+      /* La letra de adentro va casi negra. El vidrio deja ver las fotos de
+         atrás y, cuando son oscuras, el gris de las páginas no se leía:
+         los pasos, las bajadas, "Tu pedido". El vidrio no cambia. */
+      --tinta-media: #14161a;
+      --tinta-suave: #262a33;
+      --texto:       var(--tinta-media);
+      --texto-dim:   var(--tinta-suave);
+      --gris-texto:  var(--tinta-suave);
       background: linear-gradient(180deg, rgba(255,255,255,.37), rgba(255,255,255,.3));
       -webkit-backdrop-filter: blur(28px) saturate(170%) brightness(1.15);
       backdrop-filter: blur(28px) saturate(170%) brightness(1.15);
@@ -3400,10 +3445,15 @@
     }
     .fi-nombre:focus { outline: none; }
     .fi-chips { margin-bottom: 1rem; align-items: center; }
+    /* "¡Queda 1!": la etiqueta de al lado, en ámbar */
     .fi-quedan {
-      font-size: .82rem;
+      padding: .16rem .6rem;
+      border-radius: 30px;
+      font-size: .76rem;
       font-weight: 800;
-      color: var(--oro);
+      color: #6b4f00;
+      background: var(--vidrio-ambar);
+      box-shadow: var(--vidrio-etiqueta-canto);
     }
     .fi-info .plan-precio { font-size: 2.5rem; }
     .fi-info .plan-ahorro { margin: 0 0 .45rem; font-size: .85rem; }
@@ -3611,7 +3661,7 @@
       font-weight: 900;
       letter-spacing: .18em;
       text-transform: uppercase;
-      color: var(--marca-texto);
+      color: #9d174d;   /* el rosa de siempre, más hondo: sobre el vidrio con fotos oscuras el otro no se leía */
     }
     .fi-titulo b { display: block; font-size: 1.12rem; line-height: 1.25; color: var(--tinta); }
 
@@ -3672,8 +3722,8 @@
       font-size: .85rem;
       font-weight: 900;
       color: var(--marca-tinta);
-      background: linear-gradient(180deg, var(--marca), var(--marca-oscura));
-      box-shadow: 0 3px 10px rgba(20,22,26,.15), inset 0 1px 0 rgba(255,255,255,.35);
+      background: var(--vidrio-rosa);
+      box-shadow: 0 3px 10px rgba(20,22,26,.15), var(--vidrio-rosa-canto);
     }
     .fi-pasos b { color: var(--tinta); }
 
@@ -3744,7 +3794,7 @@
     .fi-otro:focus-visible { outline: 2px solid var(--acento, var(--marca)); outline-offset: 2px; }
     .fi-otro-foto { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; }
     .fi-otro-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    /* Sobre la foto: siempre oscuro, se lea lo que se lea atrás */
+    /* Sobre la foto: vidrio oscuro, se lea lo que se lea atrás */
     .fi-otro-estado {
       position: absolute;
       top: .5rem; left: .5rem;
@@ -3753,7 +3803,8 @@
       font-size: .68rem;
       font-weight: 800;
       color: #6ee7b7;
-      background: rgba(10,10,14,.72);
+      background: var(--vidrio-oscuro);
+      box-shadow: var(--vidrio-oscuro-canto);
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
     }
@@ -3767,8 +3818,10 @@
       padding: .22rem .55rem;
       border-radius: 999px;
       color: #fff;
-      background: linear-gradient(180deg, #ff4d5e, #d61a3c);
-      box-shadow: 0 3px 10px rgba(214,26,60,.35);
+      background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0) 52%),
+                  linear-gradient(180deg, rgba(255,77,94,.94), rgba(214,26,60,.92));
+      box-shadow: 0 3px 10px rgba(214,26,60,.35), var(--vidrio-canto-color);
+      text-shadow: 0 1px 1px rgba(90,0,20,.35);
     }
     .fi-otro-txt { flex: 1; display: flex; flex-direction: column; gap: .25rem; padding: .75rem .85rem 0; }
     .fi-otro-txt .fi-plataforma { font-size: .62rem; }
@@ -3790,7 +3843,9 @@
       border-radius: 999px;
       font-size: .68rem;
       color: var(--tinta-suave);
-      border: 1px solid var(--borde);
+      background: var(--vidrio-caja);
+      border: 1px solid rgba(255,255,255,.7);
+      box-shadow: var(--vidrio-caja-canto);
     }
     .fi-otro-pie {
       display: flex;
@@ -3815,14 +3870,18 @@
       display: inline-flex;
       align-items: center;
       gap: .3rem;
-      padding: .38rem .85rem;
+      padding: calc(.38rem - 1px) calc(.85rem - 1px);
+      border: 1px solid rgba(255,255,255,.7);
       border-radius: 999px;
       font-size: .76rem;
       font-weight: 800;
       color: var(--marca-tinta);
-      background: linear-gradient(180deg, var(--marca), var(--marca-oscura));
+      background: var(--vidrio-rosa);
+      box-shadow: 0 4px 12px rgba(var(--marca-rgb),.28), var(--vidrio-rosa-canto);
+      transition: filter .18s ease;
     }
+    .fi-otro:hover .fi-otro-ver { filter: brightness(1.05) saturate(1.05); }
     .fi-otro--agotado { opacity: .62; }
-    .fi-otro--agotado .fi-otro-ver { color: var(--tinta-suave); background: var(--separador-2); }
+    .fi-otro--agotado .fi-otro-ver { color: var(--tinta-suave); background: var(--vidrio-caja); box-shadow: var(--vidrio-caja-canto); }
 
     @media (prefers-reduced-motion: reduce) { .fi-otro { transition: none; } }

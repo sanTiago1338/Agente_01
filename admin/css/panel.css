@@ -69,6 +69,16 @@
   --brillo:          linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 46%);
   --canto-color:     inset 0 1px 0 rgba(255,255,255,.42), 0 2px 8px rgba(16,24,40,.12);
   --oscuro-vidrio:   var(--brillo), linear-gradient(180deg, rgba(34,41,57,.94), rgba(17,24,39,.92));
+  /* Los botones claros (Actualizar, Ver, Editar…) y las cajas de adentro de
+     una tarjeta: el mismo tono que --capa-campo, con la luz arriba. Los
+     campos donde se escribe, apenas hundidos: --canto-hundido. */
+  --capa-boton:      linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.42));
+  --capa-boton-2:    linear-gradient(180deg, #fff, rgba(255,255,255,.66));
+  --canto-boton:     inset 0 1px 0 #fff, inset 0 -1px 1px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.09);
+  --capa-caja:       linear-gradient(180deg, rgba(255,255,255,.74), rgba(255,255,255,.42));
+  --canto-hundido:   inset 0 1px 2px rgba(16,24,40,.07), inset 0 -1px 0 rgba(255,255,255,.9);
+  /* La luz que va por encima del color de cada etiqueta y de cada aviso */
+  --luz-etiqueta:    linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.12) 62%, rgba(255,255,255,0));
 
   /* Superficies que usan los módulos (Inicio, Ventas, Stock…) */
   --fondo:        #f7f8fa;                  /* el de css/vidrio.css, debajo de las manchas */
@@ -293,7 +303,7 @@ body.menu-abierto .lateral {
   background: var(--acento-boton);
   color: #fff;
   font: 800 17px/1 var(--letra);
-  box-shadow: 0 4px 12px rgba(var(--acento-rgb),.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px rgba(var(--acento-rgb),.25);
 }
 .marca-txt b {
   display: block;
@@ -413,7 +423,8 @@ body.menu-abierto .lateral {
   min-width: 20px; height: 20px;
   padding: 0 6px;
   border-radius: 99px;
-  background: var(--acento-oscuro);
+  background: var(--brillo), linear-gradient(180deg, rgba(54,116,200,.97), rgba(38,92,168,.96));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 2px rgba(10,34,74,.2), 0 1px 4px rgba(var(--acento-rgb),.32);
   color: #fff;
   font: 700 11px/20px var(--letra);
   text-align: center;
@@ -494,13 +505,14 @@ body.menu-abierto .lateral {
   padding: 0 12px;
   border: 1px solid var(--separador-2);
   border-radius: 8px;
-  background: var(--capa-campo);
+  background: var(--capa-boton);
+  box-shadow: var(--canto-boton);
   font-size: 13px;
   font-weight: 500;
   color: var(--tinta-media);
   text-decoration: none;
 }
-.barra-tienda:hover { background: var(--superficie-2); color: var(--tinta); }
+.barra-tienda:hover { background: var(--capa-boton-2); color: var(--tinta); }
 .barra-tienda .ico { width: 16px; height: 16px; }
 
 .icono-btn {
@@ -523,7 +535,7 @@ body.menu-abierto .lateral {
   min-width: 18px; height: 18px;
   padding: 0 5px;
   font-size: 10.5px; line-height: 18px;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 1.5px rgba(255,255,255,.85);
 }
 
 /* ---------- El avatar y su menú ---------- */
@@ -637,7 +649,7 @@ body.menu-abierto .lateral {
   min-width: 18px; height: 18px;
   padding: 0 5px;
   font-size: 10px; line-height: 18px;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 1.5px rgba(255,255,255,.85);
 }
 
 /* ---------- Compu ---------- */
@@ -695,6 +707,7 @@ body.menu-abierto .lateral {
   border: 1px solid transparent;
   border-radius: 8px;
   font: 500 13.5px var(--letra);
+  text-decoration: none;          /* algunos son enlaces: "Ver tienda" salía subrayado */
   white-space: nowrap;
   cursor: pointer;
   transition: background .12s, border-color .12s, color .12s;
@@ -707,17 +720,18 @@ body.menu-abierto .lateral {
 .btn-rojo:hover:not(:disabled), .btn-primario:hover:not(:disabled) { background: var(--acento-boton-2); }
 /* La letra blanca va dicha acá: la regla de .btn-peligro, más abajo, la
    pinta del color del fondo y el botón quedaba sin texto a la vista */
-.btn-primario.btn-peligro { background: var(--brillo), var(--borrar); color: #fff; border-color: transparent; }
+.btn-primario.btn-peligro { background: var(--brillo), var(--borrar); color: #fff; border-color: transparent; box-shadow: var(--canto-color); }
 .btn-primario.btn-peligro:hover:not(:disabled) { background: var(--brillo), var(--borrar-2); }
 .btn-oscuro { background: var(--oscuro-vidrio); color: #fff; box-shadow: var(--canto-color); }
 .btn-oscuro:hover:not(:disabled) { filter: brightness(1.2); }
-.btn-fantasma { background: var(--capa-campo); color: var(--tinta-media); border-color: var(--separador-2); box-shadow: var(--canto-campo); }
-.btn-fantasma:hover:not(:disabled) { background: var(--superficie-2); color: var(--tinta); }
-.btn-peligro { background: var(--capa-campo); color: var(--borrar); border-color: var(--separador-2); }
-.btn-peligro:hover:not(:disabled) { background: #f1f5f9; border-color: var(--borrar); }
+.btn-fantasma { background: var(--capa-boton); color: var(--tinta-media); border-color: var(--separador-2); box-shadow: var(--canto-boton); }
+.btn-fantasma:hover:not(:disabled) { background: var(--capa-boton-2); color: var(--tinta); }
+.btn-peligro { background: var(--capa-boton); color: var(--borrar); border-color: var(--separador-2); box-shadow: var(--canto-boton); }
+.btn-peligro:hover:not(:disabled) { background: var(--capa-boton-2); border-color: var(--borrar); }
 .btn-icono {
   padding: 6px 9px;
-  background: var(--capa-campo);
+  background: var(--capa-boton);
+  box-shadow: var(--canto-boton);
   border: 1px solid var(--separador-2);
   border-radius: 7px;
   color: var(--tinta-suave);
@@ -726,7 +740,7 @@ body.menu-abierto .lateral {
   line-height: 1;
   font-family: inherit;
 }
-.btn-icono:hover { color: var(--tinta); background: var(--superficie-2); }
+.btn-icono:hover { color: var(--tinta); background: var(--capa-boton-2); }
 .btn-icono.peligro:hover { color: #fff; background: var(--brillo), var(--borrar); border-color: var(--borrar); }
 
 /* ---- Tarjetas de cifras ---- */
@@ -895,7 +909,9 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
   flex: none;
   width: 32px; height: 18px;
   border-radius: 99px;
-  background: var(--separador-2);
+  /* El riel es vidrio: el color va en --riel y la luz siempre encima */
+  background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.34)), var(--riel, rgba(16,24,40,.17));
+  box-shadow: inset 0 1px 2px rgba(16,24,40,.2), inset 0 -1px 0 rgba(255,255,255,.45), 0 .5px 0 rgba(255,255,255,.8);
   transition: background .15s;
 }
 .sw-bola {
@@ -903,16 +919,16 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
   top: 2px; left: 2px;
   width: 14px; height: 14px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(16,24,40,.3);
+  background: linear-gradient(180deg, #fff, rgba(255,255,255,.84));
+  box-shadow: 0 1px 3px rgba(16,24,40,.34), inset 0 1px 0 #fff, inset 0 -1px 1px rgba(16,24,40,.1);
   transition: transform .15s;
 }
 .sw[aria-checked="true"] { color: var(--tinta); }
 .sw[aria-checked="true"] .sw-bola { transform: translateX(14px); }
-.sw[aria-checked="true"] .sw-riel                          { background: var(--ok); }
-.sw[aria-checked="true"][data-accion="oferta"] .sw-riel    { background: var(--oferta); }
-.sw[aria-checked="true"][data-accion="destacado"] .sw-riel { background: #b58900; }
-.sw[aria-checked="true"][data-accion="planes"] .sw-riel    { background: var(--info); }
+.sw[aria-checked="true"] .sw-riel                          { --riel: var(--ok); }
+.sw[aria-checked="true"][data-accion="oferta"] .sw-riel    { --riel: var(--oferta); }
+.sw[aria-checked="true"][data-accion="destacado"] .sw-riel { --riel: #b58900; }
+.sw[aria-checked="true"][data-accion="planes"] .sw-riel    { --riel: var(--info); }
 .sw:hover .sw-riel { filter: brightness(.94); }
 .sw:disabled { opacity: .55; cursor: wait; }
 .sw:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; border-radius: 6px; }
@@ -948,7 +964,8 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
   padding: 6px 0;
   border-radius: 7px;
   border: 1px solid var(--separador-2);
-  background: var(--capa-campo);
+  background: var(--capa-boton);
+  box-shadow: var(--canto-boton);
   font: 600 13px var(--letra);
   color: var(--tinta-media);
   cursor: pointer;
@@ -964,7 +981,8 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
   display: inline-grid; place-items: center;
   border: 1px solid var(--separador-2);
   border-radius: 8px;
-  background: var(--capa-campo);
+  background: var(--capa-boton);
+  box-shadow: var(--canto-boton);
   color: var(--tinta-media);
   cursor: pointer;
   font: 500 13px var(--letra);
@@ -972,7 +990,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 }
 .accion-btn .ico { width: 16px; height: 16px; }
 .accion-btn .accion-txt { display: none; }
-.accion-btn:hover { color: var(--tinta); background: var(--superficie-2); }
+.accion-btn:hover { color: var(--tinta); background: var(--capa-boton-2); }
 .accion-btn.peligro:hover { color: #fff; background: var(--brillo), var(--borrar); border-color: var(--borrar); }
 .accion-btn + .accion-btn { margin-left: 6px; }
 
@@ -1068,8 +1086,8 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 .tag-cat       { background: var(--superficie-3); color: var(--tinta-media); font-weight: 500; }
 .tag-planes    { background: #eff6ff; color: var(--info); }
 
-.btn-icono.activo { background: #eff6ff; border-color: #bfdbfe; color: var(--info); }
-.btn-icono.activo:hover { background: #dbeafe; color: var(--info); }
+.btn-icono.activo { background: var(--luz-etiqueta), rgba(191,219,254,.6); border-color: #bfdbfe; color: var(--info); }
+.btn-icono.activo:hover { background: var(--luz-etiqueta), rgba(147,197,253,.6); color: var(--info); }
 
 /* ---- Paginación ---- */
 .paginacion {
@@ -1084,7 +1102,8 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 .pag-btn {
   min-width: 34px;
   padding: 6px 10px;
-  background: var(--capa-campo);
+  background: var(--capa-boton);
+  box-shadow: var(--canto-boton);
   border: 1px solid var(--separador-2);
   border-radius: 7px;
   color: var(--tinta-media);
@@ -1092,7 +1111,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.pag-btn:hover:not(:disabled) { background: var(--superficie-2); color: var(--tinta); }
+.pag-btn:hover:not(:disabled) { background: var(--capa-boton-2); color: var(--tinta); }
 .pag-btn.activo { background: var(--oscuro-vidrio); color: #fff; border-color: transparent; box-shadow: var(--canto-color); }
 .pag-btn:disabled { opacity: .35; cursor: not-allowed; }
 .pag-info { margin-right: 8px; font-size: 12.5px; color: var(--tinta-suave); }
@@ -1268,7 +1287,7 @@ body :is(.zv-cab, .zv-pie, .jg-cab, .jg-pie) { position: relative; flex: none; }
 }
 
 /* Los filtros de Ventas y los rangos de Inicio: como pestañas sobrias */
-body .vt-filtro { border-radius: 8px; background: var(--capa-campo); border-color: var(--separador-2); color: var(--tinta-media); font-weight: 500; box-shadow: var(--canto-campo); }
+body .vt-filtro { border-radius: 8px; background: var(--capa-boton); border-color: var(--separador-2); color: var(--tinta-media); font-weight: 500; box-shadow: var(--canto-boton); }
 body .vt-filtro:hover { border-color: var(--tinta-tenue); color: var(--tinta); }
 body .vt-filtro.activo { background: var(--oscuro-vidrio); border-color: transparent; color: #fff; box-shadow: var(--canto-color); }
 
@@ -1283,6 +1302,102 @@ body :is(.zv-modal, .jg-modal, .st-modal, .vt-modal)
   background-color: var(--capa-campo);
   border-color: var(--separador-2);
 }
+
+
+/* ============================================================
+   6b. VIDRIO TAMBIÉN EN LO CHICO
+   ============================================================
+   Las piezas chicas de los módulos: botones, etiquetas, avisos, casillas
+   y barras de los gráficos. Cada módulo les pone su color; acá se les
+   suma lo que las hace vidrio, para todas igual y en un solo lugar: la
+   luz arriba y el canto claro. Ninguna cambia de color ni de tamaño. */
+
+/* ---- Botones chicos: los que eran solo un borde ---- */
+body :is(.vt-mini, .vt-ver, .vt-pag, .vt-motivo, .st-mini, .st-rebaja, .zv-frase, .st-clave,
+         .zv-btn.gris, .jg-btn.gris, .bi-mini, .bi-elegir button) {
+  background: var(--capa-boton);
+  box-shadow: var(--canto-boton);
+}
+body :is(.zv-btn.gris, .jg-btn.gris):hover { background: var(--capa-boton-2); }
+body .bi-pregunta .bi-motivos button { background: var(--capa-boton); box-shadow: var(--canto-boton); }
+body .bi-pregunta .bi-motivos button.on,
+body :is(.vt-motivo.elegido, .vt-pag.activa) { background: var(--oscuro-vidrio); box-shadow: var(--canto-color); }
+/* "Disponible", "Popular"…: la casilla y su palabra, bien separadas */
+body :is(label.zv-sw, label.jg-sw) { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ---- Etiquetas y estados ----
+   El color lo escribe cada módulo con "background:", a veces en la misma
+   etiqueta, y eso borraría la luz: por eso va con !important. */
+body :is(.tag, .cl-chip:not(.ninguna), .cl-estado, .bi-chip, .jg-chip, .st-pill, .ini-pill, .aj-chip, .vt-badge, .vt-chip, .vt-usdt) {
+  background-image: var(--luz-etiqueta) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 .5px rgba(16,24,40,.1), 0 1px 3px rgba(16,24,40,.07);   /* sin color-mix */
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 .5px color-mix(in srgb, currentColor 26%, transparent),
+              0 1px 3px rgba(16,24,40,.07);
+}
+
+/* ---- Avisos y renglones de color, adentro de una tarjeta ---- */
+body :is(.vt-alerta, .vt-api-estado, .vt-rec-paso, .vt-rec-fin, .vt-recordar, .vt-renov-fila, .vt-f-correo, .vt-correo,
+         .vt-cred, .vt-prueba-fila, .vt-motivo-fila, .vt-excel-resumen, .vt-copiable code,
+         .bi-pregunta, .bi-hecho, .mt-nota, .zv-sw, .jg-sw, .zv-previa) {
+  background-image: linear-gradient(180deg, rgba(255,255,255,.46), rgba(255,255,255,.1) 48%, rgba(255,255,255,.24)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 .5px rgba(16,24,40,.1);   /* sin color-mix */
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 .5px color-mix(in srgb, currentColor 24%, transparent),
+              0 1px 3px rgba(16,24,40,.05);
+}
+
+/* ---- Cajas y bandejas de adentro ---- */
+body :is(.vt-rec-datos, .vt-lineas, .bi-quien) { background: var(--capa-caja); box-shadow: var(--canto-campo); }
+body .vt-pedido.urgente { background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.12)), rgba(240,236,254,.72); }
+body :is(.bi-foto, .vt-rec-foto, .bi-seg, .mt-tel span, .bi-tel span) {
+  background-image: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.1));
+}
+body :is(.bi-foto, .vt-rec-foto, .bi-seg) { box-shadow: var(--canto-hundido); }
+
+/* ---- Donde se escribe ----
+   :where no pesa nada: el aro azul al escribir y el ámbar de un error le
+   ganan igual. */
+body :where(input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=color]), textarea, select) {
+  box-shadow: var(--canto-hundido);
+}
+body :where(.mt-tel, .bi-tel) { box-shadow: var(--canto-hundido); }
+body :is(.mt-tel, .bi-tel) input { box-shadow: none; }
+
+/* ---- Casillas: una baldosa de vidrio, celeste cuando está marcada ---- */
+body input:is([type=checkbox], [type=radio]):not(.st-switch input) {
+  -webkit-appearance: none; appearance: none;
+  flex: none;
+  width: 17px; height: 17px;
+  margin: 0;
+  border: 1px solid rgba(16,24,40,.24);
+  border-radius: 5px;
+  background: var(--capa-boton);
+  box-shadow: var(--canto-hundido);
+  vertical-align: -3px;
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+body input[type=radio] { border-radius: 50%; }
+body input:is([type=checkbox], [type=radio]):checked:not(.st-switch input) {
+  border-color: rgba(38,92,168,.75);
+  background: var(--acento-boton);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 4px rgba(var(--acento-rgb),.34);
+}
+body input[type=checkbox]:checked:not(.st-switch input) {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.6 8.4 3 3 5.8-6.4'/%3E%3C/svg%3E") center / 13px no-repeat, var(--acento-boton);
+}
+body input[type=radio]:checked { background: radial-gradient(circle, #fff 0 3px, rgba(255,255,255,0) 3.6px), var(--acento-boton); }
+body input:is([type=checkbox], [type=radio]):focus-visible:not(.st-switch input) { outline: 2px solid var(--info); outline-offset: 2px; }
+/* Con los colores del sistema (alto contraste), la casilla de siempre */
+@media (forced-colors: active) {
+  body input:is([type=checkbox], [type=radio]) { -webkit-appearance: auto; appearance: auto; }
+}
+
+/* ---- Los gráficos de Inicio: barras como tubos de vidrio ---- */
+body .ini-col:not(.cero) .ini-barra {
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 1.5px 0 0 rgba(255,255,255,.5), inset -1px 0 0 rgba(20,60,120,.1);
+}
+body :is(.ini-paso-barra, .ini-top .bar i) { box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 1px rgba(20,60,120,.12); }
+body :is(.ini-paso-riel, .ini-top .bar) { box-shadow: inset 0 1px 2px rgba(16,24,40,.1), inset 0 -1px 0 rgba(255,255,255,.8); }
 
 
 /* ============================================================
@@ -1433,7 +1548,6 @@ body.pagina-acceso {
   cursor: pointer;
   user-select: none;
 }
-.acceso .check input { width: 15px; height: 15px; accent-color: var(--tinta); cursor: pointer; }
 .acceso .link-btn {
   padding: 2px 0;
   border: none;
@@ -1473,8 +1587,9 @@ body.pagina-acceso {
   line-height: 1.5;
 }
 .acceso .mensaje.visible { display: block; }
-.acceso .mensaje.error { background: var(--warn-suave); border: 1px solid var(--warn-borde); color: var(--warn-tinta); }
-.acceso .mensaje.ok    { background: #ecfdf3; border: 1px solid #bbf7d0; color: #166534; }
+.acceso .mensaje       { box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 2px 8px rgba(16,24,40,.05); }
+.acceso .mensaje.error { background: var(--luz-etiqueta), rgba(253,230,138,.42); border: 1px solid var(--warn-borde); color: var(--warn-tinta); }
+.acceso .mensaje.ok    { background: var(--luz-etiqueta), rgba(187,247,208,.5); border: 1px solid #bbf7d0; color: #166534; }
 
 .acceso-enlaces {
   display: flex;

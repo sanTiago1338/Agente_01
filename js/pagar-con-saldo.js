@@ -53,8 +53,8 @@ css.textContent = `
     display: flex; align-items: center; justify-content: center; gap: .45rem; width: 100%;
     padding: .9rem 1rem; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; cursor: pointer;
     font: 900 .95rem 'Outfit', sans-serif; text-decoration: none;
-    background: var(--marca, #f472b6); color: var(--marca-tinta, #500724);
-    box-shadow: 0 6px 18px rgba(var(--marca-rgb, 236,72,153), .3), inset 0 1px 0 rgba(255,255,255,.5);
+    background: var(--vidrio-rosa, var(--marca, #f472b6)); color: var(--marca-tinta, #500724);
+    box-shadow: 0 6px 18px rgba(var(--marca-rgb, 236,72,153), .3), inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -2px 5px rgba(157,23,77,.12);
   }
   .pp-saldo-btn[disabled] { opacity: .6; cursor: progress; }
   .pp-saldo-btn.claro { background: rgba(255,255,255,.65); color: var(--tinta, #14161a); border-color: rgba(255,255,255,.9);

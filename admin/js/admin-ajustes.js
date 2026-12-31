@@ -65,7 +65,7 @@ css.textContent = `
   .aj-chip.apag  { background: #f3f4f6; color: #6b7280; }
   .aj-chip.ojo   { background: var(--warn-suave); color: var(--warn); }
 
-  .aj-error { margin: 0; padding: 10px 18px; font-size: 13px; color: var(--warn-tinta); background: var(--warn-suave); border-bottom: 1px solid var(--warn-borde); }
+  .aj-error { margin: 0; padding: 10px 18px; font-size: 13px; color: var(--warn-tinta); background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.1) 70%), rgba(var(--warn-rgb),.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.9); border-bottom: 1px solid var(--warn-borde); }
 
   .aj-lista { list-style: none; margin: 0; padding: 0; }
   .aj-lista li {
@@ -359,7 +359,7 @@ function dibujar() {
 
   $('ajCuerpo').innerHTML = `
     ${e.error ? `<p class="aj-error">${escapar(e.error)}</p>` : ''}
-    ${!e.configurado ? `<p class="aj-error" style="background:#f9fafb;color:var(--tinta-media);border-color:var(--separador)">
+    ${!e.configurado ? `<p class="aj-error" style="background:var(--capa-caja);color:var(--tinta-media);border-color:var(--separador)">
       Telegram todavía no está configurado. Desde el SQL Editor de Supabase:
       <code>select public.configurar_telegram('TU_TOKEN');</code></p>` : ''}
     <ul class="aj-lista">${filas.join('')}</ul>

@@ -113,10 +113,11 @@ function estilos() {
     .pendiente-ico {
       flex: none; width: 38px; height: 38px; border-radius: 12px;
       display: grid; place-items: center;
-      background: rgba(245,158,11,.16); color: #b45309;
+      background: var(--vidrio-ambar, rgba(245,158,11,.16)); color: #b45309;
+      box-shadow: var(--vidrio-etiqueta-canto, none);
     }
     .pendiente-ico svg { width: 21px; height: 21px; }
-    .pendiente-ico.renovar { background: rgba(var(--marca-rgb, 236,72,153),.14); color: var(--marca-texto, #be185d); }
+    .pendiente-ico.renovar { background: var(--vidrio-rosado, rgba(var(--marca-rgb, 236,72,153),.14)); color: var(--marca-texto, #be185d); }
     .pendiente-txt { flex: 1; min-width: 0; line-height: 1.3; }
     .pendiente-txt b { display: block; font-size: .88rem; color: var(--tinta, #14161a); }
     .pendiente-txt span {

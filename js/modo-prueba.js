@@ -66,18 +66,25 @@ function pintarCartel() {
       max-width: calc(100% - 20px);
       padding: .28rem .3rem .28rem .65rem;
       border-radius: 999px;
-      background: #1f2430; color: #fde68a;
+      background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 52%),
+                  linear-gradient(180deg, rgba(44,51,68,.88), rgba(31,36,48,.86));
+      border: 1px solid rgba(255,255,255,.3);
+      -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+      color: #fde68a;
       font: 600 .74rem/1.2 'Outfit', system-ui, sans-serif;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(20,22,26,.28);
+      box-shadow: 0 6px 18px rgba(20,22,26,.28), inset 0 1px 0 rgba(255,255,255,.42);
     }
     .modo-prueba svg { flex: none; width: 15px; height: 15px; }
     .modo-prueba b { font-weight: 800; letter-spacing: .02em; }
     .modo-prueba-sub { color: #e5e7eb; overflow: hidden; text-overflow: ellipsis; }
     .modo-prueba button {
-      flex: none; border: none; border-radius: 999px;
-      padding: .26rem .65rem;
-      background: #fde68a; color: #1f2430;
+      flex: none; border: 1px solid rgba(255,255,255,.65); border-radius: 999px;
+      padding: calc(.26rem - 1px) calc(.65rem - 1px);
+      background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 55%),
+                  linear-gradient(180deg, rgba(253,230,138,.96), rgba(250,208,84,.93));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -2px 4px rgba(120,80,0,.14);
+      color: #1f2430;
       font: inherit; font-weight: 800; cursor: pointer;
     }
   `;

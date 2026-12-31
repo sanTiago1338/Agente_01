@@ -259,7 +259,7 @@
   .mc-filtro b {
     min-width: 1.4rem; padding: .05rem .4rem; border-radius: 999px;
     font-size: .74rem; font-weight: 800; text-align: center;
-    background: rgba(20,22,26,.07); color: var(--tinta-media);
+    background: var(--vidrio-humo); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 .5px rgba(20,22,26,.1); color: var(--tinta-media);
   }
   .mc-filtro.vacio-f { opacity: .55; }
   .mc-filtro[aria-pressed="true"] {
@@ -267,7 +267,7 @@
     background: var(--vidrio-rosa);
     box-shadow: 0 6px 18px rgba(var(--marca-rgb),.28), inset 0 1px 0 rgba(255,255,255,.35);
   }
-  .mc-filtro[aria-pressed="true"] b { background: rgba(80,7,36,.12); color: var(--marca-tinta); }
+  .mc-filtro[aria-pressed="true"] b { background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.28)); color: var(--marca-tinta); }
 
   #lista { display: grid; gap: .9rem; }
 
@@ -293,13 +293,14 @@
     display: inline-flex; align-items: center; gap: .35rem;
     padding: .24rem .75rem; border-radius: 999px; white-space: nowrap;
     font-size: .78rem; font-weight: 700; border: 1px solid transparent;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 1px 4px rgba(20,22,26,.06);
   }
   .mc-estado::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .mc-estado.esperando   { color: #8a5a00; background: rgba(240,165,0,.13); border-color: rgba(240,165,0,.35); }
-  .mc-estado.preparacion { color: #5b21b6; background: rgba(124,58,237,.1);  border-color: rgba(124,58,237,.28); }
-  .mc-estado.entregado   { color: #0b6e57; background: rgba(18,140,126,.12); border-color: rgba(18,140,126,.32); }
-  .mc-estado.parcial     { color: #0b6e57; background: rgba(240,165,0,.12);  border-color: rgba(240,165,0,.35); }
-  .mc-estado.cancelado   { color: var(--error); background: rgba(220,38,38,.07); border-color: rgba(220,38,38,.25); }
+  .mc-estado.esperando   { color: #8a5a00; background: var(--vidrio-ambar); border-color: rgba(240,165,0,.35); }
+  .mc-estado.preparacion { color: #5b21b6; background: var(--vidrio-lila);  border-color: rgba(124,58,237,.28); }
+  .mc-estado.entregado   { color: #0b6e57; background: var(--vidrio-menta); border-color: rgba(18,140,126,.32); }
+  .mc-estado.parcial     { color: #0b6e57; background: var(--vidrio-ambar);  border-color: rgba(240,165,0,.35); }
+  .mc-estado.cancelado   { color: var(--error); background: var(--vidrio-rosado); border-color: rgba(220,38,38,.25); }
 
   /* Cuánto le queda a la suscripción */
   .mc-dias { display: inline-flex; align-items: center; gap: .3rem; font-size: .84rem; color: var(--tinta-suave); white-space: nowrap; }
@@ -325,8 +326,9 @@
     position: relative; width: 56px; height: 56px; border-radius: 12px; overflow: hidden;
     display: grid; place-items: center; flex: none;
     font: 800 1rem 'Outfit', sans-serif; color: #fff; letter-spacing: .02em;
-    background: linear-gradient(135deg, var(--c1, #3b1d6e), var(--c2, #ec4899));
-    box-shadow: 0 4px 12px rgba(20,22,26,.12), inset 0 0 0 1px rgba(255,255,255,.12);
+    background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0) 54%),
+                linear-gradient(135deg, var(--c1, #3b1d6e), var(--c2, #ec4899));
+    box-shadow: 0 4px 12px rgba(20,22,26,.12), inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.12);
   }
   .mc-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
@@ -425,7 +427,12 @@
     color: var(--marca-texto); background: var(--vidrio-lente); border-color: var(--marca);
     box-shadow: 0 0 0 5px rgba(var(--marca-rgb),.12), inset 0 1.5px 0 #fff;
   }
-  .mc-paso.cancelado .mc-punto { color: #fff; border-color: transparent; background: #6b7280; }
+  .mc-paso.cancelado .mc-punto {
+    color: #fff; border-color: transparent;
+    background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0) 52%),
+                linear-gradient(180deg, rgba(107,114,128,.96), rgba(82,89,102,.94));
+    box-shadow: 0 4px 12px rgba(20,22,26,.16), var(--vidrio-canto-color);
+  }
   .mc-paso b { font-size: .88rem; color: var(--tinta); font-weight: 700; line-height: 1.25; }
   .mc-paso:not(.hecho):not(.actual):not(.cancelado) b { color: var(--tinta-suave); font-weight: 600; }
   .mc-paso small { font-size: .74rem; color: var(--tinta-suave); line-height: 1.3; }
@@ -435,7 +442,7 @@
   @media (min-width: 820px) { .mc-det-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; } }
   .mc-card h3 { font-size: 1.2rem; font-weight: 800; color: var(--tinta); margin-bottom: .7rem; }
   /* En el detalle, la tarjeta ya es la caja de "Tus accesos" */
-  #detAccesos > .pp-accesos { padding: 0; background: none; border: 0; }
+  #detAccesos > .pp-accesos { padding: 0; background: none; border: 0; box-shadow: none; }
 
   /* Los productos, como en una factura */
   .mc-tabla { width: 100%; border-collapse: collapse; font-size: .9rem; }
@@ -462,7 +469,7 @@
   .mc-info + h3 { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--separador); }
   .mc-pago { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; font-size: .9rem; }
   .mc-pago-met { display: flex; align-items: center; gap: .55rem; color: var(--tinta); font-weight: 600; }
-  .mc-pago-met span { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(20,22,26,.06); color: var(--tinta-media); }
+  .mc-pago-met span { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--vidrio-humo); box-shadow: var(--vidrio-etiqueta-canto); color: var(--tinta-media); }
   .mc-pago-met svg { width: 18px; height: 18px; }
   .mc-pago strong { color: var(--tinta); font-size: 1rem; }
   .mc-det-botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
@@ -492,23 +499,23 @@
   }
 </style>
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231110815">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231150936">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261231110815">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231150936">
   <!-- Los accesos de cada cuenta (css/accesos.css): los mismos de la página de pago -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261231110815">
+  <link rel="stylesheet" href="css/accesos.css?v=20261231150936">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231110815">
-  <script src="js/barra-vidrio.js?v=20261231110815" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231150936">
+  <script src="js/barra-vidrio.js?v=20261231150936" defer></script>
   <!-- El perfil del cliente (botón "Perfil" de arriba): js/usuario.js -->
-  <script src="js/usuario.js?v=20261231110815" defer></script>
+  <script src="js/usuario.js?v=20261231150936" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261231110815"></script>
-  <script src="js/temporada.js?v=20261231110815"></script>
+  <script src="js/config-tienda.js?v=20261231150936"></script>
+  <script src="js/temporada.js?v=20261231150936"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261231110815"></script>
+  <script src="js/tenido.js?v=20261231150936"></script>
 </head>
 <body>
 
@@ -546,7 +553,7 @@
 </main>
 
 <!-- Las fotos en dos tamaños (js/fotos.js): acá se ven en chiquito -->
-<script src="js/fotos.js?v=20261231110815"></script>
+<script src="js/fotos.js?v=20261231150936"></script>
 <script type="module">
 // Enteros y no por nombre: recién publicado, el navegador puede tener guardados
 // esos archivos como eran antes, sin sinPagarDelPerfil ni tocoPagar
@@ -1223,7 +1230,7 @@ cargar();
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261231110815" data-activa="perfil"></script>
-<script src="bg-burbujas.js?v=20261231110815" defer></script>
+  <script src="js/barra-abajo.js?v=20261231150936" data-activa="perfil"></script>
+<script src="bg-burbujas.js?v=20261231150936" defer></script>
 </body>
 </html>

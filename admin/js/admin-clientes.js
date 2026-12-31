@@ -104,7 +104,7 @@ css.textContent = `
     gap: 10px; margin-bottom: 14px;
   }
   .cl-det-datos div {
-    background: rgba(255,255,255,.8); border: 1px solid var(--capa-canto, var(--separador)); border-radius: 8px; padding: 9px 11px;
+    background: var(--capa-caja); box-shadow: var(--canto-campo); border: 1px solid var(--capa-canto, var(--separador)); border-radius: 8px; padding: 9px 11px;
   }
   .cl-det-datos span { display: block; font-size: 11.5px; color: var(--tinta-suave); }
   .cl-det-datos b { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 600; color: var(--tinta); }
@@ -112,12 +112,12 @@ css.textContent = `
   .cl-subs { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
   .cl-subs li {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    background: rgba(255,255,255,.8); border: 1px solid var(--capa-canto, var(--separador)); border-radius: 8px; padding: 8px 11px;
+    background: var(--capa-caja); box-shadow: var(--canto-campo); border: 1px solid var(--capa-canto, var(--separador)); border-radius: 8px; padding: 8px 11px;
     font-size: 13px;
   }
   .cl-subs li b { color: var(--tinta); font-weight: 600; }
   .cl-subs li .cl-chip { margin-left: auto; }
-  .cl-ped-caja { background: rgba(255,255,255,.8); border: 1px solid var(--capa-canto, var(--separador)); border-radius: 8px; overflow-x: auto; }
+  .cl-ped-caja { background: var(--capa-caja); box-shadow: var(--canto-campo); border: 1px solid var(--capa-canto, var(--separador)); border-radius: 8px; overflow-x: auto; }
   .cl-ped { font-size: 13px; }
   .cl-ped th { background: rgba(249,250,251,.6); }
   .cl-ped td, .cl-ped th { padding: 8px 11px; }

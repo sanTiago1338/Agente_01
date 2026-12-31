@@ -86,6 +86,7 @@ css.textContent = `
   .bi-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
   .bi-cab h3 { font-size: 15px; font-weight: 700; color: var(--tinta); }
   .bi-cab p { font-size: 12.5px; color: var(--tinta-suave); margin-top: 2px; }
+  .bi-cab p a { color: var(--acento-oscuro); font-weight: 600; }
   /* Los filtros y el botón de actualizar: en el celular bajan a su
      propio renglón y, si no entran, los filtros se deslizan de costado */
   .bi-filtros { display: flex; gap: 8px; align-items: center; max-width: 100%; }
@@ -105,7 +106,7 @@ css.textContent = `
   .bi-avisos small { display: block; font-size: 12.5px; color: var(--tinta-suave); }
 
   .bi-recargas { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-  .bi-rec { display: flex; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.55);
+  .bi-rec { display: flex; gap: 12px; padding: 12px; border-radius: 12px; background: var(--capa-caja); box-shadow: var(--canto-campo);
             border: 1px solid var(--separador); }
   .bi-foto { flex: none; width: 92px; height: 120px; border-radius: 10px; overflow: hidden; display: grid; place-items: center;
              background: var(--superficie-2); color: var(--tinta-tenue); border: 1px solid var(--separador); cursor: zoom-in; }
@@ -216,7 +217,7 @@ css.textContent = `
   .bi-pie .bi-despues b { color: var(--tinta); }
   .bi-pie .btn { margin-left: auto; }
   .bi-hecho { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px;
-              border-radius: 10px; background: #ecfdf3; color: #15803d; font-size: 13.5px; font-weight: 600; }
+              border-radius: 10px; background: rgba(34,197,94,.13); color: #15803d; font-size: 13.5px; font-weight: 600; }
   .bi-hecho .btn { margin-left: auto; }
   @media (max-width: 700px) {
     .bi-form { grid-template-columns: 1fr 1fr; }

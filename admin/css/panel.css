@@ -60,6 +60,16 @@
      lleva además su flechita dibujada */
   --capa-campo:      rgba(255,255,255,.62);
 
+  /* NADA LISO (31 dic 2026, pedido del dueño: "liquid glass en todo,
+     siempre"). Lo claro va con --capa-campo y su --canto-campo. Lo de color
+     (los botones celestes, lo elegido en oscuro, el grafito) lleva encima el
+     --brillo de los botones de la tienda, sobre su mismo color. Y lo que
+     flota (los avisos), --vidrio-flota de css/vidrio.css. */
+  --canto-campo:     inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px rgba(16,24,40,.06);
+  --brillo:          linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 46%);
+  --canto-color:     inset 0 1px 0 rgba(255,255,255,.42), 0 2px 8px rgba(16,24,40,.12);
+  --oscuro-vidrio:   var(--brillo), linear-gradient(180deg, rgba(34,41,57,.94), rgba(17,24,39,.92));
+
   /* Superficies que usan los módulos (Inicio, Ventas, Stock…) */
   --fondo:        #f7f8fa;                  /* el de css/vidrio.css, debajo de las manchas */
   --superficie:   rgba(255,255,255,.4);
@@ -83,8 +93,8 @@
   --acento-oscuro:   #2f6bbd;
   --acento-rgb:      59,127,214;
   --acento-pastilla: linear-gradient(135deg, #e0f2fe, #e0e7ff);
-  --acento-boton:    linear-gradient(135deg, #4a8fe3, #2f6fc4);
-  --acento-boton-2:  linear-gradient(135deg, #3d82d9, #265fae);
+  --acento-boton:    var(--brillo), linear-gradient(135deg, rgba(74,143,227,.95), rgba(47,111,196,.94));
+  --acento-boton-2:  var(--brillo), linear-gradient(135deg, rgba(61,130,217,.97), rgba(38,95,174,.96));
   --barra-cielo:     linear-gradient(0deg, #9cc2f2, #bfe3fb);
   --barra-cielo-hoy: linear-gradient(0deg, #6aa3ea, #93d0f6);
   --barra-cielo-h:   linear-gradient(90deg, #bfe3fb, #7fb0ee);
@@ -532,7 +542,8 @@ body.menu-abierto .lateral {
   width: 32px; height: 32px; flex: none;
   display: grid; place-items: center;
   border-radius: 50%;
-  background: var(--tinta);
+  background: var(--oscuro-vidrio);
+  box-shadow: var(--canto-color);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -692,17 +703,17 @@ body.menu-abierto .lateral {
 .btn .ico { width: 16px; height: 16px; }
 /* Los principales, en Cielo (aunque la clase diga "rojo", es de antes).
    btn-peligro los vuelve grafito: Rechazar. */
-.btn-rojo, .btn-primario { background: var(--acento-boton); color: #fff; }
+.btn-rojo, .btn-primario { background: var(--acento-boton); color: #fff; box-shadow: var(--canto-color); }
 .btn-rojo:hover:not(:disabled), .btn-primario:hover:not(:disabled) { background: var(--acento-boton-2); }
 /* La letra blanca va dicha acá: la regla de .btn-peligro, más abajo, la
    pinta del color del fondo y el botón quedaba sin texto a la vista */
-.btn-primario.btn-peligro { background: var(--borrar); color: #fff; border-color: transparent; }
-.btn-primario.btn-peligro:hover:not(:disabled) { background: var(--borrar-2); }
-.btn-oscuro { background: var(--tinta); color: #fff; }
-.btn-oscuro:hover:not(:disabled) { background: #1f2937; }
-.btn-fantasma { background: var(--capa-campo); color: var(--tinta-media); border-color: var(--separador-2); }
+.btn-primario.btn-peligro { background: var(--brillo), var(--borrar); color: #fff; border-color: transparent; }
+.btn-primario.btn-peligro:hover:not(:disabled) { background: var(--brillo), var(--borrar-2); }
+.btn-oscuro { background: var(--oscuro-vidrio); color: #fff; box-shadow: var(--canto-color); }
+.btn-oscuro:hover:not(:disabled) { filter: brightness(1.2); }
+.btn-fantasma { background: var(--capa-campo); color: var(--tinta-media); border-color: var(--separador-2); box-shadow: var(--canto-campo); }
 .btn-fantasma:hover:not(:disabled) { background: var(--superficie-2); color: var(--tinta); }
-.btn-peligro { background: rgba(255,255,255,.86); color: var(--borrar); border-color: var(--separador-2); }
+.btn-peligro { background: var(--capa-campo); color: var(--borrar); border-color: var(--separador-2); }
 .btn-peligro:hover:not(:disabled) { background: #f1f5f9; border-color: var(--borrar); }
 .btn-icono {
   padding: 6px 9px;
@@ -716,7 +727,7 @@ body.menu-abierto .lateral {
   font-family: inherit;
 }
 .btn-icono:hover { color: var(--tinta); background: var(--superficie-2); }
-.btn-icono.peligro:hover { color: #fff; background: var(--borrar); border-color: var(--borrar); }
+.btn-icono.peligro:hover { color: #fff; background: var(--brillo), var(--borrar); border-color: var(--borrar); }
 
 /* ---- Tarjetas de cifras ---- */
 .resumen {
@@ -927,7 +938,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
   border-radius: 7px;
   font: 600 14px var(--letra);
   color: var(--tinta);
-  background: #fff;
+  background: var(--capa-campo);
 }
 .precio-edicion input:focus { outline: none; border-color: var(--info); box-shadow: 0 0 0 3px rgba(29,78,216,.12); }
 .precio-edicion input.malo { border-color: var(--error); box-shadow: 0 0 0 3px rgba(var(--error-rgb),.16); }
@@ -942,7 +953,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
   color: var(--tinta-media);
   cursor: pointer;
 }
-.pe-botones .pe-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.pe-botones .pe-ok { background: var(--brillo), var(--ok); border-color: var(--ok); color: #fff; }
 .pe-botones button:disabled { opacity: .6; cursor: wait; }
 .pe-ayuda { font-size: 11px; color: var(--tinta-tenue); }
 .pe-ayuda.error { color: var(--error); font-weight: 600; }
@@ -962,7 +973,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 .accion-btn .ico { width: 16px; height: 16px; }
 .accion-btn .accion-txt { display: none; }
 .accion-btn:hover { color: var(--tinta); background: var(--superficie-2); }
-.accion-btn.peligro:hover { color: #fff; background: var(--borrar); border-color: var(--borrar); }
+.accion-btn.peligro:hover { color: #fff; background: var(--brillo), var(--borrar); border-color: var(--borrar); }
 .accion-btn + .accion-btn { margin-left: 6px; }
 
 .miniatura {
@@ -1082,7 +1093,7 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
   font-variant-numeric: tabular-nums;
 }
 .pag-btn:hover:not(:disabled) { background: var(--superficie-2); color: var(--tinta); }
-.pag-btn.activo { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.pag-btn.activo { background: var(--oscuro-vidrio); color: #fff; border-color: transparent; box-shadow: var(--canto-color); }
 .pag-btn:disabled { opacity: .35; cursor: not-allowed; }
 .pag-info { margin-right: 8px; font-size: 12.5px; color: var(--tinta-suave); }
 
@@ -1116,8 +1127,10 @@ tbody tr.inactivo .celda-precio { opacity: .48; }
 @media (max-width: 899px) { #avisos { bottom: calc(80px + env(safe-area-inset-bottom)); right: 12px; } }
 .aviso {
   padding: 11px 14px;
-  border-radius: 8px;
-  background: #fff;
+  border-radius: 12px;
+  background: var(--vidrio-flota);
+  -webkit-backdrop-filter: var(--vidrio-flota-blur);
+  backdrop-filter: var(--vidrio-flota-blur);
   border: 1px solid var(--separador);
   border-left: 3px solid var(--tinta-suave);
   box-shadow: var(--sombra-alta);
@@ -1237,20 +1250,37 @@ body :is(.zv-modal, .st-modal, .vt-modal, .jg-modal) {
 body :is(.zv-cab) { border-radius: 20px 20px 0 0; }
 /* Cabecera y pie de las ventanas: sin fondo propio, sobre el vidrio */
 body :is(.zv-cab, .zv-pie, .jg-cab, .jg-pie) { background: transparent; }
+/* En las largas (producto, juego) se desliza solo el formulario: el título
+   y los botones quedan quietos arriba y abajo. Deslizando la ventana
+   entera, como es de vidrio, el texto pasaba por detrás de "Cancelar" y
+   "Guardar" y no se leía ninguno de los dos. */
+body :is(.zv-modal, .jg-modal),
+body :is(.zv-modal, .jg-modal) > form { display: flex; flex-direction: column; min-height: 0; margin-bottom: 0; }
+body :is(.zv-modal, .jg-modal) { max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); }
+body :is(.zv-modal, .jg-modal) :is(.zv-cuerpo, .jg-cuerpo) { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+body :is(.zv-cab, .zv-pie, .jg-cab, .jg-pie) { position: relative; flex: none; }
+/* Con el celular acostado, el lugar es para el formulario */
+@media (max-height: 480px) {
+  body :is(.zv-fondo, .jg-fondo) { padding-top: 10px; padding-bottom: 10px; }
+  body :is(.zv-modal, .jg-modal) { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+  body :is(.zv-cab, .jg-cab) { padding-top: 10px; padding-bottom: 10px; }
+  body :is(.zv-pie, .jg-pie) { padding-top: 8px; padding-bottom: 8px; }
+}
 
 /* Los filtros de Ventas y los rangos de Inicio: como pestañas sobrias */
-body .vt-filtro { border-radius: 8px; background: var(--capa-campo); border-color: var(--separador-2); color: var(--tinta-media); font-weight: 500; }
+body .vt-filtro { border-radius: 8px; background: var(--capa-campo); border-color: var(--separador-2); color: var(--tinta-media); font-weight: 500; box-shadow: var(--canto-campo); }
 body .vt-filtro:hover { border-color: var(--tinta-tenue); color: var(--tinta); }
-body .vt-filtro.activo { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+body .vt-filtro.activo { background: var(--oscuro-vidrio); border-color: transparent; color: #fff; box-shadow: var(--canto-color); }
 
 /* Los botones "rojos" de los módulos (Guardar): en Cielo, como los demás principales */
-body :is(.zv-btn.rojo, .jg-btn.rojo) { background: var(--acento-boton); color: #fff; border-color: transparent; }
+body :is(.zv-btn.rojo, .jg-btn.rojo) { background: var(--acento-boton); color: #fff; border-color: transparent; box-shadow: var(--canto-color); }
+body :is(.zv-btn.borrar, .jg-btn.borrar) { background: var(--brillo), var(--borrar); box-shadow: var(--canto-color); }
 body :is(.zv-btn.rojo, .jg-btn.rojo):hover:not(:disabled) { filter: none; background: var(--acento-boton-2); }
 
-/* Campos de las ventanas: blancos con borde gris */
+/* Campos de las ventanas: vidrio claro con borde gris */
 body :is(.zv-modal, .jg-modal, .st-modal, .vt-modal)
   :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), textarea, select) {
-  background-color: #fff;
+  background-color: var(--capa-campo);
   border-color: var(--separador-2);
 }
 
@@ -1355,7 +1385,7 @@ body.pagina-acceso {
   width: 100%;
   height: 42px;
   padding: 0 12px;
-  background: #fff;
+  background: var(--capa-campo);
   border: 1px solid var(--separador-2);
   border-radius: 8px;
   color: var(--tinta);
@@ -1421,7 +1451,8 @@ body.pagina-acceso {
   height: 42px;
   border: none;
   border-radius: 8px;
-  background: var(--tinta);
+  background: var(--oscuro-vidrio);
+  box-shadow: var(--canto-color);
   color: #fff;
   font: 600 14.5px var(--letra);
   text-align: center;
@@ -1430,7 +1461,7 @@ body.pagina-acceso {
   cursor: pointer;
   transition: background .12s;
 }
-.acceso .btn-entrar:hover:not(:disabled) { background: #1f2937; }
+.acceso .btn-entrar:hover:not(:disabled) { filter: brightness(1.2); }
 .acceso .btn-entrar:disabled { opacity: .5; cursor: not-allowed; }
 
 .acceso .mensaje {

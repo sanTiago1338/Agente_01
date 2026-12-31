@@ -128,7 +128,7 @@ css.textContent = `
     font-family: inherit; font-weight: 600;
   }
   .vt-filtro:hover { border-color: var(--acento); color: var(--acento); }
-  .vt-filtro.activo { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .vt-filtro.activo { background: var(--oscuro-vidrio); border-color: transparent; color: #fff; }
   .vt-fecha-sel {
     background: var(--panel-2); border: 1px solid var(--borde);
     color: var(--texto); border-radius: 99px;
@@ -277,7 +277,7 @@ css.textContent = `
     font-size: 12.5px; font-family: inherit; cursor: pointer;
   }
   .vt-motivo:hover { border-color: var(--tinta); color: var(--tinta); }
-  .vt-motivo.elegido { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .vt-motivo.elegido { background: var(--oscuro-vidrio); border-color: transparent; color: #fff; }
 
   /* El motivo escrito a mano, en la fila del pedido rechazado */
   /* Compras hechas en modo prueba ("Probar la tienda"): el mismo cartel
@@ -355,7 +355,7 @@ css.textContent = `
     font-size: 12.5px; cursor: default;
   }
   .vt-f-correo b { font-weight: 700; overflow-wrap: anywhere; }
-  .vt-f-correo .vt-mini { padding: 3px 10px; background: rgba(255,255,255,.8); }
+  .vt-f-correo .vt-mini { padding: 3px 10px; background: var(--capa-campo); }
   .vt-f-correo.falta { background: rgba(var(--warn-rgb),.13); color: var(--warn-tinta); font-weight: 600; }
   /* En "Ver", adentro de la tarjeta, como un renglón más del cliente */
   .vt-correo {
@@ -365,7 +365,7 @@ css.textContent = `
     font-size: 12.5px;
   }
   .vt-correo b { font-weight: 700; overflow-wrap: anywhere; }
-  .vt-correo .vt-mini { padding: 3px 10px; text-decoration: none; background: rgba(255,255,255,.8); }
+  .vt-correo .vt-mini { padding: 3px 10px; text-decoration: none; background: var(--capa-campo); }
   .vt-correo.falta { background: rgba(var(--warn-rgb),.13); color: var(--warn-tinta); font-weight: 600; }
   .vt-correo.falta .vt-mini { color: var(--warn-tinta); border-color: rgba(var(--warn-rgb),.45); }
 
@@ -447,6 +447,7 @@ css.textContent = `
   .vt-cobro-qr .vacio {
     display: flex; align-items: center; justify-content: center;
     border-style: dashed; font-size: 12px; color: var(--gris-dim);
+    background: var(--capa-campo, #fff); box-shadow: var(--canto-campo);   /* blanco liso solo detrás de un QR: así se escanea */
   }
   .vt-cobro-btns { display: flex; flex-direction: column; gap: 8px; min-width: 130px; }
   .vt-cobro-btns .btn { justify-content: center; }
@@ -523,7 +524,7 @@ css.textContent = `
     font-variant-numeric: tabular-nums; cursor: pointer;
   }
   .vt-pag:hover:not(:disabled) { border-color: var(--tinta); color: var(--tinta); }
-  .vt-pag.activa { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .vt-pag.activa { background: var(--oscuro-vidrio); border-color: transparent; color: #fff; }
   .vt-pag:disabled { opacity: .35; cursor: default; }
   .vt-pag-puntos { color: var(--gris-dim); padding: 0 2px; }
   .vt-pag-info { text-align: center; font-size: 12.5px; color: var(--gris-dim); margin-top: 8px; }
@@ -579,7 +580,7 @@ css.textContent = `
   .vt-rec-dato > b.largo { font-size: 15px; }
   .vt-rec-dato > i { flex: 1; min-width: 0; font-style: normal; font-size: 13.5px; color: var(--gris); }
   .vt-rec-dato .vt-mini {
-    flex: none; min-width: 82px; min-height: 38px; background: #fff; text-align: center; text-decoration: none;
+    flex: none; min-width: 82px; min-height: 38px; background: var(--capa-campo); text-align: center; text-decoration: none;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .vt-rec-dato .vt-mini:hover { border-color: var(--acento); color: var(--acento-oscuro); }
@@ -616,8 +617,8 @@ css.textContent = `
     margin-left: auto; padding: 5px 8px; border: none; background: none; cursor: pointer;
     font: 600 13px var(--letra); color: var(--gris); text-decoration: underline;
   }
-  .vt-rec-avisar { background: #15803d; color: #fff; text-decoration: none; }
-  .vt-rec-avisar:hover { background: #166534; }
+  .vt-rec-avisar { background: var(--brillo), #15803d; color: #fff; text-decoration: none; }
+  .vt-rec-avisar:hover { background: var(--brillo), #166534; }
   .vt-rec .vt-recordar, .vt-rec .vt-prueba-fila, .vt-rec .vt-motivo-fila { grid-column: auto; }
 
   /* ---------- Recordar por WhatsApp al que no pagó ---------- */
@@ -1995,7 +1996,9 @@ function pintarCompra(c) {
         <!-- Una sola fecha, con el mismo formato que le queda al cliente en
              su mensaje de WhatsApp. Entregada, la de la entrega; mientras
              no, la de cuando armó el pedido. -->
-        <div class="vt-orden">Fecha de orden: ${fechaOrden(entregadaEn || p.creado_en)}${n > 1 ? ` · ${n} cuentas` : ''}</div>
+        <div class="vt-orden">Fecha de orden: ${fechaOrden(entregadaEn || p.creado_en)}${n > 1 ? ` · ${n} cuentas` : ''}${
+          // Lo volvió a pedir sin haberlo pagado: por eso un número viejo arriba de todo
+          !entregadaEn && p.pedido_desde ? ` · lo pidió por primera vez el ${fechaOrden(p.pedido_desde).split(' ')[0]}` : ''}</div>
         <!-- Cuánto tiempo compró. Con varios productos va en cada renglón
              del detalle de abajo, porque cada uno tiene el suyo. -->
         ${n === 1 && duracion(p) ? `<div class="vt-plan">Suscripción: <strong>${duracion(p)}</strong></div>` : ''}

@@ -94,7 +94,7 @@ css.textContent = `
 
   .cl-acc { white-space: nowrap; text-align: right; }
   .cl-acc .accion-btn .ico { width: 16px; height: 16px; }
-  .cl-acc .accion-btn.wa:hover { color: #fff; background: #16a34a; border-color: #16a34a; }
+  .cl-acc .accion-btn.wa:hover { color: #fff; background: var(--brillo), #16a34a; border-color: #16a34a; }
 
   /* ---- El detalle ---- */
   .cl-detalle > td { padding: 0 !important; background: var(--superficie-2); cursor: default; }

@@ -75,10 +75,11 @@
   una identidad suficiente — el que compró desde este teléfono es el que
   vuelve a abrirlo.
 
-  Entran las compras ENTREGADAS (js/historial.js) y, además, el pedido
-  en curso de las últimas 24 horas, para que lo encuentre acá con "Pagar
-  ahora". Un pedido viejo que no se pagó no es una compra, es un intento,
-  y llenaría la lista de cosas que nunca compró.
+  Entran las compras ENTREGADAS (js/historial.js) y, además, lo que falta
+  pagar, con "Pagar ahora": con perfil, todos sus pedidos sin pagar, los
+  haya hecho donde los haya hecho (mientras debe uno no puede pedir otro
+  igual: supabase/43); sin perfil, el de este navegador, de las últimas
+  24 horas.
 
   Arriba, los filtros por estado (Esperando pago, En preparación,
   Entregado, Cancelado). Cada pedido en su tarjeta, con "Ver mis accesos"
@@ -182,14 +183,14 @@
     display: inline-flex; align-items: center; gap: .35rem;
     padding: .45rem .8rem;
     border: none; border-radius: 999px;
-    background: rgba(255,255,255,.6);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 .5px rgba(20,22,26,.12);
+    background: var(--vidrio-caja);
+    box-shadow: inset 0 1.5px 0 #fff, 0 0 0 .5px rgba(20,22,26,.12), 0 2px 8px rgba(20,22,26,.06);
     color: var(--tinta);
     font: 700 .8rem 'Outfit', sans-serif;
     text-decoration: none;
     cursor: pointer;
   }
-  .btn-usuario:hover { background: #fff; }
+  .btn-usuario:hover { background: var(--vidrio-lente); }
   .btn-usuario svg {
     width: 17px; height: 17px;
     fill: none; stroke: currentColor; stroke-width: 2;
@@ -262,8 +263,8 @@
   }
   .mc-filtro.vacio-f { opacity: .55; }
   .mc-filtro[aria-pressed="true"] {
-    color: var(--marca-tinta); border-color: transparent; opacity: 1;
-    background: linear-gradient(180deg, #f9a8d4, var(--marca));
+    color: var(--marca-tinta); border-color: rgba(255,255,255,.7); opacity: 1;
+    background: var(--vidrio-rosa);
     box-shadow: 0 6px 18px rgba(var(--marca-rgb),.28), inset 0 1px 0 rgba(255,255,255,.35);
   }
   .mc-filtro[aria-pressed="true"] b { background: rgba(80,7,36,.12); color: var(--marca-tinta); }
@@ -355,14 +356,14 @@
   .mc-btn:disabled { cursor: wait; opacity: .7; transform: none; }
   .mc-btn svg { width: 17px; height: 17px; flex: none; }
   .mc-btn.primario {
-    color: var(--marca-tinta); border-color: transparent;
-    background: linear-gradient(180deg, #f9a8d4, var(--marca));
-    box-shadow: 0 6px 18px rgba(var(--marca-rgb),.26), inset 0 1px 0 rgba(255,255,255,.35);
+    color: var(--marca-tinta); border-color: rgba(255,255,255,.7);
+    background: var(--vidrio-rosa);
+    box-shadow: 0 6px 18px rgba(var(--marca-rgb),.26), inset 0 1.5px 0 rgba(255,255,255,.75);
   }
   .mc-btn.wa {
-    color: #fff; border-color: transparent;
-    background: linear-gradient(180deg, #25D366, #128C7E);
-    box-shadow: 0 6px 18px rgba(18,140,126,.26), inset 0 1px 0 rgba(255,255,255,.35);
+    color: #fff; border-color: rgba(255,255,255,.55);
+    background: var(--vidrio-verde); text-shadow: 0 1px 2px rgba(6,60,52,.45);
+    box-shadow: 0 6px 18px rgba(18,140,126,.26), var(--vidrio-canto-color);
   }
 
   /* "Ver mis accesos": se abren dentro de la misma tarjeta */
@@ -411,17 +412,18 @@
   .mc-punto {
     position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%;
     display: grid; place-items: center; font-size: .85rem; font-weight: 800;
-    color: var(--tinta-suave); background: var(--superficie-2); border: 2px solid var(--separador-2);
+    color: var(--tinta-suave); background: var(--vidrio-caja); border: 1.5px solid rgba(255,255,255,.85);
+    box-shadow: 0 0 0 .5px rgba(20,22,26,.16), inset 0 1px 0 #fff;
   }
   .mc-punto svg { width: 18px; height: 18px; }
   .mc-paso.hecho .mc-punto {
     color: var(--marca-tinta); border-color: transparent;
-    background: linear-gradient(180deg, #f9a8d4, var(--marca));
-    box-shadow: 0 4px 12px rgba(var(--marca-rgb),.3);
+    background: var(--vidrio-rosa);
+    box-shadow: 0 4px 12px rgba(var(--marca-rgb),.3), inset 0 1.5px 0 rgba(255,255,255,.75);
   }
   .mc-paso.actual .mc-punto {
-    color: var(--marca-texto); background: #fff; border-color: var(--marca);
-    box-shadow: 0 0 0 5px rgba(var(--marca-rgb),.12);
+    color: var(--marca-texto); background: var(--vidrio-lente); border-color: var(--marca);
+    box-shadow: 0 0 0 5px rgba(var(--marca-rgb),.12), inset 0 1.5px 0 #fff;
   }
   .mc-paso.cancelado .mc-punto { color: #fff; border-color: transparent; background: #6b7280; }
   .mc-paso b { font-size: .88rem; color: var(--tinta); font-weight: 700; line-height: 1.25; }
@@ -490,23 +492,23 @@
   }
 </style>
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231010153">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231110815">
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261231010153">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231110815">
   <!-- Los accesos de cada cuenta (css/accesos.css): los mismos de la página de pago -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261231010153">
+  <link rel="stylesheet" href="css/accesos.css?v=20261231110815">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231010153">
-  <script src="js/barra-vidrio.js?v=20261231010153" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231110815">
+  <script src="js/barra-vidrio.js?v=20261231110815" defer></script>
   <!-- El perfil del cliente (botón "Perfil" de arriba): js/usuario.js -->
-  <script src="js/usuario.js?v=20261231010153" defer></script>
+  <script src="js/usuario.js?v=20261231110815" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261231010153"></script>
-  <script src="js/temporada.js?v=20261231010153"></script>
+  <script src="js/config-tienda.js?v=20261231110815"></script>
+  <script src="js/temporada.js?v=20261231110815"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261231010153"></script>
+  <script src="js/tenido.js?v=20261231110815"></script>
 </head>
 <body>
 
@@ -544,12 +546,16 @@
 </main>
 
 <!-- Las fotos en dos tamaños (js/fotos.js): acá se ven en chiquito -->
-<script src="js/fotos.js?v=20261231010153"></script>
+<script src="js/fotos.js?v=20261231110815"></script>
 <script type="module">
-import { misCompras, olvidarTodo, linkDeCompra, traerComprasDelPerfil, usuarioDelPerfil } from './js/historial.js';
-import { mirarPedido, resumirCompra, compraRecordada } from './js/pedido-automatico.js';
+// Enteros y no por nombre: recién publicado, el navegador puede tener guardados
+// esos archivos como eran antes, sin sinPagarDelPerfil ni tocoPagar
+import * as hist from './js/historial.js';
+import * as pa from './js/pedido-automatico.js';
 import { htmlDeAccesos, activarAccesos, escapar, fechaCorta } from './js/accesos.js';
 import { sb } from './js/supabase-base.js';
+const { olvidarTodo, linkDeCompra, traerComprasDelPerfil, usuarioDelPerfil } = hist;
+const { mirarPedido, resumirCompra, compraRecordada } = pa;
 
 // El WhatsApp de la tienda, el mismo del botón verde
 const waTienda = () => (window.tiagoConfig && window.tiagoConfig.whatsapp) || '59157707335';
@@ -627,7 +633,9 @@ const ESTADO = {
   entregado:      { filtro: 'entregado',   clase: 'entregado',   texto: 'Entregado' },
   cancelado:      { filtro: 'cancelado',   clase: 'cancelado',   texto: 'Cancelado' }
 };
-const pastilla = p => `<span class="mc-estado ${ESTADO[p.estado].clase}">${ESTADO[p.estado].texto}</span>`;
+// Nos avisó que ya lo pagó: falta que se lo confirmemos (js/pedido-automatico.js)
+const faltaConfirmar = p => ESTADO[p.estado].filtro === 'esperando' && !!pa.avisoDePago && pa.avisoDePago(p.token);
+const pastilla = p => `<span class="mc-estado ${ESTADO[p.estado].clase}">${faltaConfirmar(p) ? 'Falta confirmar' : ESTADO[p.estado].texto}</span>`;
 
 // ------------------------------------------------------------
 // Los pedidos
@@ -636,6 +644,8 @@ const pastilla = p => `<span class="mc-estado ${ESTADO[p.estado].clase}">${ESTAD
 //   · las compras entregadas (js/historial.js), que guardan solo el token
 //   · el pedido en curso de las últimas 24 horas (el que armó y quizás no
 //     pagó todavía): así lo encuentra acá con "Pagar ahora"
+// Con perfil, además, de la base: sus compras hechas en otro lado y todos sus
+// pedidos sin pagar.
 // De cada uno se le pregunta a la base cómo está AHORA (ver_mi_compra,
 // con su token): el estado, las fechas, los precios y las cuentas. Las
 // credenciales no se guardan en el navegador: llegan en el momento.
@@ -706,13 +716,25 @@ function productosDe(p) {
   return [...grupos.values()];
 }
 
+// Uno sin pagar de su perfil. debe: con qué se pone al día al tocar "Pagar
+// ahora". cambio: cuánto subió o bajó de precio desde que lo pidió (se cobra el
+// de hoy), para que la cuenta cierre a la vista.
+function conDeuda(p, debe) {
+  if (!p || !debe || ESTADO[p.estado].filtro !== 'esperando') return p;
+  const cambio = Number(debe.total) - p.total;
+  return Math.abs(cambio) < 0.01 ? { ...p, debe } : { ...p, debe, cambio, total: Number(debe.total) };
+}
+const textoCambio = p => `${p.cambio > 0 ? '+' : '-'}${bs(Math.abs(p.cambio))}`;
+
 async function cargar() {
   // Con perfil, primero se traen sus compras de la base (las hechas en
   // otros celulares también). Sin perfil, es lo de este navegador.
   if (usuarioDelPerfil()) $('sub').textContent = 'Buscando tus pedidos…';
   const guardadas = await traerComprasDelPerfil();
   const enCurso   = compraRecordada();
-  const tokens = [...new Set([enCurso && enCurso.token, ...guardadas.map(c => c.token)].filter(Boolean))];
+  const debe      = hist.sinPagarDelPerfil ? hist.sinPagarDelPerfil() : [];
+  const tokens = [...new Set([enCurso && enCurso.token, ...debe.map(d => d.token),
+                              ...guardadas.map(c => c.token)].filter(Boolean))];
 
   if (tokens.length === 0) { cargado = true; pintar(); return; }
 
@@ -723,7 +745,8 @@ async function cargar() {
 
   const vivas = await Promise.all(tokens.map(t => mirarPedido(t)));
   pedidos = tokens
-    .map((t, i) => armarPedido(t, vivas[i], guardadas.find(g => g.token === t)))
+    .map((t, i) => conDeuda(armarPedido(t, vivas[i], guardadas.find(g => g.token === t)),
+                            debe.find(d => d.token === t)))
     .filter(Boolean)
     .sort((a, b) => new Date(b.creado || 0) - new Date(a.creado || 0));
   cargado = true;
@@ -818,6 +841,11 @@ function pintarFiltros() {
   if (elegido && filtro !== 'todas') elegido.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 
+// Si ya nos avisó que lo pagó, el botón no lo empuja a pagarlo otra vez
+const botonPagar = p => faltaConfirmar(p)
+  ? `<a class="mc-btn" href="${linkDeCompra(p.token)}" data-pagar>No lo pagué: pagar ahora</a>`
+  : `<a class="mc-btn primario" href="${linkDeCompra(p.token)}" data-pagar>${ICONO.qr}Pagar ahora</a>`;
+
 function tarjeta(p) {
   const fechas = [fecha(p.creado)];
   if (p.entregado && ['entregado', 'parcial'].includes(p.estado)) fechas.push(`Entregado ${fecha(p.entregado)}`);
@@ -839,6 +867,12 @@ function tarjeta(p) {
         <span></span>
         <div class="mc-item-nom">Descuento combo</div>
         <div class="mc-item-precio">-${bs(p.descuento)}</div>
+      </div>` : '') +
+    (p.cambio ? `
+      <div class="mc-item mc-item-desc">
+        <span></span>
+        <div class="mc-item-nom">${p.cambio > 0 ? 'Subió' : 'Bajó'} de precio</div>
+        <div class="mc-item-precio">${textoCambio(p)}</div>
       </div>` : '');
 
   // El botón principal, según en qué está el pedido
@@ -848,9 +882,7 @@ function tarjeta(p) {
     ? '<span class="mc-btn" aria-label="Recarga hecha">✓ Recarga hecha</span>'
     : entregado
     ? `<button type="button" class="mc-btn primario" data-accesos aria-expanded="false">${ICONO.llave}<span>Ver mis accesos</span></button>`
-    : esperando
-      ? `<a class="mc-btn primario" href="${linkDeCompra(p.token)}">${ICONO.qr}Pagar ahora</a>`
-      : '';
+    : esperando ? botonPagar(p) : '';
 
   return `
     <article class="mc-pedido" data-token="${escapar(p.token)}">
@@ -977,7 +1009,10 @@ function pasosDe(p) {
     const clase = i < hechos ? 'hecho' : i === hechos ? 'actual' : '';
     let nota = '';
     if (i === 0) nota = fecha(p.creado);
-    if (i === 1 && clase === 'actual') { texto = 'Esperando pago'; nota = 'Escanea el QR para pagar'; }
+    if (i === 1 && clase === 'actual') {
+      [texto, nota] = faltaConfirmar(p) ? ['Falta confirmar', 'Estamos revisando tu pago']
+                                        : ['Esperando pago', 'Escanea el QR para pagar'];
+    }
     if (i === 2 && clase === 'actual') nota = p.juego ? 'Estamos haciendo tu recarga' : 'Te la mandamos hoy por WhatsApp';
     if (i === 3 && clase === 'hecho') nota = fecha(p.entregado);
     if (i === 3 && clase === 'actual') {
@@ -1051,6 +1086,7 @@ function pintarDetalle(token) {
           <tbody>${filas}</tbody>
           <tfoot>
             ${p.descuento > 0 ? `<tr class="desc"><td>Descuento combo</td><td></td><td class="num">-${bs(p.descuento)}</td></tr>` : ''}
+            ${p.cambio ? `<tr class="desc"><td>${p.cambio > 0 ? 'Subió' : 'Bajó'} de precio</td><td></td><td class="num">${textoCambio(p)}</td></tr>` : ''}
             <tr class="tot"><td>Total</td><td></td><td class="num">${bs(p.total)}</td></tr>
           </tfoot>
         </table>
@@ -1072,7 +1108,7 @@ function pintarDetalle(token) {
           <strong>${bs(p.total)}</strong>
         </div>` : ''}
         <div class="mc-det-botones">
-          ${esperando ? `<a class="mc-btn primario" href="${linkDeCompra(p.token)}">${ICONO.qr}Pagar ahora</a>` : ''}
+          ${esperando ? botonPagar(p) : ''}
           ${entregado ? (p.juego ? '<a class="mc-btn" href="recarga-juegos.html">Recargar de nuevo</a>'
                                  : '<button type="button" class="mc-btn" data-recomprar>Comprar de nuevo</button>') : ''}
           <button type="button" class="mc-btn wa" data-problema>${ICONO.wa}${entregado ? (p.juego ? '¿Problemas con tu recarga?' : '¿Problemas con tu cuenta?') : 'Escribinos'}</button>
@@ -1148,6 +1184,9 @@ function alTocar(e) {
   // tomarla por el botón trababa todos los toques del detalle
   const accesos = e.target.closest('button[data-accesos]');
   if (accesos) { verAccesos(articulo, accesos); return; }
+  // Uno de su perfil se pone al día antes de ir a pagarlo (js/pedido-automatico.js)
+  const pagar = e.target.closest('[data-pagar]');
+  if (pagar) { if (p.debe && pa.tocoPagar) pa.tocoPagar(e, pagar, p.debe); return; }
   if (e.target.closest('[data-problema]')) { escribirPorProblema(p); return; }
   if (e.target.closest('[data-recomprar]')) comprarDeNuevo(p);
 }
@@ -1175,13 +1214,16 @@ document.addEventListener('perfil-cambiado', () => {
   cargar();
 });
 
+// Volvió de pagar con el botón Atrás: puede que ya esté pagado
+window.addEventListener('pageshow', e => { if (e.persisted) cargar(); });
+
 cargar();
 </script>
 
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261231010153" data-activa="perfil"></script>
-<script src="bg-burbujas.js?v=20261231010153" defer></script>
+  <script src="js/barra-abajo.js?v=20261231110815" data-activa="perfil"></script>
+<script src="bg-burbujas.js?v=20261231110815" defer></script>
 </body>
 </html>

@@ -70,6 +70,23 @@
   --vidrio-brillo: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 1px rgba(20,22,26,.04);
   --vidrio-sombra: 0 10px 30px rgba(20,22,26,.08), 0 1px 3px rgba(20,22,26,.05),
                    0 0 0 .5px rgba(20,22,26,.07);
+  /* LO QUE FLOTA encima de letras o de fotos y se tiene que leer igual:
+     la barra "Añadir al carrito" de la ficha, los avisos de abajo, la
+     lista del buscador, el menú de moneda. Es el mismo vidrio, pero con
+     el esmerilado fuerte también en Transparente: con 1,5 px las letras
+     de atrás se mezclaban con las de adelante. Los colores de atrás
+     siguen pasando. Lo nuevo que flote va con esto, nunca blanco liso. */
+  --vidrio-flota:  linear-gradient(180deg, rgba(255,255,255, calc(.6 + .26 * var(--tenido))),
+                                           rgba(255,255,255, calc(.42 + .4 * var(--tenido))));
+  --vidrio-flota-blur: blur(20px) saturate(180%);
+  --vidrio-flota-sombra: 0 14px 34px rgba(20,22,26,.18), 0 0 0 .5px rgba(20,22,26,.1),
+                         inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 1px rgba(20,22,26,.05);
+  /* Una caja o una píldora DENTRO de una ventana, que ya es vidrio: se
+     aclara un poco y brilla en el canto, sin volver a esmerilar */
+  --vidrio-caja:   linear-gradient(180deg, rgba(255,255,255, calc(.52 + .3 * var(--tenido))),
+                                           rgba(255,255,255, calc(.32 + .44 * var(--tenido))));
+  --vidrio-caja-canto: inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 .5px rgba(20,22,26,.1),
+                       0 2px 8px rgba(20,22,26,.06);
   /* El borde tornasolado de la lente: la luz que se separa en colores
      en el canto del vidrio, como en el iPhone */
   --vidrio-tornasol: conic-gradient(from 210deg,
@@ -424,7 +441,14 @@ body .wa-bubble svg { filter: drop-shadow(0 1px 1px rgba(0,60,30,.3)); }
     --vidrio:       rgba(255,255,255,.97);
     --vidrio-claro: rgba(255,255,255,.95);
     --vidrio-denso: #fff;
+    --vidrio-flota: rgba(255,255,255,.98);
+    --vidrio-caja:  rgba(255,255,255,.96);
   }
+}
+/* Los navegadores viejos que no esmerilan: lo que flota, casi opaco, para
+   que las letras de atrás no se mezclen */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --vidrio-flota: rgba(255,255,255,.96); }
 }
 
 /* ============================================================

@@ -41,9 +41,14 @@ const CADA = 4000;
 // consultando desde una pestaña olvidada no le sirve a nadie.
 const RENDIRSE_A_LAS = 3 * 60 * 60 * 1000;
 
+const UN_DIA = 24 * 60 * 60 * 1000;
+
 // Dónde se recuerda el pedido en curso, por si el cliente cierra la
 // pestaña sin querer y vuelve a entrar.
 const LLAVE = 'tiago-pedido-en-curso';
+
+// El carrito de la tienda: la misma de js/tienda.js
+const LLAVE_CARRITO = 'zonavip_carrito';
 
 
 // ============================================================
@@ -93,33 +98,44 @@ export function lineasEntregables(items) {
 // ============================================================
 // 2. CREAR EL PEDIDO
 // ============================================================
-// UN SOLO PEDIDO POR COMPRA (supabase/42-un-solo-pedido.sql)
-//   El que empezaba en el navegador de TikTok y seguía en Chrome, o al que
-//   se le cortaba internet justo al armar el pedido, dejaba dos iguales: el
-//   pagado y otro "para confirmar". Con la sesión del perfil abierta se
-//   pide con crear_compra_una_vez: si ya tiene uno IGUAL esperando el pago,
-//   la base devuelve ese (repetida: true) en vez de armar otro. Por eso
-//   esta se puede volver a pedir si no contestó, y crear_compra no.
+// LO QUE ESTÁ SIN PAGAR NO SE PIDE DE NUEVO
+// (supabase/43-sin-pagar-no-se-repite.sql)
+//   El que empezaba en el navegador de TikTok y seguía en Chrome, o volvía a
+//   los días a comprar lo mismo, dejaba dos pedidos: el pagado y otro "para
+//   confirmar". Con la sesión del perfil abierta se pide con
+//   pedir_sin_repetir, y la base mira si ya debe algo de lo que pide:
+//     · el mismo carrito: devuelve ese pedido, al día (repetida: true);
+//     · con otra cantidad, o junto con otras cosas: no arma nada, y dice
+//       cuál es el que falta pagar (debe).
+//   Por eso esta se puede volver a pedir si no contestó, y crear_compra no.
+//   En modo prueba es igual, pero entre los pedidos de prueba: así el dueño
+//   lo ve funcionar sin tocar las ventas.
 //
-//   Sin sesión, en modo prueba, o si la base todavía no tiene esa función,
-//   crear_compra como siempre.
-async function pedirCompra(datos, { total, otra }) {
+//   Sin sesión, o si la base todavía no tiene esa función, crear_compra como
+//   siempre.
+const sesionDelPerfil = () => {
+  const tu = window.tiagoUsuario;
+  return tu && tu.sesion ? tu.sesion() : null;
+};
+
+async function pedirCompra(datos) {
   const prueba = clavePrueba();
-  const tu     = window.tiagoUsuario;
-  const sesion = !prueba && tu && tu.sesion ? tu.sesion() : null;
+  const sesion = sesionDelPerfil();
 
   if (sesion) {
-    const pedir = () => sb.rpc('crear_compra_una_vez', {
-      p_sesion: sesion, ...datos, p_total: Number(total) || null, p_otra: otra === true
+    const pedir = () => sb.rpc('pedir_sin_repetir', {
+      p_sesion: sesion, ...datos, ...(prueba ? { p_prueba: prueba } : {})
     });
     let r = await pedir();
+    let otraVez = false;
     // Sin código de error no contestó la base: fue internet. Una vez más.
     if (r.error && !r.error.code) {
       await new Promise(listo => setTimeout(listo, 1500));
       r = await pedir();
+      otraVez = true;
     }
     // PGRST202: la base no tiene la función · 28000: la sesión ya venció
-    if (!r.error || !['PGRST202', '28000'].includes(r.error.code)) return r;
+    if (!r.error || !['PGRST202', '28000'].includes(r.error.code)) return { ...r, otraVez };
   }
 
   // En modo prueba la compra sale marcada (ver js/modo-prueba.js)
@@ -127,16 +143,133 @@ async function pedirCompra(datos, { total, otra }) {
 }
 
 /**
+ * Los pedidos sin pagar de su perfil que tienen algo de este carrito, el
+ * idéntico primero:
+ * [{ token, numero, desde, igual, repetidos, lineas, total, correo, avisado }].
+ *   repetidos  lo del carrito que ya está en ese pedido
+ *   total      lo que paga hoy
+ *   correo     se activa en su correo y todavía no lo escribió
+ *   avisado    nos dijo que ya lo pagó: falta que se lo confirmemos
+ *
+ * null no es "ninguno": es que no se pudo saber (sin sesión, sin internet, o
+ * tardó). Se sigue igual, y lo decide la base al armar el pedido.
+ *
+ * @param {Array} lineas lo que devolvió lineasEntregables()
+ * @returns {Promise<Array|null>}
+ */
+export async function pedidosSinPagar(lineas) {
+  const sesion = sesionDelPerfil();
+  if (!sesion || !lineas || !lineas.length) return null;
+  try {
+    const r = await Promise.race([
+      sb.rpc('pedidos_sin_pagar', {
+        p_sesion: sesion, p_items: lineas, ...(clavePrueba() ? { p_prueba: true } : {})
+      }),
+      new Promise(listo => setTimeout(listo, 4000))
+    ]);
+    if (!r || r.error || !r.data || !r.data.ok) return null;
+    return (r.data.pedidos || []).map(p => ({ ...p, avisado: avisoDePago(p.token) }));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * "Pagar ahora" de un pedido que quedó sin pagar: lo pone al día (retomar_pedido
+ * en supabase/43), con el precio de hoy y, si es viejo, la fecha de ahora. Es
+ * siempre ESE pedido: si mientras tanto se pagó o se canceló, no arma otro.
+ * Queda como el pedido en curso de este navegador.
+ *
+ * @param {Object} pedido  { token, lineas }: de pedidosSinPagar() o de
+ *                         sinPagarDelPerfil() (js/historial.js)
+ * @returns {Promise<Object|null>} { token, numero, total }, o null si no se
+ *                                 pudo: se paga como estaba
+ */
+export async function retomarPedido({ token, lineas = [] }) {
+  const sesion = sesionDelPerfil();
+  if (!sesion || !token) return null;
+  anotarAvisoDePago(token, false);          // si lo va a pagar, no lo había pagado
+  try {
+    const r = await Promise.race([
+      sb.rpc('retomar_pedido', { p_sesion: sesion, p_token: token }),
+      new Promise(listo => setTimeout(listo, 5000))
+    ]);
+    if (!r || r.error || !r.data || !r.data.ok) return null;
+    // Una recarga de juego no pasa por el carrito: nada que recordar
+    if (lineas.length) anotarEnCurso(token, huellaDeCarrito(lineas));
+    return { token, numero: r.data.numero, total: Number(r.data.total) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Lo mismo, y a dónde ir para pagarlo: con el método que ya tenía, o con el
+ * que le digan.
+ * @param {Object} pedido   uno de sinPagarDelPerfil() (js/historial.js)
+ * @param {string} [metodo] 'saldo' para pagarlo con su billetera
+ * @returns {Promise<string>} la dirección de la página de pago
+ */
+export async function linkParaPagar(pedido, metodo) {
+  await retomarPedido(pedido);
+  const q = new URLSearchParams({
+    metodo: metodo || (['binance', 'bsc'].includes(pedido.metodo) ? 'binance' : 'qr')
+  });
+  // Se activa en su correo y todavía no lo escribió: que se lo pida ahí
+  if (pedido.correo) q.set('correo', '1');
+  return `pagar-qr.html?${q}#t=${encodeURIComponent(pedido.token)}`;
+}
+
+/**
+ * El toque en un "Pagar ahora" (el perfil y Mis compras). El enlace del botón
+ * ya lleva a ese pedido: acá, antes de salir, se lo pone al día.
+ */
+export async function tocoPagar(e, boton, pedido, metodo) {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;      // lo abre en otra pestaña
+  e.preventDefault();
+  if (boton.hasAttribute('aria-busy')) return;
+  const decia = boton.innerHTML;
+  boton.setAttribute('aria-busy', 'true');
+  boton.textContent = 'Un momento…';
+  location.href = await linkParaPagar(pedido, metodo);
+  // Si no llegó a salir, que pueda tocar de nuevo
+  setTimeout(() => { boton.removeAttribute('aria-busy'); boton.innerHTML = decia; }, 5000);
+}
+
+// "YA PAGUÉ"
+//   Para la base un pedido espera el pago hasta que lo confirmás: no sabe si el
+//   cliente ya lo mandó. Cuando él lo avisa (en la página de pago, o desde su
+//   perfil) queda anotado en este navegador, y en vez de "Falta pagar" la
+//   tienda le dice "Falta confirmar" y no le pide que lo pague otra vez.
+//   Los últimos diez, el más nuevo primero.
+const LLAVE_AVISO = 'tiago-avise-pago';
+const avisados = () => {
+  try { return (localStorage.getItem(LLAVE_AVISO) || '').split(' ').filter(Boolean); } catch { return []; }
+};
+
+/** ¿Avisó que ya pagó este pedido? */
+export const avisoDePago = token => avisados().includes(token);
+
+/** Lo anota (o lo borra, con si = false: al final no lo había pagado). */
+export function anotarAvisoDePago(token, si = true) {
+  const resto = avisados().filter(t => t !== token);
+  try {
+    localStorage.setItem(LLAVE_AVISO, (si ? [token, ...resto] : resto).slice(0, 10).join(' '));
+  } catch { /* modo incógnito: dirá "Falta pagar" */ }
+}
+
+/**
  * @param {Array}  lineas   lo que devolvió lineasEntregables()
- * @param {Object} cliente  { nombre, whatsapp, email, renovar }, más:
- *   total  lo que está viendo el cliente: uno de antes solo se retoma si
- *          cuesta lo mismo o menos
- *   otra   true = quiere otro igual aunque tenga uno sin pagar
- * @returns {Promise<Object|null>} { token, grupo, total, cuantos, repetida } o null
+ * @param {Object} cliente  { nombre, whatsapp, email, renovar, conDeuda }
+ *   conDeuda  true = sabe qué hacer si debe un pedido con algo de esto
+ * @returns {Promise<Object|null>}
+ *   { token, grupo, total, cuantos, numero, repetida }, con repetida = true si
+ *   es el que ya tenía sin pagar; { debe, numero } si no se armó porque debe
+ *   uno (solo con conDeuda; debe es lo de pedidosSinPagar); o null
  */
 export async function crearCompra(lineas, cliente = {}) {
   try {
-    const { data, error } = await pedirCompra({
+    const { data, error, otraVez } = await pedirCompra({
       p_items:    lineas,
       p_nombre:   (cliente.nombre   || '').slice(0, 80),
       p_whatsapp: (cliente.whatsapp || '').slice(0, 30),
@@ -144,7 +277,7 @@ export async function crearCompra(lineas, cliente = {}) {
       // Pidio que le avisemos antes de que se le venza. La fecha no viaja:
       // la calcula la base, que es la que sabe cuando se le entrego.
       p_renovar:  cliente.renovar === true
-    }, cliente);
+    });
 
     if (error) {
       // Errores esperables: un producto que todavía no está en la base, o
@@ -155,7 +288,18 @@ export async function crearCompra(lineas, cliente = {}) {
     }
 
     const compra = Array.isArray(data) ? data[0] : data;
-    if (!compra || !compra.token) return null;
+    if (!compra) return null;
+    if (!compra.token) {
+      if (!compra.repetida || !cliente.conDeuda) return null;
+      return { debe: await pedidosSinPagar(lineas) || await pedidosSinPagar(lineas) || [], numero: compra.numero };
+    }
+
+    // Se cortó internet justo al contestar y se pidió otra vez: el que "ya
+    // tenía" es el que acaba de armar, y no hay nada que preguntarle
+    if (compra.repetida && otraVez) {
+      const suyo = (await pedidosSinPagar(lineas) || []).find(p => p.token === compra.token);
+      if (suyo && Math.abs(Date.now() - new Date(suyo.desde)) < 60e3) compra.repetida = false;
+    }
 
     // Se recuerda con la huella del carrito, no con un producto: así al
     // volver se sabe si el carrito de ahora es el mismo de antes.
@@ -305,9 +449,9 @@ export function seguirPedido(token, onCambio) {
         if (['entregado', 'cancelado'].includes(data.estado)) {
           // Un pedido entregado se SIGUE recordando, a propósito. Si el
           // cliente cierra la pestaña sin copiar la cuenta y vuelve a
-          // entrar, este recuerdo es lo que se la devuelve. Se limpia solo
-          // a las 24 horas, y no puede confundirse con otra compra porque
-          // la página compara el producto antes de retomarlo.
+          // entrar, este recuerdo es lo que se la devuelve. Vale por un
+          // día, y no puede confundirse con otra compra porque la página
+          // compara el producto antes de retomarlo.
           // Los vencidos y cancelados sí se olvidan: no hay nada que ver.
           if (data.estado !== 'entregado') olvidar();
           cortado = true;
@@ -385,10 +529,14 @@ export async function mirarPedido(token, insistir = 0) {
 //
 // Y DE QUIÉN ES (el usuario del perfil): en un celular con dos perfiles, el
 // saldo de uno no puede pagar el pedido del otro.
-function recordar(token, huella) {
+function anotarEnCurso(token, huella) {
   try {
     localStorage.setItem(LLAVE, JSON.stringify({ token, huella, de: usuarioDelPerfil(), cuando: Date.now() }));
   } catch { /* modo incógnito: queda el de la URL */ }
+}
+
+function recordar(token, huella) {
+  anotarEnCurso(token, huella);
 
   // replaceState y no push: que el botón "atrás" del navegador siga
   // llevando a la tienda y no a esta misma página otra vez.
@@ -411,7 +559,8 @@ export function tokenDeLaUrl() {
 }
 
 /**
- * La última compra que hizo este navegador, como { token, huella, de, cuando }.
+ * La última compra que hizo este navegador, como { token, huella, de, cuando,
+ * limpio }. limpio: ya se pagó y salió del carrito (sacarDelCarrito).
  *
  * ⚠️ ESTA NO SE USA A CIEGAS, Y ES IMPORTANTE.
  *   Al principio la página retomaba la compra guardada siempre que
@@ -423,25 +572,26 @@ export function tokenDeLaUrl() {
  *   huellaDeCarrito() de lo que se está comprando, antes de retomarla.
  *   Ver el arranque en pagar-qr.html.
  *
- * @returns {{token: string, huella: string|null, de: string|null, cuando: number}|null}
+ * @param {number} [dias] hasta de cuándo. De hace más de un día no se retoma
+ *   desde acá: si lo vuelve a pedir, la base encuentra ese pedido y le pone la
+ *   fecha y el precio de hoy.
+ * @returns {{token: string, huella: string|null, de: string|null, cuando: number, limpio: boolean}|null}
  */
-export function compraRecordada() {
+export function compraRecordada(dias = 1) {
   try {
     const guardado = JSON.parse(localStorage.getItem(LLAVE) || 'null');
     if (!guardado || !guardado.token) return null;
 
-    // Más de un día es un pedido viejo que no vale la pena resucitar:
-    // si nunca lo pagó, ya venció.
-    if (Date.now() - (guardado.cuando || 0) > 24 * 60 * 60 * 1000) {
-      olvidar();
-      return null;
-    }
+    const edad = Date.now() - (guardado.cuando || 0);
+    if (edad > 30 * UN_DIA) { olvidar(); return null; }
+    if (edad > dias * UN_DIA) return null;
     // Con la huella: sin ella, pagar-qr.html no reconocía el carrito como
     // el mismo y cada "Pagar con QR" creaba otro pedido igual (los
     // "Pedido duplicado" del panel).
     return {
       token: guardado.token, huella: guardado.huella || null,
-      de: guardado.de || null, cuando: guardado.cuando || 0
+      de: guardado.de || null, cuando: guardado.cuando || 0,
+      limpio: guardado.limpio === true
     };
   } catch {
     return null;
@@ -450,7 +600,73 @@ export function compraRecordada() {
 
 
 // ============================================================
-// 5. ¿HAY STOCK? — para poder prometer antes de cobrar
+// 5. LO QUE YA SE PAGÓ SALE DEL CARRITO
+// ============================================================
+// Pagando con saldo el carrito se vaciaba solo; pagando con QR o Binance
+// quedaba lleno, porque el pago se confirma después y en otra página. El que
+// volvía a los días tocaba "Pagar" y pedía lo mismo otra vez sin querer.
+
+const leerCarrito = () => {
+  const v = JSON.parse(localStorage.getItem(LLAVE_CARRITO) || '[]');
+  return Array.isArray(v) ? v : [];
+};
+
+/**
+ * Saca del carrito lo que se pagó con ese pedido. Una sola vez, y solo si es
+ * el último de este navegador. Lo que tocó después de armarlo (lo agregó de
+ * nuevo, le cambió la cantidad) se queda: eso lo quiere aparte.
+ *
+ * La llaman la página de pago cuando ve el pago, y la tienda al abrirse.
+ *
+ * @param {string} token
+ * @param {Object} compra lo que devolvió ver_mi_compra
+ * @returns {boolean} true si el carrito cambió
+ */
+export function sacarDelCarrito(token, compra) {
+  try {
+    const lineas   = (compra && compra.lineas) || [];
+    const guardado = JSON.parse(localStorage.getItem(LLAVE) || 'null');
+    if (!guardado || guardado.token !== token || guardado.limpio) return false;
+    // Todavía falta pagarlo, o una parte: nada que sacar por ahora
+    if (!lineas.length || lineas.some(l => ['esperando_pago', 'vencido'].includes(l.estado))) return false;
+
+    const carrito = leerCarrito();
+    // Guardado por la tienda de antes, sin decir qué producto es: lo completa
+    // la tienda apenas se abre
+    if (carrito.some(i => !i || !i.fid)) return false;
+
+    const pagadas = {};
+    lineas.filter(l => l.producto_id && l.estado !== 'cancelado')
+      .forEach(l => { pagadas[l.producto_id] = (pagadas[l.producto_id] || 0) + 1; });
+
+    localStorage.setItem(LLAVE, JSON.stringify({ ...guardado, limpio: true }));
+    const queda = carrito
+      .map(i => (i.cuando > guardado.cuando ? i : { ...i, qty: (Number(i.qty) || 1) - (pagadas[i.fid] || 0) }))
+      .filter(i => i.qty > 0);
+    if (JSON.stringify(queda) === JSON.stringify(carrito)) return false;
+    localStorage.setItem(LLAVE_CARRITO, JSON.stringify(queda));
+    return true;
+  } catch {
+    return false;                 // sin almacenamiento no hay carrito guardado
+  }
+}
+
+/** Lo de ese pedido ya salió del carrito: lo pagó con su saldo, ahí mismo. */
+export function anotarLimpio(token) {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(LLAVE) || 'null');
+    if (guardado && guardado.token === token) localStorage.setItem(LLAVE, JSON.stringify({ ...guardado, limpio: true }));
+  } catch { /* sin almacenamiento: nada que anotar */ }
+}
+
+/** ¿Tocó el carrito después de ese momento? Entonces es otra compra. */
+export function tocoElCarrito(desde) {
+  try { return leerCarrito().some(i => i && i.cuando > desde); } catch { return false; }
+}
+
+
+// ============================================================
+// 6. ¿HAY STOCK? — para poder prometer antes de cobrar
 // ============================================================
 /**
  * Cuántas cuentas libres hay de un producto. Sirve para decirle al
@@ -473,7 +689,7 @@ export async function hayStock(productoId) {
 
 
 // ============================================================
-// 6. EL TEXTO DE LA CUENTA, PARA COPIAR
+// 7. EL TEXTO DE LA CUENTA, PARA COPIAR
 // ============================================================
 /**
  * Arma las credenciales en un texto que el cliente pueda guardar.

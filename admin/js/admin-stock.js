@@ -162,7 +162,7 @@ css.textContent = `
   }
   .st-mini:hover { border-color: var(--acento); color: var(--acento); }
   .st-mini[data-anular]:hover { border-color: var(--borrar); color: var(--borrar); }
-  .st-mini.seguro, .st-mini.seguro:hover { background: var(--borrar); border-color: var(--borrar); color: #fff; }
+  .st-mini.seguro, .st-mini.seguro:hover { background: var(--brillo), var(--borrar); border-color: var(--borrar); color: #fff; }
 
   .st-vacio { padding: 46px 20px; text-align: center; color: var(--gris-dim); }
   .st-vacio .emo { font-size: 40px; margin-bottom: 10px; }

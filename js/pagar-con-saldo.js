@@ -24,6 +24,13 @@
 //   intentar). El casillero del correo se queda a la vista después de pagar,
 //   hasta que lo escriba (pagar-qr.html).
 //
+//   SOLO SI VIENE DEL CARRITO (31/12/2026)
+//     El carrito lo anota al salir (irAPagar en js/tienda.js). Con la dirección
+//     sola no alcanza: un enlace con "metodo=saldo" lo puede armar cualquiera,
+//     y al cliente que lo abría le pagaba un pedido ajeno sin tocar nada. Y si
+//     es un pedido que ya tenía sin pagar, tampoco: quizá lo pagó con el QR. En
+//     los dos casos se ve lo mismo, con el botón para pagarlo.
+//
 //   SI NO SE PUEDE (no le alcanza, se cortó internet, venció la sesión, no
 //   se armó el pedido), la tarjeta dice qué pasó y cómo seguir. El QR del
 //   banco no aparece solo: aparece si toca "Pagar con QR Bolivia"
@@ -73,10 +80,15 @@ let enDuda = false;         // se cortó justo al cobrar: no se sabe si salió
 // ¿Eligió "Mi saldo" en el carrito? Entonces se paga solo. Deja de valer si
 // después elige el QR.
 let eligioSaldo = new URLSearchParams(location.search).get('metodo') === 'saldo';
+let vieneDelCarrito = false;
+try {
+  vieneDelCarrito = Date.now() - Number(sessionStorage.getItem('tiago-saldo-elegido')) < 10 * 60e3;
+  sessionStorage.removeItem('tiago-saldo-elegido');
+} catch { /* sin almacenamiento: lo toca él */ }
 const LLAVE_AUTO = 'tiago-saldo-intentado';
 let intentado = null;
 function yaIntentado(t) {
-  if (intentado === t) return true;
+  if (intentado === t || window.__preguntarAntes === t) return true;
   try { return sessionStorage.getItem(LLAVE_AUTO) === t; } catch { return false; }
 }
 function anotarIntento(t) {
@@ -146,7 +158,7 @@ function dibujar(saldo) {
   } else if (alcanza) {
     // Sin saber si ya se cobró no se le ofrece pagar de otra forma
     poner(enDuda ? error + boton
-      : `<p>Tenés <b>${bs(saldo)}</b>. Este pedido todavía no está pagado.</p>${error}${boton}${BOTON_QR}`);
+      : `<p>Tenés <b>${bs(saldo)}</b>${window.__preguntarAntes === token ? ': te alcanza para pagarlo.' : '. Este pedido todavía no está pagado.'}</p>${error}${boton}${BOTON_QR}`);
     atarQr();
   } else {
     avisar(`Tenés <b>${bs(saldo)}</b>: te faltan <b>${bs(total - saldo)}</b> para pagar con saldo.`,
@@ -270,7 +282,7 @@ async function alPintar(e) {
   dibujar(saldoLeido);
 
   // Eligió "Mi saldo" en el carrito: se paga solo, una vez por pedido
-  if (eligioSaldo && !yaIntentado(t) && saldoLeido + 0.001 >= total) {
+  if (eligioSaldo && vieneDelCarrito && !yaIntentado(t) && saldoLeido + 0.001 >= total) {
     anotarIntento(t);
     pagar();
   }

@@ -51,7 +51,7 @@ css.textContent = `
   .ini-refrescar {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 7px 12px; border-radius: 9px;
-    border: 1px solid var(--borde-2); background: #fff;
+    border: 1px solid var(--borde-2); background: var(--capa-campo); box-shadow: var(--canto-campo);
     font: 600 13px var(--letra); color: var(--tinta-media); cursor: pointer;
   }
   .ini-refrescar:hover { background: var(--superficie-2); color: var(--tinta); }
@@ -183,7 +183,7 @@ css.textContent = `
   .ini-col.hoy .ini-dia { color: var(--tinta); font-weight: 700; }
   .ini-tip {
     position: absolute; z-index: 5; pointer-events: none;
-    background: var(--tinta); color: #fff;
+    background: var(--oscuro-vidrio); color: #fff;
     font-size: 12px; line-height: 1.4; padding: 7px 10px; border-radius: 8px;
     white-space: nowrap; box-shadow: var(--sombra-alta);
     transform: translate(-50%, calc(-100% - 8px));
@@ -283,11 +283,11 @@ css.textContent = `
   .ini-embudo { margin-bottom: 12px; }
   .ini-caja-cab > .ini-rango { display: inline-flex; border: 1px solid var(--borde-2); border-radius: 9px; overflow: hidden; flex: none; }
   .ini-rango button {
-    border: none; background: #fff; padding: 6px 11px;
+    border: none; background: var(--capa-campo); padding: 6px 11px;
     font: 600 12.5px var(--letra); color: var(--tinta-media); cursor: pointer;
   }
   .ini-rango button + button { border-left: 1px solid var(--borde-2); }
-  .ini-rango button.on { background: var(--tinta); color: #fff; }
+  .ini-rango button.on { background: var(--oscuro-vidrio); color: #fff; }
   .ini-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .ini-paso {
     display: grid;

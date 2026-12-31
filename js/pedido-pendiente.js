@@ -15,6 +15,10 @@
 // (compraRecordada en js/pedido-automatico.js). Con ✕ no vuelve a salir
 // para ese pedido.
 //
+// Y si ya lo pagó con QR o Binance, acá se entera la tienda: lo que compró
+// sale del carrito (sacarDelCarrito). Quedaba ahí, y el que volvía a los días
+// tocaba "Pagar" y lo pedía otra vez sin querer.
+//
 // Y SI NO DEBE NINGUNO: "NETFLIX VENCE MAÑANA · RENOVAR" (dic 2026)
 //   En dos meses vencieron 214 suscripciones y se renovaron 36. El aviso
 //   de vencimiento llega al Telegram de la tienda, pero al cliente que
@@ -27,7 +31,9 @@
 //   ✕ no insiste: a lo sumo aparece una vez antes y otra después de vencer.
 // ============================================================
 
-import { compraRecordada, mirarPedido } from './pedido-automatico.js';
+// Entero y no por nombre: recién publicado, el navegador puede tener guardado
+// ese archivo como era antes, sin sacarDelCarrito
+import * as pa from './pedido-automatico.js';
 import { misCompras, traerComprasDelPerfil, usuarioDelPerfil } from './historial.js';
 
 const LLAVE_CERRADO = 'tiago-pendiente-cerrado';   // el último pedido que cerraron con ✕
@@ -82,13 +88,13 @@ function estilos() {
       display: flex; align-items: center; gap: .65rem;
       padding: .6rem .5rem .6rem .65rem;
       border-radius: 20px;
-      /* Casi opaco: pasa por encima de las fotos del catálogo y se tiene
-         que leer igual */
-      background: rgba(255,255,255,.96);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,.9);
-      box-shadow: 0 14px 34px rgba(20,22,26,.18), 0 0 0 .5px rgba(20,22,26,.08);
+      /* El vidrio de lo que flota (--vidrio-flota, css/vidrio.css): pasa por
+         encima de las fotos del catálogo y se tiene que leer igual */
+      background: var(--vidrio-flota, linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.42)));
+      -webkit-backdrop-filter: var(--vidrio-flota-blur, blur(20px) saturate(180%));
+      backdrop-filter: var(--vidrio-flota-blur, blur(20px) saturate(180%));
+      border: 1px solid rgba(255,255,255,.85);
+      box-shadow: var(--vidrio-flota-sombra, 0 14px 34px rgba(20,22,26,.18), 0 0 0 .5px rgba(20,22,26,.1), inset 0 1.5px 0 rgba(255,255,255,.95));
       transform: translateY(20px); opacity: 0; pointer-events: none;
       transition: transform .35s cubic-bezier(.3,.7,.4,1.2), opacity .25s ease;
     }
@@ -115,22 +121,22 @@ function estilos() {
     .pendiente-txt b { display: block; font-size: .88rem; color: var(--tinta, #14161a); }
     .pendiente-txt span {
       display: block; margin-top: 1px;
-      font-size: .76rem; color: var(--tinta-suave, #5b616e);
+      font-size: .76rem; color: var(--tinta, #14161a);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .pendiente-ver {
       flex: none;
       padding: .5rem .95rem;
       border-radius: 999px;
-      background: var(--marca, #f472b6); color: var(--marca-tinta, #500724);
+      background: var(--vidrio-rosa, #f472b6); color: var(--marca-tinta, #500724);
       font-size: .82rem; font-weight: 800; text-decoration: none;
-      box-shadow: 0 4px 12px rgba(var(--marca-rgb, 236,72,153),.25);
-      border: 0; font-family: inherit; line-height: inherit; cursor: pointer;
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), 0 4px 12px rgba(var(--marca-rgb, 236,72,153),.25);
+      border: 1px solid rgba(255,255,255,.7); font-family: inherit; line-height: inherit; cursor: pointer;
     }
     .pendiente-no {
       flex: none; width: 30px; height: 30px;
       border: none; border-radius: 50%;
-      background: transparent; color: var(--tinta-suave, #5b616e);
+      background: transparent; color: var(--tinta, #14161a);
       font: inherit; font-size: 1rem; cursor: pointer;
     }
     body.con-pendiente .app-aviso { display: none; }
@@ -169,13 +175,21 @@ function tarjeta({ icono, claseIcono = '', titulo, detalle, boton, alCerrar }) {
 
 // ---------- 1. Un pedido esperando el pago ----------
 async function hayPedidoEsperando() {
-  const recordada = compraRecordada();
-  if (!recordada || cerradoPara(recordada.token)) return false;
+  const recordada = pa.compraRecordada(30);
+  if (!recordada) return false;
+  // De hace más de un día, o cerrado con ✕: no se le muestra. Pero si todavía
+  // no salió del carrito, se pregunta igual.
+  const mostrar = Date.now() - recordada.cuando < 864e5 && !cerradoPara(recordada.token);
+  if (!mostrar && recordada.limpio) return false;
 
-  const compra = await mirarPedido(recordada.token);
+  const compra = await pa.mirarPedido(recordada.token);
   if (!compra) return false;
   // Basta una línea esperando: es la compra entera la que falta pagar
-  if (!(compra.lineas || []).some(l => l.estado === 'esperando_pago')) return false;
+  if (!(compra.lineas || []).some(l => l.estado === 'esperando_pago')) {
+    if (pa.sacarDelCarrito && pa.sacarDelCarrito(recordada.token, compra)) carritoAlDia();   // js/tienda.js
+    return false;
+  }
+  if (!mostrar) return false;
 
   tarjeta({
     icono: ICONO_QR,

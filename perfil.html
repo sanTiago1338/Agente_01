@@ -12,6 +12,8 @@
   <script>
     [
       'js/historial.js',
+      'js/pedido-automatico.js',
+      'js/modo-prueba.js',
       'js/accesos.js',
       'js/supabase-base.js',
       'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm',
@@ -56,6 +58,11 @@
   Lo que ve el cliente de sí mismo:
     · Arriba, quién es (usuario y WhatsApp) y su BILLETERA: el saldo y
       "Recargar mi billetera".
+    · Sus pedidos pendientes, si tiene: los que armó y no pagó, o todavía no
+      le confirmaste, con su estado y "Pagar ahora". Salen de la base: los ve
+      en cualquier celular (sinPagarDelPerfil en js/historial.js). Mientras
+      están ahí no puede pedir otro igual (supabase/43). La página pregunta
+      sola cada 30 segundos: apenas lo confirmás, pasa al historial.
     · Su historial de compras: las de su perfil, traídas de la base, y las
       de este celular (js/historial.js). Entra con su usuario en cualquier
       lado y están. La lista entera sigue en mis-compras.html.
@@ -155,18 +162,20 @@
     display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
     padding: .8rem 1.3rem; border-radius: 999px;
     font: 800 .92rem 'Outfit', sans-serif; text-decoration: none; cursor: pointer;
-    border: 1px solid rgba(255,255,255,.9);
-    background: rgba(255,255,255,.6); color: var(--tinta);
-    box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(20,22,26,.08), 0 0 0 .5px rgba(20,22,26,.1);
+    border: 1px solid rgba(255,255,255,.85);
+    background: var(--vidrio-caja); color: var(--tinta);
+    box-shadow: inset 0 1.5px 0 #fff, 0 4px 12px rgba(20,22,26,.08), 0 0 0 .5px rgba(20,22,26,.1);
     transition: transform .15s;
   }
   .pf-btn:active { transform: scale(.97); }
   .pf-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* Vidrio rosa, como los botones principales de la tienda */
   .pf-btn.rosa {
-    background: var(--marca); color: var(--marca-tinta); border-color: rgba(255,255,255,.6);
-    box-shadow: 0 6px 18px rgba(var(--marca-rgb), .3), inset 0 1px 0 rgba(255,255,255,.5);
+    background: var(--vidrio-rosa); color: var(--marca-tinta); border-color: rgba(255,255,255,.7);
+    box-shadow: 0 6px 18px rgba(var(--marca-rgb), .3),
+                inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -2px 5px rgba(157,23,77,.12);
   }
-  .pf-btn.rosa:hover { background: var(--marca-oscura); }
+  .pf-btn.rosa:hover { filter: brightness(1.05) saturate(1.05); }
   .pf-btn.ancho { width: 100%; }
   .pf-link {
     background: none; border: none; cursor: pointer; padding: .3rem;
@@ -229,7 +238,8 @@
   .pf-lista li:first-child { border-top: none; padding-top: .2rem; }
   .pf-ico {
     flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
-    background: rgba(255,255,255,.6); box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(20,22,26,.1);
+    background: var(--vidrio-caja); border: 1px solid rgba(255,255,255,.75);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(20,22,26,.1);
     color: var(--tinta-media);
   }
   .pf-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -243,6 +253,16 @@
   .pf-monto small { display: block; font-size: .7rem; font-weight: 600; color: var(--tinta-media); }
   .pf-lista a.pf-fila { display: flex; align-items: center; gap: .7rem; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
   .pf-vacio { font-size: .86rem; color: var(--tinta-media); line-height: 1.5; padding: .3rem 0; }
+  /* Los pedidos pendientes: el nombre entero y los botones abajo */
+  .pf-lista li.pf-debe { flex-wrap: wrap; }
+  .pf-debe .pf-ico { color: #b45309; }
+  .pf-debe .pf-txt b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; line-height: 1.25; }
+  .pf-debe .pf-monto small { margin-top: .2rem; }
+  .pf-debe-botones { flex: 1 0 100%; display: flex; gap: .5rem; padding: .1rem 0 .25rem; }
+  .pf-debe-botones .pf-btn { flex: 1; min-width: 0; padding: .7rem .8rem; font-size: .88rem; text-align: center; }
+  .pf-btn[aria-busy="true"] { opacity: .7; pointer-events: none; }
+  .pf-debe-aviso { flex: 1 0 100%; text-align: center; padding-bottom: .2rem; }
+  .pf-nota { font-size: .8rem; line-height: 1.5; color: var(--tinta-media); padding-top: .7rem; border-top: 1px solid rgba(20,22,26,.07); }
   .pf-chip { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 800; }
   .pf-chip.revisando { color: #92400e; background: rgba(245,158,11,.16); }
   .pf-chip.acreditada { color: #15803d; background: rgba(22,163,74,.13); }
@@ -262,12 +282,12 @@
   .rc-monto {
     padding: .7rem .2rem; border-radius: 14px; cursor: pointer;
     font: 800 .95rem 'Outfit', sans-serif; color: var(--tinta);
-    border: 1px solid rgba(255,255,255,.85); background: rgba(255,255,255,.5);
+    border: 1px solid rgba(255,255,255,.85); background: var(--vidrio-caja);
     box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(20,22,26,.12);
   }
   .rc-monto[aria-pressed="true"] {
-    color: var(--marca-tinta); background: var(--marca);
-    box-shadow: 0 4px 12px rgba(var(--marca-rgb), .3), inset 0 1px 0 rgba(255,255,255,.5);
+    color: var(--marca-tinta); background: var(--vidrio-rosa);
+    box-shadow: 0 4px 12px rgba(var(--marca-rgb), .3), inset 0 1.5px 0 rgba(255,255,255,.75);
   }
   /* En una fila; solo en los celulares más angostos, en dos */
   @media (max-width: 340px) { .rc-montos { grid-template-columns: repeat(3, 1fr); } }
@@ -287,7 +307,7 @@
     display: flex; align-items: center; gap: .8rem; cursor: pointer;
     margin: 0; padding: .8rem; border-radius: 16px;
     font-size: inherit; font-weight: inherit; letter-spacing: normal; text-transform: none;
-    border: 1.5px dashed rgba(20,22,26,.25); background: rgba(255,255,255,.4);
+    border: 1.5px dashed rgba(20,22,26,.28); background: var(--vidrio-caja);
   }
   .tu-caja .rc-foto input { position: absolute; inset: 0; width: 1px; height: 1px; opacity: 0; padding: 0; border: 0; }
   .rc-foto .pf-ico { width: 46px; height: 46px; }
@@ -301,20 +321,20 @@
   .rc-listo p { font-size: .9rem; line-height: 1.55; color: var(--tinta-media); margin: .4rem auto 0; max-width: 26rem; }
 </style>
   <!-- El vidrio común a todas las páginas: va después de los estilos propios -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231010153">
-  <link rel="stylesheet" href="css/vidrio.css?v=20261231010153">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231110815">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231110815">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231010153">
-  <script src="js/barra-vidrio.js?v=20261231010153" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231110815">
+  <script src="js/barra-vidrio.js?v=20261231110815" defer></script>
   <!-- El perfil del cliente: crear perfil, iniciar sesión, la sesión -->
-  <script src="js/usuario.js?v=20261231010153" defer></script>
+  <script src="js/usuario.js?v=20261231110815" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261231010153"></script>
-  <script src="js/temporada.js?v=20261231010153"></script>
+  <script src="js/config-tienda.js?v=20261231110815"></script>
+  <script src="js/temporada.js?v=20261231110815"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261231010153"></script>
+  <script src="js/tenido.js?v=20261231110815"></script>
 </head>
 <body>
 
@@ -329,10 +349,13 @@
 <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
      La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
      tiene que estar antes de que arranquen los demás scripts. -->
-<script src="js/barra-abajo.js?v=20261231010153" data-activa="perfil"></script>
+<script src="js/barra-abajo.js?v=20261231110815" data-activa="perfil"></script>
 
 <script type="module">
-import { misCompras, traerComprasDelPerfil } from './js/historial.js';
+// Enteros y no por nombre: recién publicado, el navegador puede tener guardados
+// esos archivos como eran antes, sin sinPagarDelPerfil ni linkParaPagar
+import * as hist from './js/historial.js';
+import * as pa from './js/pedido-automatico.js';
 import { escapar, fechaCorta } from './js/accesos.js';
 import { sb } from './js/supabase-base.js';
 
@@ -347,6 +370,7 @@ const telLindo = wa => {
   const d = String(wa || '').replace(/\D/g, '').replace(/^591/, '');
   return d.length === 8 ? `+591 ${d.slice(0, 4)} ${d.slice(4)}` : `+${wa}`;
 };
+const { misCompras, traerComprasDelPerfil } = hist;
 const mesAnio = iso => {
   try { return new Date(iso).toLocaleDateString('es-BO', { month: 'long', year: 'numeric' }); }
   catch { return ''; }
@@ -354,7 +378,8 @@ const mesAnio = iso => {
 const cuando = iso => {
   try {
     return new Date(iso).toLocaleDateString('es-BO', { day: 'numeric', month: 'short' }) + ' · ' +
-           new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+           // "06:58 a. m." entero: que no baje la "m." sola al otro renglón
+           new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' }).replace(/\s/g, '\u00a0');
   } catch { return ''; }
 };
 
@@ -364,6 +389,7 @@ const SVG = {
   entra:     '<svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7 7 7-7"/></svg>',
   sale:      '<svg viewBox="0 0 24 24"><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/><path d="M2.5 3.5h2.6l2.2 10.8a1.6 1.6 0 0 0 1.6 1.2h7.8a1.6 1.6 0 0 0 1.6-1.2l1.7-7H5.9"/></svg>',
   ajuste:    '<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" opacity=".35"/><circle cx="12" cy="12" r="4"/></svg>',
+  reloj:     '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.1 2"/></svg>',
   recibo:    '<svg viewBox="0 0 24 24"><path d="M5.5 3.5h13v17l-2.6-1.7-2.2 1.7-1.7-1.3-1.7 1.3-2.2-1.7-2.6 1.7z"/><path d="M9 8.5h6M9 12.5h6"/></svg>',
   rayo:      '<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
   candado:   '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
@@ -387,7 +413,8 @@ function usuarioListo() {
 
 let TU = null;          // window.tiagoUsuario
 let ULTIMO = null;      // lo último que contestó mi_perfil
-let reloj = null;       // pregunta cada 30 s si hay recargas en revisión
+let reloj = null;       // pregunta cada 30 s si hay algo por confirmar
+let pintado = '';       // lo que se ve ahora: si no cambió nada, no se repinta
 
 
 // ============================================================
@@ -420,6 +447,32 @@ function pintarPerfil(r) {
   const p = r.perfil;
   const enRevision = (r.recargas || []).filter(x => x.estado === 'revisando');
   const compras = misCompras();
+  const debe = pendientes();
+
+  const ahora = JSON.stringify([r, compras, debe]);
+  if (ahora === pintado && caja.querySelector('.pf-quien')) return;
+  pintado = ahora;
+
+  const debeHtml = debe.map(d => {
+    const link = `pagar-qr.html#t=${encodeURIComponent(d.token)}`;
+    const alcanza = !d.prueba && (Number(p.saldo) || 0) + 0.001 >= Number(d.total);
+    const chat = `https://wa.me/${waTienda()}?text=` + encodeURIComponent(
+      `Hola Tiago Store, soy ${p.usuario}. Ya pagué mi pedido #${d.numero} (${nombres(d.productos)}, ${bs(d.total)}). Les mando el comprobante.`);
+    return `<li class="pf-debe" data-token="${escapar(d.token)}">
+      <a class="pf-fila" href="mis-compras.html#pedido=${encodeURIComponent(d.token)}">
+        <span class="pf-ico">${SVG.reloj}</span>
+        <span class="pf-txt"><b>${escapar(nombres(d.productos))}</b>
+          <small>Pedido #${escapar(d.numero)}${d.prueba ? ' (prueba)' : ''}${
+            new Set(d.productos).size > 1 ? ` · ${d.productos.length} productos` : ''} · ${cuando(d.desde)}</small></span>
+        <span class="pf-monto">${bs(d.total)}<small><span class="pf-chip revisando">${d.avisado ? 'Falta confirmar' : 'Falta pagar'}</span></small></span>
+      </a>
+      <span class="pf-debe-botones">${d.avisado
+        ? `<a class="pf-btn" href="mis-compras.html#pedido=${encodeURIComponent(d.token)}">Ver mi pedido</a>`
+        : `<a class="pf-btn rosa" href="${link}" data-pagar>Pagar ahora</a>
+           ${alcanza ? `<a class="pf-btn" href="${link}" data-pagar="saldo">Con mi saldo</a>` : ''}`}</span>
+      ${d.avisado ? '' : `<span class="pf-debe-aviso"><a class="pf-link" href="${chat}" target="_blank" rel="noopener" data-avise>¿Ya lo pagaste? Avisanos</a></span>`}
+    </li>`;
+  }).join('');
 
   const movimientos = (r.movimientos || []).map(m => {
     const entra = Number(m.monto) > 0;
@@ -472,6 +525,12 @@ function pintarPerfil(r) {
           : `${enRevision.length} recargas en revisión`}</span></div>` : ''}
     </section>
 
+    ${debe.length ? `<section class="pf-card" aria-labelledby="pfDebe">
+      <div class="pf-titulo"><h2 id="pfDebe">${debe.length === 1 ? 'Pedido pendiente' : 'Pedidos pendientes'}</h2></div>
+      <ul class="pf-lista">${debeHtml}</ul>
+      <p class="pf-nota">Mientras ${debe.length === 1 ? 'está pendiente' : 'están pendientes'} no podés pedir otro igual; todo lo demás, sí. Apenas ${debe.length === 1 ? 'te lo confirmemos, pasa' : 'te los confirmemos, pasan'} a tu historial.</p>
+    </section>` : ''}
+
     <section class="pf-card" aria-labelledby="pfHist">
       <div class="pf-titulo"><h2 id="pfHist">Historial de compras</h2>
         ${compras.length ? '<a class="pf-link" href="mis-compras.html">Ver todo</a>' : ''}</div>
@@ -506,24 +565,65 @@ function pintarPerfil(r) {
     TU.salir();
   });
 
-  // Mientras haya recargas en revisión, se pregunta cada 30 s
+  // Mientras haya recargas en revisión o pedidos pendientes, se pregunta cada 30 s
   clearInterval(reloj);
-  if (enRevision.length) {
-    reloj = setInterval(() => { if (!document.hidden) cargar(); }, 30000);
-  }
+  esperando = enRevision.length > 0 || debe.length > 0;
+  if (esperando) reloj = setInterval(() => { if (!document.hidden) alDia(); }, 30000);
 }
 
-// Las compras del perfil, de la base: una vez por perfil y por visita (no
-// en cada vuelta de los 30 segundos). Si cambió algo, se repinta.
-let comprasDe = null;
-function traerCompras(usuario) {
-  if (comprasDe === usuario) return;
-  comprasDe = usuario;
-  const antes = JSON.stringify(misCompras());
-  traerComprasDelPerfil().then(lista => {
-    if (ULTIMO && ULTIMO.perfil.usuario === usuario && JSON.stringify(lista) !== antes) pintarPerfil(ULTIMO);
-  });
+// ---------- Los pedidos pendientes ----------
+// avisado: nos dijo que ya lo pagó, y falta que se lo confirmemos (avisoDePago
+// en js/pedido-automatico.js)
+function pendientes() {
+  return (hist.sinPagarDelPerfil ? hist.sinPagarDelPerfil() : [])
+    .map(d => ({ ...d, avisado: !!pa.avisoDePago && pa.avisoDePago(d.token) }));
 }
+
+// "Netflix 1 pantalla", "2 × Netflix 1 pantalla", "Netflix 1 pantalla, Max"
+function nombres(lista) {
+  const n = new Map();
+  (lista || []).forEach(x => n.set(x, (n.get(x) || 0) + 1));
+  return [...n].map(([x, c]) => (c > 1 ? `${c} × ${x}` : x)).join(', ') || 'Pedido';
+}
+
+// Los botones de cada pedido
+caja.addEventListener('click', e => {
+  const pagar = e.target.closest('[data-pagar]');
+  const avise = e.target.closest('[data-avise]');
+  if (!pagar && !avise) return;
+  const { token } = (pagar || avise).closest('[data-token]').dataset;
+  if (pagar) {
+    const pedido = pendientes().find(d => d.token === token);
+    if (pedido && pa.tocoPagar) pa.tocoPagar(e, pagar, pedido, pagar.dataset.pagar || undefined);
+  } else if (pa.anotarAvisoDePago) {
+    pa.anotarAvisoDePago(token);
+    setTimeout(() => { if (ULTIMO) pintarPerfil(ULTIMO); }, 300);     // ya abrió el chat
+  }
+});
+
+// Las compras del perfil y lo que le falta pagar, de la base: una vez por
+// perfil y por visita, y de nuevo mientras haya algo pendiente (alDia)
+let comprasDe = null;
+let trayendo = null;
+function traerCompras(usuario) {
+  if (comprasDe === usuario) return trayendo;
+  comprasDe = usuario;
+  trayendo = traerComprasDelPerfil().then(() => {
+    if (ULTIMO && ULTIMO.perfil.usuario === usuario) pintarPerfil(ULTIMO);
+  });
+  return trayendo;
+}
+
+// Cómo está todo ahora. También al volver de pagar, o del chat: si mientras
+// tanto se confirmó, el pedido ya está en el historial.
+let esperando = false;
+function alDia() {
+  if (!TU) return;
+  comprasDe = null;
+  cargar();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && esperando) alDia(); });
+window.addEventListener('pageshow', e => { if (e.persisted) { pintado = ''; alDia(); } });
 
 let cargandoAhora = false;
 async function cargar() {
@@ -531,8 +631,12 @@ async function cargar() {
   if (cargandoAhora) return;
   cargandoAhora = true;
   try {
+    // Las dos cosas a la vez. La primera vez se esperan un instante, así
+    // aparece todo junto y nada se corre de lugar.
+    const compras = traerCompras(TU.datos().usuario);
     const r = await TU.refrescar();
     if (!r) { pintarInvitacion(); return; }      // la sesión venció
+    if (!ULTIMO) await Promise.race([compras, new Promise(listo => setTimeout(listo, 700))]);
     pintarPerfil(r);
     traerCompras(r.perfil.usuario);
     if (location.hash === '#recargar') {
@@ -896,12 +1000,12 @@ function abrirClave() {
 TU = await usuarioListo();
 document.addEventListener('perfil-cambiado', () => {
   // Entró o salió (acá o en otra pestaña)
-  if (!TU.datos()) { clearInterval(reloj); ULTIMO = null; comprasDe = null; pintarInvitacion(); }
+  if (!TU.datos()) { clearInterval(reloj); esperando = false; ULTIMO = null; comprasDe = null; pintarInvitacion(); }
   else if (!ULTIMO || ULTIMO.perfil.usuario !== TU.datos().usuario) cargar();
 });
 cargar();
 </script>
 
-<script src="bg-burbujas.js?v=20261231010153" defer></script>
+<script src="bg-burbujas.js?v=20261231110815" defer></script>
 </body>
 </html>

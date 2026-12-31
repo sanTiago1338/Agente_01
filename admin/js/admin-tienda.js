@@ -88,12 +88,12 @@ css.textContent = `
   .mt-ban-muestra { flex: none; width: 46px; height: 30px; border-radius: 8px; }
   .mt-ban-cab b { flex: 1; min-width: 0; font-size: 14px; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mt-ban-cab .mt-mini { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
-                         border: 1px solid var(--separador-2); background: #fff; color: var(--tinta-media); cursor: pointer; }
+                         border: 1px solid var(--separador-2); background: var(--capa-campo); box-shadow: var(--canto-campo); color: var(--tinta-media); cursor: pointer; }
   .mt-ban-cab .mt-mini:disabled { opacity: .35; cursor: default; }
   .mt-ban-cab .mt-mini.peligro { color: var(--borrar); }
   .mt-banner .mt-campos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mt-color { display: flex; gap: 8px; align-items: center; }
-  .mt-color input[type=color] { width: 44px; height: 40px; padding: 2px; border-radius: 10px; border: 1px solid var(--separador-2); background: #fff; }
+  .mt-color input[type=color] { width: 44px; height: 40px; padding: 2px; border-radius: 10px; border: 1px solid var(--separador-2); background: var(--capa-campo); }
   .mt-nota { font-size: 12.5px; color: var(--tinta-suave); background: var(--superficie-2); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; }
 
   .mt-guardar {
@@ -102,7 +102,10 @@ css.textContent = `
     background: var(--capa-tarjeta); -webkit-backdrop-filter: var(--capa-blur); backdrop-filter: var(--capa-blur);
     border: 1px solid var(--capa-canto); box-shadow: var(--sombra);
   }
-  .mt-guardar .mt-estado { flex: 1; min-width: 160px; font-size: 12.5px; color: var(--tinta-suave); }
+  /* La barra es de vidrio transparente: el halo es para que se lea también
+     cuando pasa por encima del QR o de una foto */
+  .mt-guardar .mt-estado { flex: 1; min-width: 160px; font-size: 12.5px; font-weight: 600; color: var(--tinta-media);
+    text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 9px rgba(255,255,255,.95), 0 0 14px rgba(255,255,255,.9); }
   .mt-guardar .mt-estado.cambios { color: var(--warn); font-weight: 700; }
 
   @media (max-width: 820px) {

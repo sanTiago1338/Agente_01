@@ -142,7 +142,7 @@ css.textContent = `
     background:none; border:none; color:var(--gris-dim); cursor:pointer;
     font-size:15px; padding:5px; border-radius:5px;
   }
-  .jg-pk .quitar:hover { color:#fff; background:var(--borrar); }
+  .jg-pk .quitar:hover { color:#fff; background:var(--brillo), var(--borrar); }
   .jg-pk.consulta .precio { opacity:.4; }
   @media (max-width:640px) {
     .jg-pk { grid-template-columns:1fr 1fr 34px; }

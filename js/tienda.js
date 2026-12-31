@@ -114,8 +114,8 @@
         const p = PRODUCTS.find(x => x.fid === fid);
         if (!p || p.soldOut || sinPrecio(p)) continue;
         const item = cart.find(i => i.id === p.id);
-        if (item) item.qty = Math.max(item.qty, Math.min(n, topeDe(p)));
-        else cart.push({ ...p, qty: Math.min(n, topeDe(p)) });
+        if (item) { item.qty = Math.max(item.qty, Math.min(n, topeDe(p))); item.cuando = Date.now(); }
+        else cart.push({ ...p, qty: Math.min(n, topeDe(p)), cuando: Date.now() });
         agregado = p.id;
       }
       if (agregado === null) return;      // nada de eso se vende ya: queda la tienda
@@ -150,7 +150,7 @@
         return;
       }
 
-      cart = [{ ...p, qty: 1 }];
+      cart = [{ ...p, qty: 1, cuando: Date.now() }];
       updateCartCount();
       guardarCarrito();
       openCart({ agregado: p.id, renovando: true });
@@ -233,13 +233,17 @@
     // Los datos (precio, nombre, imagen) se releen del catálogo cada vez,
     // así el carrito siempre muestra el precio actual aunque lo cambies
     // desde el panel mientras el cliente lo tiene abierto.
+    //
+    // Y dos datos más para que lo pagado salga del carrito: fid, el id de la
+    // base, y cuando, la última vez que tocó esa línea (sacarDelCarrito en
+    // js/pedido-automatico.js).
     // ==========================================================
     const CART_KEY = 'zonavip_carrito';
 
     function guardarCarrito() {
       try {
         localStorage.setItem(CART_KEY,
-          JSON.stringify(cart.map(i => ({ id: i.id, qty: i.qty }))));
+          JSON.stringify(cart.map(i => ({ id: i.id, fid: i.fid, qty: i.qty, cuando: i.cuando }))));
       } catch (e) {
         // Modo incógnito o almacenamiento lleno: el carrito sigue
         // funcionando en memoria, solo no sobrevive a la recarga.
@@ -262,21 +266,39 @@
       const antes = guardado.length;
 
       cart = guardado
-        .map(({ id, qty }) => {
+        .map(({ id, qty, cuando }) => {
           const p = PRODUCTS.find(x => x.id === id);
-          return (p && !p.soldOut) ? { ...p, qty: Math.max(1, Number(qty) || 1) } : null;
+          return (p && !p.soldOut) ? { ...p, qty: Math.max(1, Number(qty) || 1), cuando } : null;
         })
         .filter(Boolean);
 
-      // Si algo se cayó del carrito, actualizamos lo guardado
-      if (cart.length !== antes) guardarCarrito();
+      // Si algo se cayó del carrito, actualizamos lo guardado (y si es de
+      // antes y no dice qué producto es, también)
+      if (cart.length !== antes || guardado.some(i => !i.fid)) guardarCarrito();
       updateCartCount();
+    }
+
+    // El carrito cambió por fuera de esta pantalla: se pagó en la página de
+    // pago, o lo tocó en otra pestaña. Si está abierto, se dibuja de nuevo.
+    // (La usa también js/pedido-pendiente.js.)
+    function carritoAlDia() {
+      if (!catalogoCargado || pagandoConSaldo) return;
+      const como = () => cart.map(i => `${i.id}x${i.qty}`).join('|');
+      const antes = como();
+      reconstruirCarrito();
+      if (como() !== antes && ventanaAbierta() && document.getElementById('crPaso2')) openCart({ redibujar: true });
     }
 
     // Si el cliente tiene la tienda abierta en dos pestañas,
     // el carrito se mantiene igual en las dos.
-    window.addEventListener('storage', e => {
-      if (e.key === CART_KEY && catalogoCargado) reconstruirCarrito();
+    window.addEventListener('storage', e => { if (e.key === CART_KEY) carritoAlDia(); });
+
+    // Volvió con "atrás" desde la página de pago: el navegador la muestra como
+    // la dejó, con el botón en "Un momento…" y el carrito de antes de pagar
+    window.addEventListener('pageshow', e => {
+      if (!e.persisted) return;
+      soltarPago();
+      carritoAlDia();
     });
 
     function updateCartCount() {
@@ -1472,14 +1494,15 @@
       // lo repite al pie, con el precio, y se va cuando el de verdad se ve
       // (vigilarBarraFicha)
       const barraHtml = agotado || sinPrecio(p) ? '' : `
-          <div class="fi-barra" id="fiBarra">
+          <div class="fi-barra" id="fiBarra" popover="manual">
             <div class="fi-barra-txt">
               <b>${montoNumero(p.price)} <small>${moneda()}</small></b>
               <span>${escaparHtml(g ? nombreDelPlan(p, g) : p.name)}</span>
             </div>
             <button type="button" class="plan-comprar" onclick="anadirDesdeFicha(${id})">
               ${icono('carrito')}${enCarrito ? 'Ir al carrito' : 'Añadir al carrito'}</button>
-          </div>`;
+          </div>
+          <div class="fi-barra-lugar" aria-hidden="true"></div>`;
 
       // "¿Qué incluye?" va en la foto, como el cartel que se da vuelta de
       // la lista de planes: el del plan, o si no tiene, el de la
@@ -1586,6 +1609,11 @@
       const barra = document.getElementById('fiBarra');
       const boton = hoja.querySelector('.fi-comprar');
       if (!barra || !boton || !('IntersectionObserver' in window)) return;
+      // Flota por encima de toda la pantalla (popover), no adentro de la
+      // ventana: un vidrio dentro de otro no esmerila bien lo de atrás, y las
+      // letras se colaban. Se va sola al cerrar o cambiar lo de la ventana.
+      // Los navegadores que no lo tienen la dejan pegada al pie de la ficha.
+      if (barra.showPopover) { try { barra.showPopover(); } catch (e) { /* ya estaba */ } }
       barraVigilada = new IntersectionObserver(([e]) =>
         barra.classList.toggle('visible', !e.isIntersecting), { root: hoja, threshold: .9 });
       barraVigilada.observe(boton);
@@ -1618,8 +1646,8 @@
       if (sinPrecio(p)) { window.open(waConsulta(p.name), '_blank', 'noopener'); return; }
       const qty = Math.max(1, Math.min(fichaCantidad, topeDe(p)));
       const enCarrito = cart.find(i => i.id === id);
-      if (enCarrito) enCarrito.qty = qty;
-      else cart.push({ ...p, qty });
+      if (enCarrito) { enCarrito.qty = qty; enCarrito.cuando = Date.now(); }
+      else cart.push({ ...p, qty, cuando: Date.now() });
       updateCartCount();
       guardarCarrito();
       openCart({ agregado: id });
@@ -1759,11 +1787,11 @@
       return Number.isFinite(n) && n >= 0 ? n : 4;
     };
 
-    function cuentasDelCarrito() {
-      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const unidades = cart.reduce((s, i) => s + i.qty, 0);
+    function cuentasDelCarrito(cosas = cart) {
+      const subtotal = cosas.reduce((s, i) => s + i.price * i.qty, 0);
+      const unidades = cosas.reduce((s, i) => s + i.qty, 0);
       const descuento = unidades >= 2 && descuentoCombo() > 0
-        ? Math.min(descuentoCombo(), Math.max(...cart.map(i => i.price)))
+        ? Math.min(descuentoCombo(), Math.max(...cosas.map(i => i.price)))
         : 0;
       return { subtotal, unidades, descuento, total: subtotal - descuento };
     }
@@ -2607,7 +2635,7 @@
 <span id="crPagarTexto">Pagar con QR Bolivia</span> <span class="cr-pagar-monto" id="crPagarMonto"></span>
               </button>
             </div>
-            <p class="ck-aviso" id="crAvisoPagar">Te llevamos al QR para completar el pago.</p>
+            <p class="ck-aviso" id="crAvisoPagar" aria-live="polite">Te llevamos al QR para completar el pago.</p>
           </div>
         </section>`;
 
@@ -2765,7 +2793,7 @@
     }
 
     function pintarTotales() {
-      if (pagandoConSaldo) return;          // al terminar se repinta solo
+      if (pagandoConSaldo || yendoAPagar) return;          // al terminar se repinta solo
       const { unidades, descuento, total } = cuentasDelCarrito();
       const el = id => document.getElementById(id);
       if (!el('crPagarMonto')) return;
@@ -3026,6 +3054,7 @@
       if (item.qty + change <= 0) { removeFromCart(idx); return; }
 
       item.qty += change;
+      item.cuando = Date.now();
       updateCartCount();
       guardarCarrito();
 
@@ -3104,13 +3133,13 @@
       return flags;
     }
 
-    // Paso 3: del carrito a la pantalla del QR, con todo lo que tiene.
-    function payWithQR() {
+    // Paso 3: del carrito a la página de pago, con todo lo que tiene.
+    async function payWithQR() {
       // Sin términos aceptados no se genera el QR
       const terminos = document.getElementById('cartTerminos');
       if (terminos && !terminos.checked) return;
 
-      if (cart.length === 0) return;
+      if (cart.length === 0 || yendoAPagar || pagandoConSaldo) return;
 
       // Sin registro no se paga: usuario y WhatsApp (js/usuario.js). Es por
       // donde le avisamos si hay algo con el pedido y antes de que venza, y
@@ -3131,45 +3160,234 @@
         wa = normalizarTel(waRecordado());
       }
 
-      // El total ya con el descuento combo: es el que se ve mientras la
-      // base arma la compra (después manda el que calculó ella, que es el mismo)
-      const { total } = cuentasDelCarrito();
-      const cartData = cart.map(item => ({
-        fid: item.fid,
-        name: item.name.substring(0, 80),
-        price: item.price,
-        qty: item.qty,
-        // Plan rebajado: la página del QR vuelve a decir cuántos días le quedan
-        ...(item.diasQuedan ? { dias: item.diasQuedan, diasPlan: item.diasPlan } : {}),
-        ...productFlags(item),
-      }));
-      const params = new URLSearchParams({
-        cart: encodeURIComponent(JSON.stringify(cartData)),
-        total: total.toFixed(2),
-      });
-      // Cómo eligió pagar: la página de pago muestra solo ese ('qr' o
-      // 'binance'). El total viaja siempre en Bs, que es lo que cobra la base.
       // Con 'saldo' se paga ACÁ, en el carrito, sin ir al QR. Solo si
       // algún producto necesita el correo del cliente va a la página de
       // pago (que es donde se pide), y ahí se paga sola con el saldo.
-      if (metodoActual() === 'saldo') {
+      const metodo = metodoActual();
+      if (metodo === 'saldo') {
         const yo = registro && registro.datos();
         // Ya no le alcanza: pasa a QR y se lo dice, sin mandarlo a pagar
-        if (!yo || yo.saldo + 0.001 < total) { pintarTotales(); return; }
+        if (!yo || yo.saldo + 0.001 < cuentasDelCarrito().total) { pintarTotales(); return; }
         if (!cart.some(i => productFlags(i).needsEmail)) {
           pagarConSaldoEnElCarrito(wa);
           return;
         }
       }
-      params.set('metodo', metodoActual());
+
+      // Lo que está sin pagar no se pide de nuevo: si debe algo de esto, se
+      // lo dice acá, antes de mandarlo a pagar
+      ocuparPago('Un momento…');
+      const debe = await loQueDebe();
+      if (debe || pasoActual !== 3 || !ventanaAbierta()) {
+        soltarPago();
+        if (debe) avisarDeuda({ debe }, wa);
+        return;
+      }
+      // El total ya con el descuento combo: es el que se ve mientras la
+      // base arma la compra (después manda el que calculó ella, que es el mismo)
+      irAPagar(cart, cuentasDelCarrito().total, wa, { metodo });
+    }
+
+    // El botón mientras se prepara la salida, y de nuevo como estaba
+    let yendoAPagar = false;
+    function ocuparPago(dice) {
+      yendoAPagar = true;
+      const btn = document.getElementById('cartPagarQR');
+      const texto = document.getElementById('crPagarTexto');
+      if (btn) btn.disabled = true;
+      if (texto) texto.textContent = dice;
+    }
+    function soltarPago() {
+      yendoAPagar = false;
+      if (pagandoConSaldo) return;
+      const btn = document.getElementById('cartPagarQR');
+      const terminos = document.getElementById('cartTerminos');
+      if (btn) btn.disabled = !!terminos && !terminos.checked;
+      pintarTotales();
+    }
+
+    // A la página de pago. El total viaja siempre en Bs, que es lo que cobra
+    // la base, y también cómo eligió pagar: esa página muestra solo ese.
+    // token: un pedido que ya tenía (sin él, el pedido lo arma esa página).
+    function irAPagar(items, total, wa, { metodo, token = '' }) {
+      const params = new URLSearchParams();
+      if (items) {
+        params.set('cart', encodeURIComponent(JSON.stringify(items.map(item => ({
+          fid: item.fid,
+          name: item.name.substring(0, 80),
+          price: item.price,
+          qty: item.qty,
+          // Plan rebajado: la página del QR vuelve a decir cuántos días le quedan
+          ...(item.diasQuedan ? { dias: item.diasQuedan, diasPlan: item.diasPlan } : {}),
+          ...productFlags(item),
+        })))));
+        params.set('total', Number(total).toFixed(2));
+      }
+      params.set('metodo', metodo);
       // El número del registro viaja siempre (lo lee pagar-qr.html), y con
       // él el aviso de vencimiento: a todos les avisamos
       if (wa) {
         params.set('recordar', '1');
         params.set('wa', wa);
       }
+      // Con "Mi saldo" esa página cobra sola, y solo si viene de acá: con un
+      // enlace que le mandó otro, no (js/pagar-con-saldo.js)
+      if (metodo === 'saldo') {
+        try { sessionStorage.setItem('tiago-saldo-elegido', String(Date.now())); } catch (e) { /* lo toca allá */ }
+      }
       anotarPaso('qr');
-      window.location.href = `pagar-qr.html?${params.toString()}`;
+      ocuparPago('Un momento…');
+      window.location.href = `pagar-qr.html?${params.toString()}${token ? '#t=' + encodeURIComponent(token) : ''}`;
+      // Si no llegó a salir (se cortó internet justo ahí), que pueda tocar de nuevo
+      setTimeout(soltarPago, 5000);
+    }
+
+    // ===== LO QUE ESTÁ SIN PAGAR NO SE PIDE DE NUEVO =====
+    // (supabase/43-sin-pagar-no-se-repite.sql, 31/12/2026)
+    //   Con un pedido sin pagar de un producto, ese producto no se vuelve a
+    //   pedir hasta que lo pague y se lo confirmemos. Lo demás, sí.
+    //     · Al tocar Pagar se le dice cuál debe. Paga ese, o lo saca del
+    //       carrito y sigue con lo demás.
+    //     · Con "Mi saldo", si el carrito es justo ese pedido, se paga ese:
+    //       queda pagado en el momento y no hay nada que decirle.
+    //   Pasa por la base: vale en cualquier celular donde entre con su perfil.
+    //   Los ve, y los paga, también en su perfil.
+
+    // Los pedidos sin pagar que tienen algo de este carrito, o null: no debe
+    // ninguno, o no se pudo saber (entonces lo decide la base al armarlo, y se
+    // lo dice la página de pago).
+    async function loQueDebe() {
+      const tu = window.tiagoUsuario;
+      if (!tu || !tu.sesion || !tu.sesion()) return null;
+      const revisar = async () => {
+        const { pa } = await modulosDeEntrega();
+        const lineas = pa.lineasEntregables(cart.map(i => ({ fid: i.fid, qty: i.qty })));
+        return lineas && pa.pedidosSinPagar ? pa.pedidosSinPagar(lineas) : null;
+      };
+      try {
+        const debe = await Promise.race([revisar(), new Promise(listo => setTimeout(listo, 5000))]);
+        return debe && debe.length ? debe : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // "a", "a y b", "a, b y c"
+    const enLista = v => (v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' y ' + v[v.length - 1]);
+
+    // Escribe en el aviso de abajo del botón Pagar
+    function decirEnPagar(html, { error = false } = {}) {
+      const aviso = document.getElementById('crAvisoPagar');
+      if (!aviso) return null;
+      aviso.classList.toggle('error', error);
+      aviso.innerHTML = html;
+      return aviso;
+    }
+
+    // debe: lo de pedidosSinPagar(). numero: si no llegó a traerlos, al menos cuál
+    function avisarDeuda({ debe, numero }, wa) {
+      if (!debe.length) {
+        decirEnPagar(`Todavía falta pagar tu pedido #${escaparHtml(numero)}, que tiene algo de este carrito. Tocá Pagar de nuevo para verlo.`, { error: true });
+        return;
+      }
+      // En el orden de los pedidos: "Netflix y Max en los pedidos #610 y #608"
+      const repetidos = new Set(debe.flatMap(d => d.repetidos || []));
+      const suyos = [...repetidos].map(fid => cart.find(i => i.fid === fid)).filter(Boolean);
+      const nombres = [...new Set(suyos.map(i => i.name))];
+      const uno = nombres.length < 2;
+      const cuales = !uno && nombres.length > 2 ? `<b>${nombres.length} cosas de este carrito</b>`
+        : enLista(nombres.map(n => `<b>${escaparHtml(n)}</b>`)) || 'algo de este carrito';
+      const numeros = enLista(debe.map(d => `<b>#${escaparHtml(d.numero)}</b>`));
+      const varios = debe.length > 1;
+      // Nos dijo que ya lo pagó: no se le pide que lo pague, sino que espere
+      const avisado = debe.every(d => d.avisado);
+      // Se frena solo lo que ya pidió: lo demás lo compra igual
+      const loDemas = suyos.length ? cart.filter(i => !repetidos.has(i.fid)) : [];
+      const conMiSaldo = metodoActual() === 'saldo' ? ' con mi saldo' : '';
+      const texto = encodeURIComponent(`Hola, te escribo por mi pedido #${debe.map(d => d.numero).join(' y #')}, que ${avisado ? 'ya pagué y falta confirmar' : 'figura sin pagar'}.`);
+      const wsp = `https://wa.me/${(window.tiagoConfig && window.tiagoConfig.whatsapp) || '59157707335'}?text=${texto}`;
+
+      const aviso = decirEnPagar(`Ya pediste ${cuales} en ${varios ? 'los pedidos' : 'el pedido'} ${numeros} y ${avisado
+          ? `falta que te ${varios ? 'los' : 'lo'} confirmemos. Apenas ${varios ? 'estén' : 'esté'}, podés pedir ${uno ? 'otro' : 'otros'}.`
+          : `falta ${uno ? 'pagarlo' : 'pagarlos'}. Para pedir ${uno ? 'otro' : 'otros'}, primero pagá ${varios ? 'esos' : 'ese'}.`}
+        <span class="cr-opciones">
+          ${debe.map((d, n) => d.avisado
+            ? `<a href="mis-compras.html#pedido=${encodeURIComponent(d.token)}">Ver el pedido #${escaparHtml(d.numero)}</a>`
+            : `<button type="button" data-paga="${n}">Pagar el pedido #${escaparHtml(d.numero)}${conMiSaldo} · ${fmtBsCarrito(d.total)}</button>`).join('')}
+          ${loDemas.length ? `<button type="button" data-demas>Comprar lo demás${conMiSaldo} · ${fmtBsCarrito(cuentasDelCarrito(loDemas).total)}</button>` : ''}
+          <a class="cr-opcion-link" href="${wsp}" target="_blank" rel="noopener">${avisado ? '¿Tarda mucho?' : '¿Ya lo pagaste o no lo querés más?'} Escribinos</a>
+        </span>`);
+      if (!aviso) return;
+      aviso.querySelectorAll('[data-paga]').forEach(b =>
+        b.addEventListener('click', () => pagarPendiente(debe[Number(b.dataset.paga)], wa)));
+      const demas = aviso.querySelector('[data-demas]');
+      if (demas) demas.addEventListener('click', () => comprarLoDemas(repetidos));
+    }
+
+    // "Comprar lo demás": saca del carrito lo que debe y paga el resto, como
+    // si tocara Pagar (cuánto sale ya se lo decía el botón)
+    function comprarLoDemas(repetidos) {
+      if (yendoAPagar || pagandoConSaldo) return;
+      for (let i = cart.length - 1; i >= 0; i--) if (repetidos.has(cart[i].fid)) removeFromCart(i);
+      pintarResumen();
+      const correo = document.querySelector('#crPaso3 .ck-correo');
+      if (correo && !cart.some(i => productFlags(i).needsEmail)) correo.remove();
+      decirEnPagar('En el carrito quedó solo lo demás.');
+      payWithQR();
+    }
+
+    // Paga ESE pedido. Con "Mi saldo", acá mismo. Con QR o Binance, o si lleva
+    // correo (se escribe en la página de pago), allá, como si el carrito fuera
+    // ese pedido.
+    async function pagarPendiente(d, wa) {
+      if (yendoAPagar || pagandoConSaldo) return;
+      const metodo = metodoActual();
+      const items = (d.lineas || []).map(l => {
+        const p = PRODUCTS.find(x => x.fid === l.producto_id);
+        return p ? { ...p, qty: l.cantidad } : null;
+      });
+      if (metodo === 'saldo' && !items.some(i => i && productFlags(i).needsEmail)) {
+        pagarConSaldoEnElCarrito(wa, { pedido: d });
+        return;
+      }
+      ocuparPago('Un momento…');
+      try {
+        const { pa } = await modulosDeEntrega();
+        const compra = await mirarCompra(window.tiagoUsuario, d.token);
+        if (!faltaPagar(compra)) {
+          soltarPago();
+          decirEnPagar(yaNoEspera(d), { error: true });
+          return;
+        }
+        // Con la fecha y el precio de hoy, y recordado en este navegador. Si no
+        // se pudo (algo de ese pedido se agotó), se paga como estaba.
+        const alDia = await ponerAlDia(pa, d, wa);
+        irAPagar(items.length && items.every(Boolean) ? items : null,
+          alDia && alDia.token === d.token ? alDia.total : compra.total, wa, { metodo, token: d.token });
+      } catch (e) {
+        console.error('Pagar el pedido que debe:', e);
+        soltarPago();
+        decirEnPagar('No pudimos conectar. Revisá tu internet y probá de nuevo.', { error: true });
+      }
+    }
+    const yaNoEspera = d => `Tu pedido #${escaparHtml(d.numero)} ya no está esperando el pago.
+      <a href="pagar-qr.html#t=${encodeURIComponent(d.token)}">Ver ese pedido</a>`;
+
+    // Pone al día un pedido que ya tenía: nunca arma otro. Con el archivo de
+    // antes, que no tiene retomarPedido, pidiéndolo de nuevo
+    const ponerAlDia = (pa, d, wa) => (pa.retomarPedido ? pa.retomarPedido(d) : armarPedido(pa, d.lineas, wa));
+
+    // Arma el pedido (o trae el que ya tenía, al día). crearCompra lo deja en
+    // la dirección (#t=…), que sirve en la página de pago: acá no hace falta.
+    async function armarPedido(pa, lineas, wa) {
+      const yo = window.tiagoUsuario.datos();
+      const pantalla = history.state;
+      const numero = wa || yo.whatsappCompleto;
+      const compra = await pa.crearCompra(lineas, {
+        nombre: yo.usuario, whatsapp: numero, renovar: !!numero, conDeuda: true
+      });
+      try { history.replaceState(pantalla, '', location.pathname + location.search); } catch (e) { /* da igual */ }
+      return compra;
     }
 
     // ===== PAGAR CON SALDO, EN EL CARRITO =====
@@ -3184,7 +3402,8 @@
     //   nuevo cobraba otra vez. Ahora, en orden:
     //     1. Si un cobro quedó sin respuesta, se mira cómo terminó.
     //     2. Si este mismo carrito ya tiene un pedido sin pagar, se paga ese.
-    //     3. Si no, se arma uno nuevo.
+    //     3. Si no, se arma uno nuevo. Y si debe otro pedido con algo de esto,
+    //        no se arma: se le dice cuál (avisarDeuda).
     //   Lo que no se pudo averiguar (sin internet) no se da por hecho: se
     //   avisa, y no se arma ni se cobra nada.
 
@@ -3219,11 +3438,16 @@
 
     // Lo que contesta ver_mi_compra. Con tu.rpc y no con mirarPedido():
     // si no hay internet tira error, y no se confunde con "no existe".
-    const mirarCompra    = (tu, token) => tu.rpc('ver_mi_compra', { p_token: token });
+    // Antes pregunta una vez más: un corte de un segundo no se le muestra.
+    const mirarCompra    = (tu, token) => {
+      const mirar = () => tu.rpc('ver_mi_compra', { p_token: token });
+      return mirar().catch(() => new Promise(listo => setTimeout(listo, 1000)).then(mirar));
+    };
     const lineasDe       = c => (c && c.lineas) || [];
     const sinPagar       = c => lineasDe(c).length > 0 && lineasDe(c).every(l => l.estado === 'esperando_pago');
-    const pagadaConSaldo = c => lineasDe(c).length > 0 && c.metodo === 'saldo'
-      && lineasDe(c).every(l => ['entregado', 'sin_stock', 'pagado'].includes(l.estado));
+    const faltaPagar     = c => lineasDe(c).some(l => l.estado === 'esperando_pago');
+    const pagada         = c => lineasDe(c).length > 0 && lineasDe(c).every(l => ['entregado', 'sin_stock', 'pagado'].includes(l.estado));
+    const pagadaConSaldo = c => pagada(c) && c.metodo === 'saldo';
 
     // ¿Un cobro anterior quedó sin respuesta? Si al final se cobró, muestra
     // "¡Pagado!" y devuelve true. callado: es de fondo, al llegar a "Pagar";
@@ -3231,13 +3455,13 @@
     async function resolverCobro(tu, yo, { callado = false } = {}) {
       const cobro = cobroPendiente(yo.usuario);
       if (!cobro) return false;
-      const { hi, ac } = await modulosDeEntrega();
+      const { pa, hi, ac } = await modulosDeEntrega();
       const compra = await mirarCompra(tu, cobro.token);
       const cobrada = pagadaConSaldo(compra);
       if (cobrada) {
         await tu.refrescar().catch(() => {});
         if (callado && (pagandoConSaldo || pasoActual !== 3 || !ventanaAbierta() || !document.getElementById('crPaso3'))) return true;
-        listoConSaldo({ token: cobro.token, compra, saldo: (tu.datos() || {}).saldo, hi, ac, yaEstaba: true });
+        listoConSaldo({ token: cobro.token, compra, saldo: (tu.datos() || {}).saldo, pa, hi, ac, yaEstaba: true });
       }
       // Recién ahora, con la respuesta en la mano. Si mientras tanto salió
       // otro cobro, la anotación es de ese: no se toca.
@@ -3256,23 +3480,19 @@
       try { return localStorage.getItem(LLAVE_YA_PAGUE) === token; } catch (e) { return false; }
     }
 
-    // ese:  pagar ESE pedido (lo eligió en la pregunta de abajo)
-    // otro: quiere uno nuevo aunque tenga uno igual sin pagar
+    // ese:    pagar ESE pedido (lo eligió en la pregunta de abajo)
+    // otro:   ya pagó uno igual, y quiere otro
+    // pedido: pagar uno que debía (avisarDeuda), no lo que hay en el carrito
     let pagandoConSaldo = false;
-    let conPrecioNuevo = null;             // el pedido que salió más caro de lo que veía
-    async function pagarConSaldoEnElCarrito(wa, { ese = null, otro = false } = {}) {
-      if (pagandoConSaldo) return;
+    async function pagarConSaldoEnElCarrito(wa, { ese = null, otro = false, pedido = null } = {}) {
+      if (pagandoConSaldo || yendoAPagar) return;
       const tu = window.tiagoUsuario;
       const yo = tu && tu.datos();
       if (!yo) return;
       const btn = document.getElementById('cartPagarQR');
       const aviso = document.getElementById('crAvisoPagar');
       const texto = document.getElementById('crPagarTexto');
-      const soltar = () => {
-        pagandoConSaldo = false;
-        if (btn) btn.disabled = false;
-        pintarTotales();
-      };
+      const soltar = () => { pagandoConSaldo = false; soltarPago(); };
       const linkAl = (t, dice) => ` <a href="pagar-qr.html#t=${encodeURIComponent(t)}">${dice}</a>`;
       const pagarloConQr = t => ` <a href="pagar-qr.html?metodo=qr#t=${encodeURIComponent(t)}">Pagar ese pedido con QR</a>`;
       const fallo = (msj, link = '') => {
@@ -3288,22 +3508,24 @@
         aviso.classList.remove('error');
         aviso.innerHTML = html;
         aviso.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-          pagarConSaldoEnElCarrito(wa, b.dataset.que === 'ese' ? { ese: t } : { otro: true });
+          pagarConSaldoEnElCarrito(wa, b.dataset.que === 'ese' ? { ese: t, pedido } : { otro: true });
         }));
       };
       // Tiene un pedido igual y quizá ya lo pagó con el QR: no se le cobra
-      // con su saldo sin preguntarle
-      const hayUnoIgual = (numero, t) => {
+      // con su saldo sin preguntarle. cuesta: si no es lo que está viendo.
+      const hayUnoIgual = (numero, t, cuesta = 0) => {
         try { localStorage.setItem(LLAVE_YA_PAGUE, t); } catch (e) { /* da igual */ }
-        preguntar(`Ya tenés el pedido #${escaparHtml(numero)}, igual a este. Si ya lo pagaste, en un rato te lo confirmamos.
+        preguntar(`Ya tenés el pedido #${escaparHtml(numero)}, igual a este. Si ya lo pagaste, en un rato te lo confirmamos, y después podés pedir otro.
           <span class="cr-opciones">${linkAl(t, 'Ver ese pedido')}
-            <button type="button" data-que="ese">No lo pagué: usar mi saldo</button>
-            <button type="button" data-que="otro">Quiero otro igual</button></span>`, t);
+            <button type="button" data-que="ese">No lo pagué: ${cuesta ? `pagar ${textoBs(cuesta)} con` : 'usar'} mi saldo</button></span>`, t);
       };
+      // Lo que hay en el carrito quedó de una compra que ya pagó con el QR
+      const yaEstaPagado = (numero, t) => preguntar(`Este carrito ya está pagado: es tu pedido #${escaparHtml(numero)}.
+          <span class="cr-opciones">${linkAl(t, 'Ver ese pedido')}
+            <button type="button" data-que="otro">Quiero otro igual</button></span>`, t);
       // Subió el precio con la página abierta: no se le cobra más de lo que
       // está viendo sin decírselo
       const subioElPrecio = (cuesta, t) => {
-        conPrecioNuevo = t;
         preguntar(`El precio cambió: ahora son <b>${textoBs(cuesta)}</b>.
           <span class="cr-opciones"><button type="button" data-que="ese">Pagar ${textoBs(cuesta)} con mi saldo</button></span>`, t);
       };
@@ -3311,7 +3533,11 @@
       pagandoConSaldo = true;
       if (btn) btn.disabled = true;
       if (texto) texto.textContent = 'Pagando con tu saldo…';
-      if (aviso) { aviso.classList.remove('error'); aviso.textContent = 'Un momento: estamos armando y pagando tu pedido.'; }
+      if (aviso) {
+        aviso.classList.remove('error');
+        aviso.textContent = pedido ? `Un momento: estamos pagando tu pedido #${pedido.numero}.`
+          : 'Un momento: estamos armando y pagando tu pedido.';
+      }
 
       try {
         const { pa, hi, ac } = await modulosDeEntrega();
@@ -3324,35 +3550,42 @@
 
         // 2. Este mismo carrito, ya armado y sin pagar. Se paga ese si
         // cuesta lo mismo que está viendo, o menos.
-        const { total } = cuentasDelCarrito();
-        const alcanza = c => Number(c.total) <= total + 0.009;
+        const total = pedido ? pedido.total : cuentasDelCarrito().total;
+        const alcanza = cuesta => Number(cuesta) <= Number(total) + 0.009;
         let token = ese;
-        if (!token && !otro) {
-          const antes = pa.compraRecordada();
-          if (antes && antes.huella === pa.huellaDeCarrito(lineas) && (!antes.de || antes.de === yo.usuario)) {
-            const c = await mirarCompra(tu, antes.token);
-            if (sinPagar(c) && !alcanza(c) && conPrecioNuevo === antes.token) return subioElPrecio(c.total, antes.token);
-            if (sinPagar(c) && alcanza(c)) {
-              if (quizaPagado(antes)) return hayUnoIgual(c.numero, antes.token);
-              token = antes.token;
-            }
+        const antes = pa.compraRecordada();
+        if (!token && !otro && !pedido
+            && antes && antes.huella === pa.huellaDeCarrito(lineas) && (!antes.de || antes.de === yo.usuario)) {
+          const c = await mirarCompra(tu, antes.token);
+          if (sinPagar(c) && alcanza(c.total)) {
+            if (quizaPagado(antes)) return hayUnoIgual(c.numero, antes.token);
+            token = antes.token;
+          } else if (pagada(c) && !antes.limpio && !(pa.tocoElCarrito && pa.tocoElCarrito(antes.cuando))) {
+            return yaEstaPagado(c.numero, antes.token);
           }
         }
 
-        // 3. Uno nuevo
+        // 3. Uno nuevo, o el que la base dice que ya tenía
+        if (!token && pedido) {
+          const c = await mirarCompra(tu, pedido.token);
+          if (!faltaPagar(c)) return fallo('', yaNoEspera(pedido));
+          const alDia = await ponerAlDia(pa, pedido, wa);
+          const cuesta = alDia && alDia.token === pedido.token ? alDia.total
+            : lineasDe(c).reduce((s, l) => s + (l.estado === 'esperando_pago' ? Number(l.precio) || 0 : 0), 0);
+          if (!alcanza(cuesta)) return subioElPrecio(cuesta, pedido.token);
+          token = pedido.token;
+        }
         if (!token) {
-          const pantalla = history.state;
-          const compra = await pa.crearCompra(lineas, {
-            nombre: yo.usuario, whatsapp: wa || yo.whatsappCompleto, renovar: !!(wa || yo.whatsappCompleto),
-            total, otra: otro
-          });
-          // crearCompra deja el pedido en la dirección (#t=…): acá no hace falta
-          try { history.replaceState(pantalla, '', location.pathname + location.search); } catch (e) { /* da igual */ }
+          const compra = await armarPedido(pa, lineas, wa);
           if (!compra) return fallo('No pudimos armar el pedido. Probá de nuevo en un momento.');
-          // La base encontró uno igual que este navegador no conocía: lo
-          // armó en otro celular, y ahí lo pudo haber pagado
-          if (compra.repetida) return hayUnoIgual(compra.numero, compra.token);
-          if (!alcanza(compra)) return subioElPrecio(compra.total, compra.token);
+          if (compra.debe) { soltar(); return avisarDeuda(compra, wa); }
+          // Ya tenía uno igual, y no es el que acaba de armar acá: lo hizo en
+          // otro celular, o hace días, y pudo haberlo pagado con el QR
+          const recien = antes && antes.token === compra.token && !quizaPagado(antes);
+          if (compra.repetida && !recien) {
+            return hayUnoIgual(compra.numero, compra.token, alcanza(compra.total) ? 0 : compra.total);
+          }
+          if (!alcanza(compra.total)) return subioElPrecio(compra.total, compra.token);
           token = compra.token;
         }
 
@@ -3361,7 +3594,7 @@
         anotarCobro({ token, de: yo.usuario, cuando: Date.now() });
         const r = await tu.rpc('pagar_con_saldo', { p_sesion: tu.sesion(), p_token: token });
         if (r && r.ok) {
-          listoConSaldo({ token, compra: await pa.mirarPedido(token, 2), saldo: r.saldo, sinStock: r.sin_stock, hi, ac });
+          listoConSaldo({ token, compra: await pa.mirarPedido(token, 2), saldo: r.saldo, sinStock: r.sin_stock, pa, hi, ac, deAntes: !!pedido });
           anotarCobro(null);                 // recién con el carrito ya vacío
           return;
         }
@@ -3381,7 +3614,7 @@
           return fallo((r && r.error) || 'No se pudo pagar con tu saldo.', linkAl(token, 'Ver ese pedido'));
         }
         await tu.refrescar().catch(() => {});
-        listoConSaldo({ token, compra: c, saldo: (tu.datos() || {}).saldo, hi, ac, yaEstaba: true });
+        listoConSaldo({ token, compra: c, saldo: (tu.datos() || {}).saldo, pa, hi, ac, yaEstaba: true });
       } catch (e) {
         console.error('Pagar con saldo:', e);
         fallo(cobroPendiente(yo.usuario)
@@ -3392,12 +3625,14 @@
 
     // Pagado: se vacía el carrito, queda en su historial y se muestran los
     // accesos. yaEstaba: se había cobrado en un intento de antes; si después
-    // sumó otra cosa al carrito, eso se queda.
-    function listoConSaldo({ token, compra, saldo, sinStock, hi, ac, yaEstaba = false }) {
+    // sumó otra cosa al carrito, eso se queda. deAntes: pagó un pedido que
+    // debía, y lo demás del carrito también se queda.
+    function listoConSaldo({ token, compra, saldo, sinStock, pa, hi, ac, yaEstaba = false, deAntes = false }) {
       if (compra) hi.guardarCompra(token, compra);
+      if (pa.anotarLimpio) pa.anotarLimpio(token);      // lo pagado sale del carrito acá abajo
       const pagadas = {};
       lineasDe(compra).forEach(l => { pagadas[l.producto_id] = (pagadas[l.producto_id] || 0) + 1; });
-      cart = yaEstaba ? cart.map(i => ({ ...i, qty: i.qty - (pagadas[i.fid] || 0) })).filter(i => i.qty > 0) : [];
+      cart = yaEstaba || deAntes ? cart.map(i => ({ ...i, qty: i.qty - (pagadas[i.fid] || 0) })).filter(i => i.qty > 0) : [];
       guardarCarrito();
       updateCartCount();
       usarSaldo = false;
@@ -3436,12 +3671,13 @@
           <div class="cr-listo-sello" aria-hidden="true">${icono('check')}</div>
           <b class="cr-listo-tit">¡Pagado con tu saldo!</b>
           <p class="cr-listo-txt">${[compra ? `Pedido #${escaparHtml(compra.numero)}` : '', saldo === undefined ? '' : `te quedan <b>${textoBs(saldo)}</b> de saldo`].filter(Boolean).join(' · ')}.</p>
-          ${yaEstaba ? `<p class="cr-listo-txt">El pago anterior sí había salido: no te cobramos de nuevo.${cart.length ? ' Lo demás sigue en tu carrito.' : ''}</p>` : ''}
+          ${yaEstaba || cart.length ? `<p class="cr-listo-txt">${[yaEstaba ? 'El pago anterior sí había salido: no te cobramos de nuevo.' : '', cart.length ? 'Lo demás sigue en tu carrito.' : ''].filter(Boolean).join(' ')}</p>` : ''}
           ${faltan ? `<p class="cr-listo-aviso">${faltan === 1 ? 'Uno de los productos se agotó justo ahora' : `${faltan} productos se agotaron justo ahora`}: te ${faltan === 1 ? 'lo' : 'los'} mandamos por WhatsApp en un rato.</p>` : ''}
           ${accesos ? `<div class="cr-listo-accesos" id="crAccesos">${accesos}</div>` : ''}
           <div class="cr-listo-botones">
             <a class="ck-pagar" href="mis-compras.html#pedido=${encodeURIComponent(token)}">Ver en Mis compras</a>
-            <button type="button" class="cr-atras" onclick="closeModal(null, goHome)">Seguir comprando</button>
+            ${cart.length ? '<button type="button" class="cr-atras" onclick="openCart()">Seguir con lo demás</button>'
+              : '<button type="button" class="cr-atras" onclick="closeModal(null, goHome)">Seguir comprando</button>'}
           </div>
         </div>`;
       if (accesos && ac) ac.activarAccesos(document.getElementById('crAccesos'));

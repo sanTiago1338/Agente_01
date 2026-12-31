@@ -95,7 +95,8 @@ css.textContent = `
   .bi-seg button { flex: none; white-space: nowrap; border: none; background: none; padding: 6px 11px; border-radius: 8px;
                    font: inherit; font-size: 13px; font-weight: 600; color: var(--tinta-suave); cursor: pointer; }
   .bi-filtros .btn { flex: none; }
-  .bi-seg button.on { background: #fff; color: var(--tinta); box-shadow: 0 1px 3px rgba(20,22,26,.12); }
+  .bi-seg button.on { background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.58)); color: var(--tinta);
+                      box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(20,22,26,.14); }
 
   .bi-avisos { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
   .bi-avisos li { display: flex; align-items: center; gap: 12px; }
@@ -123,11 +124,11 @@ css.textContent = `
   .bi-pregunta .bi-acciones { margin: 0; padding: 0; }
   .bi-pregunta .bi-acciones .btn { min-height: 38px; }
   .bi-pregunta .bi-motivos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .bi-pregunta .bi-motivos button { padding: 6px 10px; border-radius: 99px; border: 1px solid var(--separador-2); background: #fff;
+  .bi-pregunta .bi-motivos button { padding: 6px 10px; border-radius: 99px; border: 1px solid var(--separador-2); background: var(--capa-campo);
                                     font: 500 12.5px var(--letra); color: var(--tinta-media); cursor: pointer; }
-  .bi-pregunta .bi-motivos button.on { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .bi-pregunta .bi-motivos button.on { background: var(--oscuro-vidrio); border-color: transparent; color: #fff; }
   .bi-pregunta input { width: 100%; height: 38px; margin-bottom: 8px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--separador-2);
-                       background: #fff; font: 400 14px var(--letra); color: var(--tinta); }
+                       background: var(--capa-campo); font: 400 14px var(--letra); color: var(--tinta); }
   .bi-pregunta.no { background: var(--borrar-suave); }
 
   .bi-vacio { padding: 26px 10px; text-align: center; color: var(--tinta-suave); font-size: 13.5px; }
@@ -145,7 +146,7 @@ css.textContent = `
   .bi-mas { color: #15803d; font-weight: 700; }
   .bi-menos { color: var(--borrar); font-weight: 700; }
   .bi-clave { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px;
-              border-radius: 10px; background: #fff; border: 1px solid var(--separador); font-size: 13px; }
+              border-radius: 10px; background: var(--capa-campo); border: 1px solid var(--separador); box-shadow: var(--canto-campo); font-size: 13px; }
   .bi-clave code { font-size: 16px; font-weight: 800; letter-spacing: .08em; color: var(--tinta); }
   @media (max-width: 700px) { .bi-oculto-movil { display: none; } }
 
@@ -167,7 +168,7 @@ css.textContent = `
   /* + Sumar / − Restar en cada fila de la tabla de perfiles */
   .bi-acc { white-space: nowrap; text-align: right; }
   .bi-mini { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 10px;
-             border-radius: 8px; border: 1px solid var(--separador-2); background: #fff; font: inherit; font-size: 12.5px;
+             border-radius: 8px; border: 1px solid var(--separador-2); background: var(--capa-campo); box-shadow: var(--canto-campo); font: inherit; font-size: 12.5px;
              font-weight: 700; cursor: pointer; white-space: nowrap; }
   .bi-mini + .bi-mini { margin-left: 6px; }
   .bi-mini.sumar { color: #15803d; }
@@ -190,7 +191,7 @@ css.textContent = `
   .bi-res { margin-top: 12px; }
   .bi-res .bi-vacio { padding: 10px 0; text-align: left; }
   .bi-elegir { display: flex; flex-wrap: wrap; gap: 6px; }
-  .bi-elegir button { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--separador-2); background: #fff;
+  .bi-elegir button { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--separador-2); background: var(--capa-campo);
                       font: inherit; font-size: 13px; cursor: pointer; color: var(--tinta); }
   .bi-elegir button b { font-weight: 700; }
   .bi-quien { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px;

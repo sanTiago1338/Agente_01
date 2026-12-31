@@ -542,9 +542,9 @@
       display: grid; place-items: center;
       border-radius: 20px;
       color: var(--tinta-media);
-      background: rgba(255,255,255,.7);
+      background: var(--vidrio-lente);
       border: 1px solid rgba(255,255,255,.9);
-      box-shadow: 0 6px 18px rgba(20,22,26,.08), inset 0 1px 0 #fff;
+      box-shadow: 0 6px 18px rgba(20,22,26,.1), 0 0 0 .5px rgba(20,22,26,.1), inset 0 1.5px 0 #fff;
     }
     .vacio-icon svg { width: 30px; height: 30px; }
     .vacio-title {
@@ -655,7 +655,7 @@
     border: 1px solid var(--vidrio-borde);
     box-shadow: 0 4px 14px rgba(20,22,26,.07), var(--vidrio-brillo);
   }
-  .btn-back:hover { background: rgba(255,255,255,.92); }
+  .btn-back:hover { background: rgba(255,255,255,.5); }
   /* Vidrio verde (css/vidrio.css): acá solo la forma */
   .btn-wa-help { border-radius: 999px; }
   /* ---------- Los pasos para pagar, en vidrio ----------
@@ -695,7 +695,10 @@
   }
   .pay-metodo:empty { display: none; }
   .pay-metodo svg { width: 16px; height: 16px; flex: none; }
-  .pay-metodo.binance { color: #f0b90b; background: #1e2026; border-color: #1e2026; }
+  .pay-metodo.binance {
+    color: #f0b90b; background: linear-gradient(180deg, rgba(47,51,59,.9), rgba(24,26,31,.88));
+    border-color: rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 2px 8px rgba(20,22,26,.18);
+  }
   /* Desde otra billetera, por la red BSC: debajo de los pasos de Binance,
      separado. El aviso de la red bien visible, y la dirección larga que se
      puede cortar en cualquier parte (si no, se sale de la tarjeta) */
@@ -843,6 +846,20 @@
   .pp-pill.pagado    { background: rgba(18,140,126,.12); color: #0b6e57;           border-color: rgba(18,140,126,.32); }
   .pp-pill.cancelado { background: rgba(220,38,38,.08);  color: var(--error);       border-color: rgba(220,38,38,.25); }
 
+  /* El correo o el usuario que pide un plan: vidrio claro, como los campos
+     de "Crear perfil" (js/usuario.js) */
+  .campo-vidrio {
+    width: 100%; box-sizing: border-box; padding: .7rem .85rem; border-radius: 12px;
+    font: 500 .9rem 'Outfit', sans-serif; color: var(--tinta);
+    background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85);
+    box-shadow: inset 0 1px 2px rgba(20,22,26,.06), 0 0 0 .5px rgba(20,22,26,.18);
+    transition: box-shadow .2s, background .2s;
+  }
+  .campo-vidrio::placeholder { color: var(--tinta-tenue); }
+  .campo-vidrio:focus {
+    outline: none; background: rgba(255,255,255,.72); border-color: rgba(var(--marca-rgb),.4);
+    box-shadow: 0 0 0 4px rgba(var(--marca-rgb),.12), inset 0 1px 2px rgba(20,22,26,.06);
+  }
   /* Los botones de vidrio: "Descargar QR", "Consultar estado", "Copiar" */
   .pp-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
   .pp-btn {
@@ -927,17 +944,18 @@
   .pp-res-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1.15rem; }
   .pp-btn-primario {
     display: inline-flex; align-items: center; justify-content: center;
-    padding: .78rem 1.7rem; border-radius: 12px; border: 0;
+    padding: .78rem 1.7rem; border-radius: 12px; border: 1px solid rgba(255,255,255,.7);
     font: 700 1rem 'Outfit', sans-serif; color: var(--marca-tinta); text-decoration: none; cursor: pointer;
-    background: linear-gradient(180deg, #f9a8d4, var(--marca));
-    box-shadow: 0 8px 22px rgba(var(--marca-rgb),.28), inset 0 1px 0 rgba(255,255,255,.35);
+    background: var(--vidrio-rosa);
+    box-shadow: 0 8px 22px rgba(var(--marca-rgb),.28),
+                inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -2px 5px rgba(157,23,77,.12);
     transition: transform .15s ease;
   }
   .pp-btn-primario:hover { transform: translateY(-1px); }
   .pp-btn-wa {
     color: #fff; text-shadow: 0 1px 1px rgba(0,60,50,.3);   /* como los otros botones verdes */
-    background: linear-gradient(180deg, #25D366, #128C7E);
-    box-shadow: 0 8px 22px rgba(18,140,126,.28), inset 0 1px 0 rgba(255,255,255,.35);
+    background: var(--vidrio-verde);
+    box-shadow: 0 8px 22px rgba(18,140,126,.28), var(--vidrio-canto-color);
   }
   @media (prefers-reduced-motion: reduce) {
     .pp-sello, .pp-btn.girando svg { animation: none; }
@@ -945,22 +963,22 @@
 
   </style>
   <!-- El vidrio común a todas las páginas (css/vidrio.css): va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261231010153">
+  <link rel="stylesheet" href="css/vidrio.css?v=20261231110815">
   <!-- Los accesos de la cuenta entregada (css/accesos.css): los mismos de Mis compras -->
-  <link rel="stylesheet" href="css/accesos.css?v=20261231010153">
+  <link rel="stylesheet" href="css/accesos.css?v=20261231110815">
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231010153">
-  <script src="js/barra-vidrio.js?v=20261231010153" defer></script>
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231110815">
+  <script src="js/barra-vidrio.js?v=20261231110815" defer></script>
   <!-- El usuario registrado (js/usuario.js), para que el pedido salga a su
        nombre. Sin la ventana: acá no se interrumpe a nadie que está pagando. -->
-  <script src="js/usuario.js?v=20261231010153" defer data-ventana="no"></script>
+  <script src="js/usuario.js?v=20261231110815" defer data-ventana="no"></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261231010153"></script>
-  <script src="js/temporada.js?v=20261231010153"></script>
+  <script src="js/config-tienda.js?v=20261231110815"></script>
+  <script src="js/temporada.js?v=20261231110815"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261231010153"></script>
+  <script src="js/tenido.js?v=20261231110815"></script>
 </head>
 <body>
 
@@ -996,6 +1014,19 @@
       <a href="mis-compras.html" class="btn-back" style="max-width:280px;">Ver mis compras</a>
     </div>
 
+    <!-- Lo que está sin pagar no se pide de nuevo: el carrito tiene algo de un
+         pedido que todavía debe. Lo llena mostrarDeuda(), abajo de todo. -->
+    <div id="debeScreen" class="error-screen" role="status">
+      <div class="vacio-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div class="vacio-title" id="debeTit">Ya lo pediste y falta pagarlo</div>
+      <div class="error-msg" id="debeMsg"></div>
+      <div id="debePagar" style="display:grid; gap:.6rem; width:100%; max-width:280px;"></div>
+      <a href="index.html#carro" class="btn-back" style="max-width:280px; margin-bottom:0;">Volver al carrito</a>
+      <a href="https://wa.me/59157707335" id="debeWa" target="_blank" rel="noopener" class="btn-wa-help" style="max-width:280px;">
+        Ya lo pagué o no lo quiero más
+      </a>
+    </div>
+
     <!-- Payment Content -->
     <div id="payContent" style="display:none;">
       <!-- La pantalla de pago, en dos tarjetas:
@@ -1009,6 +1040,10 @@
       <div class="pago-grid">
         <!-- IZQUIERDA: el cobro y, ya resuelto, el resultado -->
         <div class="pago-izq">
+
+      <!-- Volvió a pedir lo que no había pagado: sigue con ese pedido, y se le
+           dice. Lo muestra yaLoTenia(), abajo de todo. -->
+      <div class="pp-espera" id="yaTenias" role="status" hidden><div class="pp-espera-txt" id="yaTeniasTxt"></div></div>
 
       <!-- QR Card -->
       <section class="pay-card pp-cobro" id="qrCard" aria-label="Pagar con QR">
@@ -1241,12 +1276,12 @@
 
         <div id="emailField" style="display:none; margin-bottom:0.6rem;">
           <label for="customerEmail" style="display:block; font-size:0.78rem; color:var(--tinta-media); margin-bottom:0.3rem; font-weight:600;">CORREO:</label>
-          <input id="customerEmail" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" style="width:100%; padding:0.7rem 0.8rem; background:#fff; color:var(--tinta); border:1px solid var(--separador-2); border-radius:8px; font-size:0.9rem; font-family:'Outfit',sans-serif;">
+          <input id="customerEmail" class="campo-vidrio" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email">
         </div>
 
         <div id="usernameField" style="display:none;">
           <label for="customerUsername" style="display:block; font-size:0.78rem; color:var(--tinta-media); margin-bottom:0.3rem; font-weight:600;">USUARIO / NOMBRE:</label>
-          <input id="customerUsername" type="text" placeholder="Nombre o usuario" autocomplete="name" style="width:100%; padding:0.7rem 0.8rem; background:#fff; color:var(--tinta); border:1px solid var(--separador-2); border-radius:8px; font-size:0.9rem; font-family:'Outfit',sans-serif;">
+          <input id="customerUsername" class="campo-vidrio" type="text" placeholder="Nombre o usuario" autocomplete="name">
         </div>
 
         <div id="customerDataError" style="display:none; color:var(--error, #dc2626); font-size:0.78rem; margin-top:0.5rem; font-weight:600;"></div>
@@ -1883,6 +1918,8 @@
       }
       buildWhatsappUrl();
       anotarYaPague();
+      // Lo dijo él: en su perfil pasa de "Falta pagar" a "Falta confirmar"
+      if (window.__avisoDePago) window.__avisoDePago();
       window.location.href = window._waUrl || `https://wa.me/${waNumTienda()}`;
     }
 
@@ -1930,6 +1967,10 @@
     lineasEntregables, crearCompra, seguirPedido, mirarPedido, resumirCompra,
     tokenDeLaUrl, compraRecordada, huellaDeCarrito, credencialesComoTexto, hayStock
   } from './js/pedido-automatico.js';
+  // Lo que se agregó después, sin pedirlo por su nombre: recién publicado, el
+  // navegador puede tener guardado ese archivo como era antes, y un nombre que
+  // no encuentra tumba todo este módulo
+  import * as pa from './js/pedido-automatico.js';
   import { guardarCompra } from './js/historial.js';
   import { htmlDeCuentas, activarAccesos, conDatos, escapar } from './js/accesos.js';
   import { sb, SUPABASE_URL, SUPABASE_ANON_KEY } from './js/supabase-base.js';
@@ -2046,7 +2087,7 @@
   // saldo el pago sale solo apenas se arma el pedido, y el casillero se iba
   // antes de que llegara a escribirlo: quedaba pagado sin saber a qué correo
   // activarlo. Ahora se queda ahí, debajo de "¡Recibimos tu pago!".
-  const aCorreo = new Set(((window._payState || {}).items || []).filter(i => i.needsEmail).map(i => i.fid));
+  let aCorreo = new Set(((window._payState || {}).items || []).filter(i => i.needsEmail).map(i => i.fid));
   const porActivar = r => r.lineas.filter(l => l.estado === 'sin_stock' && aCorreo.has(l.producto_id));
   const yaLoDio = () => { try { return localStorage.getItem(LLAVE_CORREO) === tokenActual; } catch (e) { return false; } };
   // Mientras lo está escribiendo no se le saca, aunque ya se haya guardado
@@ -2061,6 +2102,7 @@
 
   let compraActual = null;
   let tokenActual  = null;   // el de la compra que se esta mostrando
+  window.__avisoDePago = () => { if (tokenActual && pa.anotarAvisoDePago) pa.anotarAvisoDePago(tokenActual); };
   let parar = null;
 
   // CUANTAS de las cuentas compradas se pueden entregar ya.
@@ -2160,6 +2202,13 @@
     $('pedidoCancelado').style.display = cancelado ? 'block' : 'none';
 
     $('pedidoNumero').textContent = '#' + r.numero;
+
+    // Lo que ya pagó sale del carrito: quedaba ahí, y al volver a la tienda lo
+    // podía pedir de nuevo sin querer
+    if (!esperando) {
+      $('yaTenias').hidden = true;
+      if (pa.sacarDelCarrito) pa.sacarDelCarrito(tokenActual, compra);
+    }
 
     // Hay cuenta para todo lo que falta: la entrega es en esta pantalla
     const todoConStock = esperando && !vencido && cobertura !== null &&
@@ -2509,6 +2558,115 @@
     renderPayment(items, Number(compra.total) || 0, 'Pedido #' + compra.numero);
   }
 
+  // ¿Lo que se dibujó con el carrito es lo que dice el pedido? Las mismas
+  // cosas, a los mismos precios y con el mismo total. Si no, vale el pedido.
+  function coincide(compra, s) {
+    const unir = v => v.sort().join('|');
+    const pedido  = (compra.lineas || []).map(l =>
+      `${l.producto_id}:${((Number(l.precio) || 0) + (Number(l.descuento) || 0)).toFixed(2)}`);
+    const carrito = s.items.flatMap(i => Array(i.qty).fill(`${i.fid}:${i.price.toFixed(2)}`));
+    return unir(pedido) === unir(carrito)
+      && Math.abs((Number(compra.total) || 0) - (Number(s.total) || 0)) < 0.01;
+  }
+
+  // ---- LO QUE ESTÁ SIN PAGAR NO SE PIDE DE NUEVO ----
+  // (supabase/43-sin-pagar-no-se-repite.sql)
+
+  // El pedido que quizá ya pagó: lo armó hace más de cinco minutos, o avisó
+  // que pagó (anotarYaPague). La misma regla que en js/tienda.js.
+  function quizaPagado({ token, cuando }) {
+    if (cuando && Date.now() - cuando > 5 * 60e3) return true;
+    try { return localStorage.getItem('tiago-ya-pague') === token; } catch (e) { return false; }
+  }
+
+  // Pidió lo mismo que ya tenía sin pagar: sigue con ese pedido, y se le dice.
+  // quiza: puede que ya lo haya pagado. Para que no lo pague dos veces, con
+  // "Mi saldo" no se cobra solo: lo toca él (js/pagar-con-saldo.js).
+  function yaLoTenia(token, numero, quiza = true) {
+    if (quiza) {
+      window.__preguntarAntes = token;
+      try { sessionStorage.setItem('tiago-saldo-intentado', token); } catch (e) { /* vale mientras no recargue */ }
+    }
+    $('yaTeniasTxt').innerHTML = `Ya tenías este pedido sin pagar (<strong style="color:var(--tinta);">#${escapar(numero)}</strong>) y seguís con ese. ` +
+      'Si ya lo pagaste, no lo pagues otra vez: en un rato te lo confirmamos, y después podés pedir otro.';
+    $('yaTenias').hidden = false;
+  }
+
+  // Debe un pedido con algo de esto, y la base no armó nada. Casi siempre se
+  // entera antes, en el carrito (avisarDeuda en js/tienda.js): acá llega si
+  // allá no se pudo preguntar, o si entró con un enlace.
+  function mostrarDeuda({ debe, numero }, s, cliente) {
+    apagarReloj();                         // a los 5 minutos lo mandaba al chat
+    $('loadingScreen').style.display = 'none';
+    $('payContent').style.display = 'none';
+
+    const numeros   = debe.length ? debe.map(d => d.numero) : [numero];
+    const varios    = numeros.length > 1;
+    const avisado   = debe.length > 0 && debe.every(d => d.avisado);     // nos dijo que ya lo pagó
+    const repetidos = new Set(debe.flatMap(d => d.repetidos || []));
+    const nombres   = [...new Set(s.items.filter(i => repetidos.has(i.fid)).map(i => i.name))];
+    $('debeMsg').textContent = `${varios ? 'Tus pedidos' : 'Tu pedido'} #${numeros.join(' y #')} ` +
+      `${varios ? 'tienen' : 'tiene'} ${nombres.length && nombres.length < 3 ? nombres.join(' y ') : 'algo de este carrito'} ` +
+      (avisado ? `y falta que te ${varios ? 'los' : 'lo'} confirmemos. Apenas ${varios ? 'estén' : 'esté'}, podés pedir otro.`
+        : `y todavía no ${varios ? 'están pagados' : 'está pagado'}. Para pedir otro, primero pagá ${varios ? 'esos' : 'ese'}.`);
+    $('debeTit').textContent = avisado ? 'Ya lo pediste y falta confirmarlo' : 'Ya lo pediste y falta pagarlo';
+
+    const boton = (dice, href, alTocar) => {
+      const a = document.createElement('a');
+      a.className = 'btn-tienda';
+      a.textContent = dice;
+      a.href = href;
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        if (a.dataset.va) return;
+        a.dataset.va = '1';
+        a.textContent = 'Un momento…';
+        alTocar();
+      });
+      return a;
+    };
+    const caja = $('debePagar');
+    caja.textContent = '';
+    debe.forEach(d => {
+      if (d.avisado) {
+        const link = `mis-compras.html#pedido=${encodeURIComponent(d.token)}`;
+        caja.appendChild(boton(`Ver el pedido #${d.numero}`, link, () => location.assign(link)));
+        return;
+      }
+      caja.appendChild(boton(`Pagar el pedido #${d.numero} · ${(Number(d.total) || 0).toFixed(2)} Bs`, linkAlPedido(d, s), async () => {
+        // Con la fecha y el precio de hoy. Si no se pudo, se paga como estaba.
+        const alDia = pa.retomarPedido ? await pa.retomarPedido(d) : await crearCompra(d.lineas, cliente);
+        location.replace(linkAlPedido(alDia && alDia.token === d.token ? { ...d, total: alDia.total } : d, s));
+      }));
+    });
+    if (!debe.length) caja.appendChild(boton('Probar de nuevo', location.href, () => location.reload()));
+
+    $('debeWa').href = `https://wa.me/${waNumTienda()}?text=` +
+      encodeURIComponent(`Hola, te escribo por mi pedido #${numeros.join(' y #')}, que ${avisado ? 'ya pagué y falta confirmar' : 'figura sin pagar'}.`);
+    if (avisado) $('debeWa').textContent = '¿Tarda mucho? Escribinos';
+    $('debeScreen').classList.add('show');
+    document.title = `Falta ${avisado ? 'confirmar' : 'pagar'} un pedido - Tiago Store`;
+  }
+
+  // La página de pago de ese pedido, como si el carrito fuera ese: así pide el
+  // correo si hace falta. Si no están todas sus cosas acá, alcanza con su enlace.
+  function linkAlPedido(d, s) {
+    const q = new URLSearchParams(location.search);
+    const suyas = (d.lineas || []).map(l => {
+      const i = s.items.find(x => x.fid === l.producto_id);
+      return i && { ...i, qty: l.cantidad };
+    });
+    if (suyas.length && suyas.every(Boolean)) {
+      q.set('cart', encodeURIComponent(JSON.stringify(suyas)));
+      q.set('total', (Number(d.total) || 0).toFixed(2));
+    } else {
+      q.delete('cart');
+      q.delete('total');
+      if (d.correo) q.set('correo', '1');
+    }
+    return `pagar-qr.html?${q}#t=${encodeURIComponent(d.token)}`;
+  }
+
   // Sin pedido en la base: con Binance vale la cuenta, y la billetera avisa
   // (js/pagar-con-saldo.js) porque no hay nada que cobrar
   function sinPedido() {
@@ -2531,7 +2689,18 @@
     if (deLaUrl) {
       const compra = await mirarPedido(deLaUrl, 3);
       if (compra) {
-        if (!s) dibujarDesdeCompra(compra);
+        const url = new URLSearchParams(location.search);
+        // Viene del perfil, sin carrito, y se activa en su correo: todavía no
+        // lo escribió (linkParaPagar en js/pedido-automatico.js)
+        const pideCorreo = !s && url.has('correo') && resumirCompra(compra).estado === 'esperando_pago';
+        if (pideCorreo) aCorreo = new Set(compra.lineas.map(l => l.producto_id));
+        // Con las dos cosas en la dirección (recargó, o vino a pagar uno que
+        // debía), lo que vale es el pedido, con sus precios
+        if (!s || !coincide(compra, s)) dibujarDesdeCompra(compra, s || (pideCorreo ? { needsEmail: true } : null));
+        // Una recarga de juego que ya tenía armada (recarga-juegos.html)
+        if (url.has('ya') && resumirCompra(compra).estado === 'esperando_pago') {
+          yaLoTenia(deLaUrl, compra.numero);
+        }
         engancharCompra(deLaUrl, compra);
         return;
       }
@@ -2559,14 +2728,18 @@
       // pedido igual, y al dueño le quedaban dos para confirmar
       const compra = await mirarPedido(recordada.token, 3);
       const r = compra && resumirCompra(compra);
-      // Sin pagar y ahora cuesta menos que cuando se armó: va uno nuevo,
-      // con el precio que el cliente acaba de ver en la tienda
-      const diferencia = compra && s ? (Number(compra.total) || 0) - (Number(s.total) || 0) : 0;
-      const masCaro = r && r.estado === 'esperando_pago' && diferencia >= 0.01;
-      if (compra && r && !masCaro && !['cancelado', 'vacio'].includes(r.estado)) {
-        // El total que vale es el del pedido (ver "Compra nueva", abajo)
-        if (!s) dibujarDesdeCompra(compra);
-        else if (r.estado === 'esperando_pago' && diferencia <= -0.01) dibujarDesdeCompra(compra, s);
+      const sinPagar = r && r.estado === 'esperando_pago';
+      // Sin pagar y ahora cuesta menos que cuando se armó: se lo pide de nuevo
+      // a la base (abajo), que a ese mismo pedido le pone el precio de hoy
+      const masCaro = sinPagar && s && (Number(compra.total) || 0) - (Number(s.total) || 0) >= 0.01;
+      // Ya lo pagó, y después lo puso de nuevo en el carrito: quiere otro. Si
+      // no tocó nada, es el carrito que quedó de esa compra: se la muestra.
+      const quiereOtro = lineas && r && ['entregado', 'parcial', 'sin_stock'].includes(r.estado)
+        && (recordada.limpio || !!(pa.tocoElCarrito && pa.tocoElCarrito(recordada.cuando)));
+      if (r && !masCaro && !quiereOtro && !['cancelado', 'vacio'].includes(r.estado)) {
+        // Lo que vale es el pedido (ver "Compra nueva", abajo)
+        if (!s || !coincide(compra, s)) dibujarDesdeCompra(compra, s);
+        if (sinPagar && lineas) yaLoTenia(recordada.token, compra.numero, quizaPagado(recordada));
         engancharCompra(recordada.token, compra);
         return;
       }
@@ -2599,14 +2772,15 @@
     const campoNombre = $('customerUsername');
     if (yo && campoNombre && !campoNombre.value) campoNombre.value = yo.usuario;
 
-    const compra = await crearCompra(lineas, {
+    const cliente = {
       nombre:   ((campoNombre || {}).value || '').trim() || (yo ? yo.usuario : ''),
       email:    ($('customerEmail')    || {}).value || '',
       whatsapp: wa,
-      renovar:  url.get('recordar') === '1' && wa !== '',
-      total:    s.total
-    });
+      renovar:  url.get('recordar') === '1' && wa !== ''
+    };
+    const compra = await crearCompra(lineas, { ...cliente, conDeuda: true });
     if (!compra) { sinPedido(); return; }   // Supabase no contesto: sigue el flujo viejo
+    if (compra.debe) { mostrarDeuda(compra, s, cliente); return; }
 
     // Se vuelve a preguntar por la compra recien creada en vez de armarla a
     // mano: asi la pantalla se dibuja con la misma forma que en todos los
@@ -2617,9 +2791,12 @@
     // El que cobra es la base. Si su total no es el que se mostro (cambio un
     // precio o la rebaja automatica mientras el carrito estaba abierto), se
     // muestra el suyo: es el que figura en el pedido y el que hay que pagar.
-    if (Math.abs((Number(completa.total) || 0) - (Number(s.total) || 0)) >= 0.01) {
-      dibujarDesdeCompra(completa, s);
-    }
+    if (!coincide(completa, s)) dibujarDesdeCompra(completa, s);
+
+    // El que ya tenía. Si lo acaba de armar acá, seguro que no lo pagó; si es de
+    // otro celular, o de hace días, quizá sí
+    const recien = recordada && recordada.token === compra.token && !quizaPagado(recordada);
+    if (compra.repetida) yaLoTenia(compra.token, completa.numero, !recien);
 
     engancharCompra(compra.token, completa);
   })();
@@ -2637,8 +2814,8 @@
 
   <!-- "Pagar con mi saldo": con perfil y saldo, se paga con un toque y se
        entrega al instante (supabase/31-perfiles-y-billetera.sql) -->
-  <script type="module" src="js/pagar-con-saldo.js?v=20261231010153"></script>
+  <script type="module" src="js/pagar-con-saldo.js?v=20261231110815"></script>
 
-  <script src="bg-burbujas.js?v=20261231010153" defer></script>
+  <script src="bg-burbujas.js?v=20261231110815" defer></script>
 </body>
 </html>

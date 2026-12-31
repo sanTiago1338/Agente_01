@@ -40,6 +40,12 @@
 //   Lo traído se guarda aparte, con el usuario, y se borra al cerrar
 //   sesión: así el que entra después en el mismo celular no ve las
 //   compras de otro.
+//
+// LO QUE LE FALTA PAGAR (supabase/43-sin-pagar-no-se-repite.sql)
+//   Junto con sus compras vienen sus pedidos sin pagar (sinPagarDelPerfil),
+//   para que los vea y los pague desde el perfil o Mis compras. Esos no se
+//   guardan en el navegador: uno viejo diría "falta pagar" de algo que ya
+//   pagó. Si en esta visita no se pudo preguntar, no se muestra ninguno.
 // ============================================================
 
 import { sb } from './supabase-base.js';
@@ -166,8 +172,27 @@ function leerDelPerfil() {
   return [];
 }
 
+// Lo que le falta pagar, como lo contestó la base en esta visita: { usuario, pedidos }
+let sinPagar = null;
+
 function borrarDelPerfil() {
+  sinPagar = null;
   try { localStorage.removeItem(LLAVE_PERFIL); } catch { /* nada */ }
+}
+
+/**
+ * Los pedidos del perfil que esperan el pago (o que se los confirmen), del más
+ * nuevo al más viejo: [{ token, numero, desde, productos, lineas, total,
+ * metodo, juego, correo, prueba }]. Los de prueba, solo en modo prueba.
+ * Hay que traerlos antes, con traerComprasDelPerfil().
+ * @returns {Array}
+ */
+export function sinPagarDelPerfil() {
+  const p = perfilActual();
+  if (!p || !sinPagar || sinPagar.usuario !== p.usuario) return [];
+  let probando = false;
+  try { probando = !!localStorage.getItem('tiago-modo-prueba'); } catch { /* no */ }   // js/modo-prueba.js
+  return sinPagar.pedidos.filter(x => x && x.token && (probando || !x.prueba));
 }
 
 // Cada token se ata una vez por página: la de pago repinta seguido
@@ -208,6 +233,7 @@ export function traerComprasDelPerfil() {
       }
       const { data, error } = await sb.rpc('mis_compras_perfil', { p_sesion: p.sesion });
       if (!error && data && data.ok) {
+        sinPagar = { usuario: p.usuario, pedidos: data.sin_pagar || [] };
         localStorage.setItem(LLAVE_PERFIL, JSON.stringify({ usuario: p.usuario, compras: data.compras || [] }));
       } else if (data && data.error === 'sesion') {
         borrarDelPerfil();

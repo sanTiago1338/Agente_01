@@ -263,12 +263,12 @@
       z-index: 5;
       min-width: 13rem;
       padding: 0.3rem;
-      border-radius: 12px;
-      background: rgba(255,255,255,.96);
-      -webkit-backdrop-filter: var(--vidrio-blur);
-      backdrop-filter: var(--vidrio-blur);
+      border-radius: 16px;
+      background: var(--vidrio-flota);
+      -webkit-backdrop-filter: var(--vidrio-flota-blur);
+      backdrop-filter: var(--vidrio-flota-blur);
       border: 1px solid var(--vidrio-borde);
-      box-shadow: 0 10px 30px rgba(20,22,26,.16);
+      box-shadow: var(--vidrio-flota-sombra);
     }
     .moneda-menu[hidden] { display: none; }
     .moneda-op {
@@ -277,17 +277,20 @@
       text-align: left;
       border: none;
       background: none;
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 0.6rem 0.8rem;
       font: inherit;
       font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--tinta-suave);
+      font-weight: 600;
+      color: var(--tinta);
       cursor: pointer;
       transition: background .15s, color .15s;
     }
-    .moneda-op:hover { background: rgba(20,22,26,.05); color: var(--tinta); }
-    .moneda-op.activo { background: var(--marca); color: var(--marca-tinta); font-weight: 700; }
+    .moneda-op:hover { background: rgba(255,255,255,.5); color: var(--tinta); }
+    .moneda-op.activo {
+      background: var(--vidrio-rosa); color: var(--marca-tinta); font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 2px 8px rgba(var(--marca-rgb),.25);
+    }
 
     /* ---- Seleccioná una opción de pago (paso 3 del carrito) ----
        Tarjetas cuadradas, una al lado de la otra: arriba el "logo" del
@@ -314,19 +317,21 @@
       gap: 0.15rem;
       padding: 0.55rem 0.55rem 0.75rem;
       border-radius: 16px;
-      border: 1.5px solid rgba(20,22,26,.12);
-      background: rgba(255,255,255,.6);
+      border: 1.5px solid rgba(255,255,255,.8);
+      background: linear-gradient(180deg, rgba(255,255,255,.46), rgba(255,255,255,.22));
+      box-shadow: var(--vidrio-caja-canto);
       font: inherit;
       text-align: center;
       cursor: pointer;
       transition: border-color .2s, background .2s, box-shadow .2s, transform .2s;
     }
     .cr-metodo[hidden] { display: none; }
-    .cr-metodo:hover { border-color: rgba(20,22,26,.28); transform: translateY(-1px); }
+    .cr-metodo:hover { background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.34)); transform: translateY(-1px); }
+    /* La elegida es una lente: junta la luz arriba, con el canto rosa */
     .cr-metodo.elegido {
       border-color: var(--marca);
-      background: rgba(255,255,255,.95);
-      box-shadow: 0 0 0 3px rgba(var(--marca-rgb),.12), 0 6px 16px rgba(20,22,26,.08);
+      background: radial-gradient(130% 95% at 50% 0%, #fff 0%, rgba(255,255,255,.66) 52%, rgba(255,255,255,.44) 100%);
+      box-shadow: inset 0 1.5px 0 #fff, 0 0 0 3px rgba(var(--marca-rgb),.16), 0 6px 16px rgba(20,22,26,.1);
     }
     /* El "logo": QR rojo sobre claro; Binance dorado sobre oscuro */
     .cr-metodo-img {
@@ -349,22 +354,25 @@
     }
     .cr-metodo-img.qr {
       color: var(--marca-texto);
-      background: linear-gradient(135deg, #fff 0%, #fdecee 100%);
-      border: 1px solid rgba(var(--marca-rgb),.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(253,226,234,.42));
+      border: 1px solid rgba(255,255,255,.85);
+      box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(var(--marca-rgb),.25);
     }
     .cr-metodo-img.binance {
       color: #f0b90b;
-      background: linear-gradient(135deg, #1e2026 0%, #2f333b 100%);
+      background: linear-gradient(180deg, rgba(47,51,59,.88), rgba(24,26,31,.84));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 0 0 1px rgba(255,255,255,.08);
     }
     /* Mi saldo: la billetera en verde, la entrega al instante */
     .cr-metodo-img.saldo {
-      color: #0f7a5a;
-      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-      border: 1px solid rgba(16,122,90,.14);
+      color: #0b6248;
+      background: linear-gradient(180deg, rgba(236,253,245,.74), rgba(167,243,208,.46));
+      border: 1px solid rgba(255,255,255,.85);
+      box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(16,122,90,.28);
     }
     /* Sin perfil o sin saldo suficiente: se ve, pero apagada; tocarla
        lleva a entrar o a recargar */
-    .cr-metodo.sin-saldo { background: rgba(255,255,255,.4); }
+    .cr-metodo.sin-saldo { background: linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,.14)); }
     .cr-metodo.sin-saldo .cr-metodo-img { filter: grayscale(.6); opacity: .7; }
     .cr-metodo.sin-saldo .cr-metodo-monto { font-size: .82rem; color: var(--marca-texto); }
 
@@ -399,12 +407,21 @@
     /* Si el texto del botón va en dos renglones, que queden parejos */
     #crPagarTexto { text-wrap: balance; }
     #crAvisoPagar.error a { color: inherit; text-decoration: underline; }
-    /* "Ya tenés el pedido #N, igual a este": qué hacer. Van en la línea del
-       aviso, así siguen su alineación (al medio, o a la derecha en la compu) */
+    /* "Ya tenés el pedido #N, igual a este": qué hacer. Botoncitos de vidrio,
+       en la línea del aviso: así siguen su alineación (al medio, o a la
+       derecha en la compu). El de WhatsApp queda como enlace. */
     .cr-opciones { display: block; }
     .cr-opciones a, .cr-opciones button {
-      display: inline-block; margin: 0 .45rem; padding: .5rem 0; border: none; background: none;
-      font: inherit; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer;
+      display: inline-block; margin: .35rem .15rem 0; padding: .46rem .95rem; border-radius: 999px;
+      background: var(--vidrio-caja); border: 1px solid rgba(255,255,255,.85); box-shadow: var(--vidrio-caja-canto);
+      font: inherit; font-size: .8rem; font-weight: 700; color: inherit; text-decoration: none; cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .cr-opciones a:hover, .cr-opciones button:hover { background: var(--vidrio-lente); }
+    .cr-opciones a:active, .cr-opciones button:active { transform: scale(.97); }
+    .cr-opciones .cr-opcion-link {
+      margin-top: .1rem; padding: .62rem .5rem; background: none; border: none; box-shadow: none;
+      font-size: inherit; text-decoration: underline;
     }
     .cr-metodo-nombre { font-weight: 800; font-size: 0.92rem; color: var(--tinta); }
     .cr-metodo-sub { font-size: 0.7rem; line-height: 1.3; color: var(--tinta-suave); }
@@ -516,7 +533,7 @@
     }
 
     .sug-item:hover,
-    .sug-item.marcada { background: var(--superficie-2); }
+    .sug-item.marcada { background: rgba(255,255,255,.5); }
 
     .sug-logo {
       width: 30px; height: 30px;
@@ -1634,7 +1651,7 @@
       border-radius: 8px;
       flex-shrink: 0;
     }
-    .ck-cerrar:hover { color: var(--tinta); background: var(--superficie-2); }
+    .ck-cerrar:hover { color: var(--tinta); background: rgba(255,255,255,.45); }
 
     /* Botones chicos: se ven igual, pero la zona que se puede tocar es más
        grande que el dibujo, para acertarles con el dedo. */
@@ -1747,10 +1764,12 @@
     .ck-lista-terminos {
       margin: .75rem 0 0;
       padding: .9rem 1rem 1rem;
-      border-radius: 10px;
-      background: var(--superficie-2);
+      border-radius: 14px;
+      background: var(--vidrio-caja);
+      border: 1px solid rgba(255,255,255,.75);
+      box-shadow: var(--vidrio-caja-canto);
       font-size: .76rem;
-      color: var(--tinta-media);
+      color: var(--tinta);
       line-height: 1.55;
     }
     .ck-lista-terminos h4 { margin: 0 0 .4rem; font-size: 1.06em; font-weight: 800; color: var(--tinta); }
@@ -1862,8 +1881,10 @@
       display: inline-flex; align-items: center; gap: .5rem;
       padding: 0; border: none; background: none;
       font: inherit; color: var(--tinta-media);
-      cursor: pointer;
+      cursor: pointer; position: relative;
     }
+    /* Se ve igual, pero la zona que se toca llega a los 44 px */
+    .cr-pasos li.hecho button::after { content: ''; position: absolute; inset: -7px -4px; }
     .cr-pasos li.hecho button:hover { color: var(--marca-texto); }
     .cr-pasos li.hecho button:focus-visible { outline: 2px solid var(--marca); outline-offset: 3px; border-radius: 6px; }
     .cr-pasos li.hecho span  { background: var(--marca); border-color: var(--marca); color: var(--marca-tinta); }
@@ -1982,7 +2003,7 @@
       color: var(--tinta);
       cursor: pointer;
     }
-    .cr-cant button:hover { background: var(--superficie-2); }
+    .cr-cant button:hover { background: rgba(255,255,255,.5); }
     .cr-qty {
       min-width: 32px;
       text-align: center;
@@ -2080,7 +2101,9 @@
     }
     .cr-total-lbl { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-suave); }
     .cr-cuantos { font-size: .82rem; color: var(--tinta-suave); }
-    .cr-total-num { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; color: var(--tinta); font-variant-numeric: tabular-nums; }
+    /* Sin partirse nunca: en un celular angosto "64.90" y "Bs" quedaban uno
+       abajo del otro */
+    .cr-total-num { font-size: min(1.9rem, 8.6vw); white-space: nowrap; font-weight: 800; letter-spacing: -.02em; color: var(--tinta); font-variant-numeric: tabular-nums; }
 
     .cr-acciones { display: flex; flex-direction: column-reverse; gap: .45rem; }
     .cr-pie .ck-pagar { padding: 1.05rem 1.25rem; font-size: 1rem; }
@@ -2093,6 +2116,9 @@
     }
     .cr-atras:hover { color: var(--marca-texto); }
     .cr-pie .ck-aviso { margin-top: .35rem; font-size: .76rem; }
+    /* Con botones el aviso puede ser largo (si debe tres pedidos): se desliza
+       él solo, y Pagar no se va de la ventana */
+    .cr-pie .ck-aviso { max-height: max(9.5rem, 100dvh - 26rem); overflow-y: auto; overscroll-behavior: contain; }
     /* El pie es vidrio: según lo que quede atrás de la ventana puede verse
        oscuro. Las letras van en tinta plena para leerse siempre. */
     .cr-pie .cr-total-lbl, .cr-pie .cr-cuantos, .cr-pie .ck-aviso, .cr-pie .cr-atras { color: var(--tinta); }
@@ -2171,6 +2197,17 @@
       .cr-pie .cr-pagar-monto { display: none; }
       .cr-pie .cr-atras { grid-area: atras; justify-self: start; padding: .25rem 0; }
       .cr-pie .ck-aviso { grid-area: aviso; margin: 0; text-align: right; }
+      /* Con botones ("Pagar el pedido #N…"), a todo el ancho: en la media
+         fila de siempre se salía por abajo de la ventana */
+      .cr-pie:has(.cr-opciones) {
+        grid-template-areas:
+          "total total boton"
+          "aviso aviso aviso"
+          "atras atras atras";
+        grid-template-columns: auto 0 minmax(0, 1fr);
+        column-gap: .5rem;
+      }
+      .cr-pie:has(.cr-opciones) .ck-aviso { max-height: calc(100dvh - 12rem); }
     }
 
     /* ---- Carrito vacío (ventana chica) ---- */
@@ -2859,15 +2896,17 @@
       border-color: rgba(var(--marca-rgb),.4);
       box-shadow: 0 0 0 4px rgba(var(--marca-rgb),.10), var(--vidrio-sombra), var(--vidrio-brillo);
     }
+    /* Se abre encima del carrusel: con el esmerilado fuerte (--vidrio-flota)
+       las letras de la foto no se mezclan con los resultados */
     .search-sug {
-      background: var(--vidrio-denso);
-      -webkit-backdrop-filter: var(--vidrio-blur);
-      backdrop-filter: var(--vidrio-blur);
+      background: var(--vidrio-flota);
+      -webkit-backdrop-filter: var(--vidrio-flota-blur);
+      backdrop-filter: var(--vidrio-flota-blur);
       border: 1px solid var(--vidrio-borde);
       border-radius: 18px;
-      box-shadow: 0 18px 44px rgba(20,22,26,.14), 0 0 0 .5px rgba(20,22,26,.08),
-                  inset 0 1px 0 #fff;
+      box-shadow: var(--vidrio-flota-sombra);
     }
+    .sug-titulo, .sug-meta, .sug-ico { color: var(--tinta); }
 
     /* ---------- Cartel de agentes ---------- */
     /* Vidrio transparente, sin el círculo rojo de la esquina, y letras
@@ -3125,11 +3164,11 @@
       display: flex; align-items: center; gap: .65rem;
       padding: .6rem .6rem .6rem .7rem;
       border-radius: 20px;
-      background: var(--vidrio-denso);
-      -webkit-backdrop-filter: var(--vidrio-blur);
-      backdrop-filter: var(--vidrio-blur);
+      background: var(--vidrio-flota);
+      -webkit-backdrop-filter: var(--vidrio-flota-blur);
+      backdrop-filter: var(--vidrio-flota-blur);
       border: 1px solid var(--vidrio-borde);
-      box-shadow: 0 14px 34px rgba(20,22,26,.18), 0 0 0 .5px rgba(20,22,26,.08), var(--vidrio-brillo);
+      box-shadow: var(--vidrio-flota-sombra);
       transform: translateY(20px); opacity: 0; pointer-events: none;
       transition: transform .35s cubic-bezier(.3,.7,.4,1.2), opacity .25s ease;
     }
@@ -3137,7 +3176,7 @@
     .app-aviso img { flex: none; border-radius: 10px; }
     .app-aviso-txt { flex: 1; min-width: 0; line-height: 1.3; }
     .app-aviso-txt b { display: block; font-size: .88rem; color: var(--tinta); }
-    .app-aviso-sub { display: block; font-size: .76rem; color: var(--tinta-suave); margin-top: 1px; }
+    .app-aviso-sub { display: block; font-size: .76rem; color: var(--tinta); margin-top: 1px; }
     .app-aviso-sub strong { color: var(--tinta); }
     .app-aviso-si {
       flex: none;
@@ -3154,7 +3193,7 @@
       flex: none;
       width: 30px; height: 30px;
       border: none; border-radius: 50%;
-      background: transparent; color: var(--tinta-suave);
+      background: transparent; color: var(--tinta-media);
       font-size: 1rem; cursor: pointer;
     }
     @media (prefers-reduced-motion: reduce) { .app-aviso { transition: none; } }
@@ -3446,24 +3485,31 @@
 
     .fi-comprar { display: flex; gap: .6rem; align-items: stretch; }
     /* LA BARRA DE COMPRAR: el precio y el botón al pie de la ficha mientras
-       el botón de verdad no se ve (js/tienda.js, vigilarBarraFicha). Casi
-       opaca, como los avisos de abajo de la tienda: pasa por encima del
-       texto y se tiene que leer igual. */
+       el botón de verdad no se ve (js/tienda.js, vigilarBarraFicha). Una
+       cápsula de vidrio que flota, como la barra de abajo de la tienda:
+       los datos de la ficha pasan por detrás, esmerilados. */
+    .fi-barra, .fi-barra-lugar { --fi-alto: max(3.95rem, 63px); }
     .fi-barra {
       position: sticky;
-      /* De borde a borde de la ventana, tapando también su aire de abajo
-         (el padding de .modal-sheet.ancho: 1.5rem) */
-      bottom: -1.5rem;
+      /* A .6rem del borde de la ventana: se descuenta el aire de abajo que
+         ya tiene (el padding de .modal-sheet.ancho, 1.5rem) */
+      bottom: -.9rem;
       z-index: 6;
       display: flex;
       align-items: center;
       gap: .8rem;
-      margin: 1.2rem -1rem -1.5rem;
-      padding: .65rem 1rem calc(.65rem + env(safe-area-inset-bottom));
-      background: rgba(255,255,255,.96);
-      border-top: 1px solid rgba(20,22,26,.08);
-      border-radius: 20px 20px 0 0;
-      box-shadow: 0 -10px 30px rgba(20,22,26,.12);
+      box-sizing: border-box;
+      height: var(--fi-alto);
+      margin: 1.2rem -.4rem -.9rem;
+      padding: 0 .42rem 0 1.25rem;
+      overflow: visible;
+      color: var(--tinta);
+      border-radius: 999px;
+      background: var(--vidrio-flota);
+      -webkit-backdrop-filter: var(--vidrio-flota-blur);
+      backdrop-filter: var(--vidrio-flota-blur);
+      border: 1px solid var(--vidrio-borde);
+      box-shadow: var(--vidrio-flota-sombra);
       opacity: 0;
       visibility: hidden;
       transform: translateY(12px);
@@ -3472,14 +3518,58 @@
     .fi-barra.visible { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .25s ease; }
     .fi-barra-txt { flex: 1; min-width: 0; line-height: 1.2; }
     .fi-barra-txt b { display: block; font-size: 1.3rem; font-weight: 900; color: var(--tinta); font-variant-numeric: tabular-nums; }
-    .fi-barra-txt b small { font-size: .62em; font-weight: 700; color: var(--tinta-suave); }
+    .fi-barra-txt b small { font-size: .62em; font-weight: 700; }
     .fi-barra-txt span {
-      display: block; font-size: .76rem; color: var(--tinta-suave);
+      display: block; font-size: .76rem; font-weight: 500; color: var(--tinta);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .fi-barra .plan-comprar { flex: none; min-height: 48px; padding: 0 1.15rem; font-size: .92rem; }
+    .fi-barra-lugar { display: none; }
     @media (min-width: 600px) {
-      .fi-barra { margin-left: -2rem; margin-right: -2rem; padding-left: 2rem; padding-right: 2rem; }
+      .fi-barra { width: min(100%, 620px); margin-left: auto; margin-right: auto; padding-left: 1.5rem; }
+    }
+    /* Lo normal hoy: la barra flota por encima de toda la pantalla (popover),
+       en el mismo lugar. --fi-abajo es lo que hay entre el borde de abajo de
+       la pantalla y ella, y --fi-ancho lo que mide: salen del alto y del
+       ancho de .modal-sheet.ancho; si cambian allá, cambian acá. Su lugar en
+       la ficha lo guarda .fi-barra-lugar, que además recibe el dedo:
+       deslizar desde la barra mueve la ficha, y tocarla no abre lo que
+       quedó atrás. */
+    @supports selector(:popover-open) {
+      .fi-barra {
+        --fi-abajo: calc(.6rem + env(safe-area-inset-bottom));
+        --fi-ancho: calc(100% - 1.2rem);
+        position: fixed;
+        inset: auto auto var(--fi-abajo) 50%;
+        width: var(--fi-ancho);
+        margin: 0;
+        transform: translate(-50%, 12px);
+        pointer-events: none;
+      }
+      .fi-barra.visible { transform: translateX(-50%); }
+      .fi-barra .plan-comprar { pointer-events: auto; }
+      .fi-barra-lugar {
+        display: block;
+        position: sticky;
+        bottom: -.9rem;
+        z-index: 6;
+        height: var(--fi-alto);
+        margin: 1.2rem -.4rem -.9rem;
+        border-radius: 999px;
+        pointer-events: none;
+      }
+      .fi-barra.visible + .fi-barra-lugar { pointer-events: auto; }
+      @media (min-width: 600px) {
+        .fi-barra {
+          --fi-abajo: calc((100dvh - min(800px, 100dvh - 2rem)) / 2 + .6rem);
+          --fi-ancho: min(620px, 100% - 2.2rem, max(600px, 90%) - 1.2rem);
+        }
+        .fi-barra-lugar {
+          width: min(100% + 2.8rem, 620px);
+          margin-left: calc((100% - min(100% + 2.8rem, 620px)) / 2);
+          margin-right: 0;
+        }
+      }
     }
     @media (prefers-reduced-motion: reduce) { .fi-barra, .page-btn { transition: none; } }
     .fi-comprar .cr-cant { flex: none; }

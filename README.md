@@ -151,6 +151,7 @@ correr de nuevo sin romper nada.
 | `40-lo-mas-vendido.sql` | El puesto de cada producto entre los más vendidos de 60 días (`puesto_ventas`), recalculado cada noche: con eso arranca "Recomendado" en la tienda |
 | `41-aviso-recarga-hecha.sql` | El aviso de Telegram de una recarga pagada con saldo dice "Recarga hecha", que es el botón del panel (antes decía "Listo") |
 | `42-un-solo-pedido.sql` | Un solo pedido por compra (`crear_compra_una_vez`: si el perfil ya tiene uno igual sin pagar, sigue con ese) y un solo aviso de Telegram por venta con saldo, "entregado · pagado con saldo" |
+| `43-sin-pagar-no-se-repite.sql` | Lo que está sin pagar no se pide de nuevo (`pedir_sin_repetir`): el mismo carrito sigue con el pedido que ya tenía, y mezclado con otra cosa la tienda le dice cuál debe y le deja comprar lo demás (`pedidos_sin_pagar`). Dos productos del catálogo con el mismo nombre y los mismos días cuentan como el mismo. Lo que debe se ve y se paga desde su perfil y Mis compras (`mis_compras_perfil` trae `sin_pagar`, y `retomar_pedido` le pone la fecha y el precio de hoy). Uno viejo que se vuelve a pedir te avisa "Volvieron a pedir el #…". Con "Probar la tienda" funciona igual, solo entre los pedidos de prueba |
 | `functions/webhook-pago/` | La puerta para que la pasarela confirme sola |
 | `functions/telegram-boton/` | Recibe los toques de los botones de Telegram (solo con la clave y desde tu chat) |
 

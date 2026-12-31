@@ -664,6 +664,27 @@ export function tocoElCarrito(desde) {
   try { return leerCarrito().some(i => i && i.cuando > desde); } catch { return false; }
 }
 
+/**
+ * ¿Lo que está por pagar sigue en el carrito guardado? Si no, lo que ve quedó
+ * viejo: el pedido se confirmó justo al tocar Pagar y lo pagado ya salió, o lo
+ * sacó en otra pestaña. Cobrarlo sería cobrarle dos veces lo mismo.
+ * Si no se puede saber (modo incógnito), que siga.
+ *
+ * @param {Array<{producto_id: string, cantidad: number}>} lineas
+ */
+export function sigueEnElCarrito(lineas) {
+  try {
+    if (localStorage.getItem(LLAVE_CARRITO) === null) return true;
+    const carrito = leerCarrito();
+    if (carrito.some(i => !i || !i.fid)) return true;       // de la tienda de antes: no dice qué es
+    const hay = {};
+    carrito.forEach(i => { hay[i.fid] = (hay[i.fid] || 0) + (Number(i.qty) || 1); });
+    return lineas.every(l => (hay[l.producto_id] || 0) >= l.cantidad);
+  } catch {
+    return true;
+  }
+}
+
 
 // ============================================================
 // 6. ¿HAY STOCK? — para poder prometer antes de cobrar

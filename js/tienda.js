@@ -287,7 +287,12 @@
       const como = () => cart.map(i => `${i.id}x${i.qty}`).join('|');
       const antes = como();
       reconstruirCarrito();
-      if (como() !== antes && ventanaAbierta() && document.getElementById('crPaso2')) openCart({ redibujar: true });
+      if (como() === antes || !ventanaAbierta() || !document.getElementById('crPaso2')) return;
+      const estabaPagando = pasoActual === 3;
+      openCart({ redibujar: true });
+      // Iba a pagar y se encuentra con el carrito distinto: se le dice
+      const lista = estabaPagando && document.querySelector('#crPaso2 .cr-scroll');
+      if (lista) lista.insertAdjacentHTML('afterbegin', '<div class="cr-agregado" role="status">Tu carrito cambió recién: fijate cómo quedó y seguí.</div>');
     }
 
     // Si el cliente tiene la tienda abierta en dos pestañas,
@@ -3405,6 +3410,8 @@
     //     2. Si este mismo carrito ya tiene un pedido sin pagar, se paga ese.
     //     3. Si no, se arma uno nuevo. Y si debe otro pedido con algo de esto,
     //        no se arma: se le dice cuál (avisarDeuda).
+    //   Y si el pedido de antes se confirma JUSTO mientras toca Pagar, lo que
+    //   ve quedó viejo: no se le cobra otra vez lo mismo (31/12/2026).
     //   Lo que no se pudo averiguar (sin internet) no se da por hecho: se
     //   avisa, y no se arma ni se cobra nada.
 
@@ -3549,6 +3556,11 @@
         // 1. Un cobro anterior que no llegó a contestar
         if (await resolverCobro(tu, yo)) return;
 
+        // Lo que está por pagar ya no está en el carrito: con esta pantalla
+        // abierta se confirmó el pedido de antes y lo pagado salió solo
+        // (js/pedido-pendiente.js), o lo sacó en otra pestaña
+        const yaSalio = () => !!pa.sigueEnElCarrito && !pa.sigueEnElCarrito(lineas);
+
         // 2. Este mismo carrito, ya armado y sin pagar. Se paga ese si
         // cuesta lo mismo que está viendo, o menos.
         const total = pedido ? pedido.total : cuentasDelCarrito().total;
@@ -3561,7 +3573,9 @@
           if (sinPagar(c) && alcanza(c.total)) {
             if (quizaPagado(antes)) return hayUnoIgual(c.numero, antes.token);
             token = antes.token;
-          } else if (pagada(c) && !antes.limpio && !(pa.tocoElCarrito && pa.tocoElCarrito(antes.cuando))) {
+          } else if (pagada(c) && (antes.limpio ? yaSalio() : !(pa.tocoElCarrito && pa.tocoElCarrito(antes.cuando)))) {
+            // Es el carrito que quedó de esa compra: no lo volvió a agregar, o
+            // lo pagado ya salió de lo guardado y acá se sigue viendo
             return yaEstaPagado(c.numero, antes.token);
           }
         }
@@ -3576,7 +3590,15 @@
           if (!alcanza(cuesta)) return subioElPrecio(cuesta, pedido.token);
           token = pedido.token;
         }
+        // Había otra cosa además de lo que ya pagó: se le muestra cómo quedó
+        const quedoViejo = () => {
+          if (ese || otro || pedido || !yaSalio()) return false;
+          soltar();
+          carritoAlDia();
+          return true;
+        };
         if (!token) {
+          if (quedoViejo()) return;
           const compra = await armarPedido(pa, lineas, wa);
           if (!compra) return fallo('No pudimos armar el pedido. Probá de nuevo en un momento.');
           if (compra.debe) { soltar(); return avisarDeuda(compra, wa); }
@@ -3591,6 +3613,7 @@
         }
 
         // 4. Cobrarlo
+        if (quedoViejo()) return;
         anotarPaso('qr');
         anotarCobro({ token, de: yo.usuario, cuando: Date.now() });
         const r = await tu.rpc('pagar_con_saldo', { p_sesion: tu.sesion(), p_token: token });

@@ -97,6 +97,19 @@
 })();
 
 // ============================================================
+// EL SALUDO DE AÑO NUEVO
+// ============================================================
+// "¡Feliz Año Nuevo, Santiago!" en la franja de arriba del buscador
+// (index.html y css/tienda.css, .saludo). Del 31 de diciembre al 6 de
+// enero, todos los años, con la fecha del celular. Va aparte de los temas:
+// no cambia ningún color, y sale también con el tema apagado en el panel.
+(function () {
+  const hoy = new Date();
+  const dia = (hoy.getMonth() + 1) * 100 + hoy.getDate();      // 1231, 101, 106…
+  if (dia >= 1231 || dia <= 106) document.documentElement.classList.add('anio-nuevo');
+})();
+
+// ============================================================
 // RENDIMIENTO: que los adornos nunca traben el celular
 // ============================================================
 // Vale para todas las páginas y todo el año (la nieve, las mariposas,

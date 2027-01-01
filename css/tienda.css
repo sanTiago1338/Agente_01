@@ -232,13 +232,59 @@
        Cuelga de .search-box, que es el que tiene position:relative. */
     .search-box { position: relative; flex: 1; min-width: 0; }
 
-    /* Arriba del buscador, el desplegable de moneda: "Bolivianos Bs ⌄" */
+    /* Arriba del buscador, la franja: el desplegable de moneda ("Bolivianos
+       Bs ⌄") y, en las fiestas, el saludo de Año Nuevo */
     .search-bar { display: flex; flex-direction: column; align-items: stretch; gap: 0.2rem; }
-    .moneda-sel {
+    .franja {
       order: -1;                      /* va primero, arriba del buscador */
-      position: relative;
-      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
+
+    /* "¡FELIZ AÑO NUEVO, SANTIAGO! Te desea TIAGO STORE"
+       Solo con html.anio-nuevo, que js/temporada.js pone antes del primer
+       cuadro: la página no salta. En letras de oro, como el título de las
+       Ofertas en Navidad. --letras dice cuántas lleva (index.html): con un
+       nombre largo la letra se achica hasta que entra. */
+    .saludo { display: none; }
+    html.anio-nuevo .saludo {
+      display: block;
+      container-type: inline-size;
+      flex: 1;
+      min-width: 0;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .saludo-feliz {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      line-height: 1.2;               /* que entre la tilde de la Ñ: el oro se pinta solo adentro del renglón */
+      text-transform: uppercase;
+      background: linear-gradient(100deg, #7a4f00 0%, #a8740c 30%, #c99424 50%, #a8740c 70%, #7a4f00 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #7a4f00;
+    }
+    @supports (width: 1cqi) {
+      .saludo-feliz { font-size: min(0.98rem, calc(100cqi / (var(--letras, 17) * 0.47))); }
+    }
+    .saludo-de { display: block; font-size: 0.62rem; font-weight: 600; color: var(--tinta-suave); }
+    .saludo-de b { font-weight: 800; letter-spacing: 0.03em; color: var(--marca-texto); }
+    /* En pantallas más anchas entra todo en un renglón, apenas a la derecha del medio */
+    @media (min-width: 700px) {
+      .saludo-feliz, .saludo-de { display: inline-block; vertical-align: middle; }
+      html.anio-nuevo .saludo { padding-left: 8%; }
+      .saludo-feliz { font-size: 1.1rem; margin-right: 0.45rem; }
+      .saludo-de { font-size: 0.76rem; }
+    }
+    .moneda-sel { position: relative; flex: none; }
     .moneda-sel[hidden] { display: none; }
     .moneda-btn {
       display: inline-flex;

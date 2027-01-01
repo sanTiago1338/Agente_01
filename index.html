@@ -86,32 +86,32 @@
        hay que agregarlo aca Y volver a poner los 900 en 800.
        El 300 tampoco estaba en uso, asi que salio. -->
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tienda.css?v=20261231175353">
+  <link rel="stylesheet" href="css/tienda.css?v=20270101112828">
   <!-- La barra de abajo, la misma en todas las páginas (js/barra-abajo.js) -->
-  <link rel="stylesheet" href="css/barra-abajo.css?v=20261231175353">
+  <link rel="stylesheet" href="css/barra-abajo.css?v=20270101112828">
   <!-- El vidrio común a todas las páginas: va después de los estilos propios -->
-  <link rel="stylesheet" href="css/vidrio.css?v=20261231175353">
+  <link rel="stylesheet" href="css/vidrio.css?v=20270101112828">
   <!-- Acabado premium de las tarjetas, todo el año (css/premium.css): solo colores, sombras y reflejos -->
-  <link rel="stylesheet" href="css/premium.css?v=20261231175353">
+  <link rel="stylesheet" href="css/premium.css?v=20270101112828">
   <!-- Efectos (js/efectos.js): nieve al comprar, inclinación 3D al pasar el puntero, el carrito que salta -->
-  <script src="js/efectos.js?v=20261231175353" defer></script>
+  <script src="js/efectos.js?v=20270101112828" defer></script>
   <!-- Navidad (NAVIDAD/navidad.css): solo pisa algo cuando js/temporada.js lo prende -->
-  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20261231175353">
+  <link rel="stylesheet" href="NAVIDAD/navidad.css?v=20270101112828">
   <!-- Mariposas y pétalos que flotan (js/mariposas.js): una capa suelta, sin clics -->
-  <script src="js/mariposas.js?v=20261231175353" defer></script>
-  <script src="js/barra-vidrio.js?v=20261231175353" defer></script>
+  <script src="js/mariposas.js?v=20270101112828" defer></script>
+  <script src="js/barra-vidrio.js?v=20270101112828" defer></script>
   <!-- Las pestañas abiertas se ponen al día solas (js/al-dia.js). La página de pago no lo lleva, a propósito -->
-  <script src="js/al-dia.js?v=20261231175353" defer></script>
-  <script src="js/instalar-app.js?v=20261231175353" defer></script>
+  <script src="js/al-dia.js?v=20270101112828" defer></script>
+  <script src="js/instalar-app.js?v=20270101112828" defer></script>
   <!-- El registro del cliente: usuario y WhatsApp (botón "Usuario") -->
-  <script src="js/usuario.js?v=20261231175353" defer></script>
+  <script src="js/usuario.js?v=20270101112828" defer></script>
   <!-- Temas de temporada (js/temporada.js): sin defer, así la página ya sale de noche -->
   <!-- Mi tienda (js/config-tienda.js): el WhatsApp, los textos, el QR y el tema que
        se cambian desde el panel. Sin defer y antes del tema. -->
-  <script src="js/config-tienda.js?v=20261231175353"></script>
-  <script src="js/temporada.js?v=20261231175353"></script>
+  <script src="js/config-tienda.js?v=20270101112828"></script>
+  <script src="js/temporada.js?v=20270101112828"></script>
   <!-- Transparente o teñido (js/tenido.js): sin defer, así el vidrio ya sale como lo dejó el cliente -->
-  <script src="js/tenido.js?v=20261231175353"></script>
+  <script src="js/tenido.js?v=20270101112828"></script>
 </head>
 <body>
 
@@ -153,21 +153,49 @@
       </div>
       <div class="search-sug" id="sugerencias" hidden></div>
     </div>
-    <!-- Ver los precios en bolivianos o en USDT (para pagar con Binance).
-         Va arriba del buscador, como un desplegable, y está desde el
-         principio: si apareciera después, toda la página saltaría para
-         abajo al abrir. Si no cargaste tu QR de Binance en el panel
-         (Ventas → Cobros), lo saca js/tienda.js (repintarMoneda). -->
-    <div class="moneda-sel" id="monedaSel">
-      <button type="button" class="moneda-btn" id="monedaBtn" aria-haspopup="listbox"
-              aria-expanded="false" aria-controls="monedaMenu" onclick="alternarMenuMoneda()">
-        <span id="monedaTxt">Bolivianos Bs</span>
-        <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div class="moneda-menu" id="monedaMenu" role="listbox" aria-label="Ver precios en" hidden>
-        <button type="button" class="moneda-op activo" role="option" data-moneda="Bs" aria-selected="true" onclick="cambiarMoneda('Bs')">Bolivianos (Bs)</button>
-        <button type="button" class="moneda-op" role="option" data-moneda="USDT" aria-selected="false" onclick="cambiarMoneda('USDT')">Binance (USDT)</button>
+    <!-- La franja de arriba del buscador -->
+    <div class="franja">
+      <!-- Ver los precios en bolivianos o en USDT (para pagar con Binance),
+           como un desplegable. Está desde el principio: si apareciera
+           después, toda la página saltaría para abajo al abrir. Si no
+           cargaste tu QR de Binance en el panel (Ventas → Cobros), lo saca
+           js/tienda.js (repintarMoneda). -->
+      <div class="moneda-sel" id="monedaSel">
+        <button type="button" class="moneda-btn" id="monedaBtn" aria-haspopup="listbox"
+                aria-expanded="false" aria-controls="monedaMenu" onclick="alternarMenuMoneda()">
+          <span id="monedaTxt">Bolivianos Bs</span>
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="moneda-menu" id="monedaMenu" role="listbox" aria-label="Ver precios en" hidden>
+          <button type="button" class="moneda-op activo" role="option" data-moneda="Bs" aria-selected="true" onclick="cambiarMoneda('Bs')">Bolivianos (Bs)</button>
+          <button type="button" class="moneda-op" role="option" data-moneda="USDT" aria-selected="false" onclick="cambiarMoneda('USDT')">Binance (USDT)</button>
+        </div>
       </div>
+      <!-- El saludo de Año Nuevo: se ve solo del 31 de diciembre al 6 de
+           enero (js/temporada.js). Al que entró a su perfil lo saluda por
+           su nombre. -->
+      <p class="saludo" id="saludo">
+        <span class="saludo-feliz">¡Feliz Año Nuevo<span id="saludoNombre"></span>!</span>
+        <span class="saludo-de"><span id="saludoQuien">Les desea</span> <b>TIAGO STORE</b></span>
+      </p>
+      <script>
+        // El nombre va desde el primer cuadro, sin esperar a js/usuario.js,
+        // y cambia solo si entra o sale de su perfil
+        (function () {
+          function saludar() {
+            var yo = null;
+            try { yo = JSON.parse(localStorage.getItem('tiago-perfil')); } catch (e) { /* sin perfil */ }
+            var nombre = (yo && yo.sesion && yo.usuario) || '';
+            document.getElementById('saludoNombre').textContent = nombre ? ', ' + nombre : '';
+            document.getElementById('saludoQuien').textContent = nombre ? 'Te desea' : 'Les desea';
+            // Cuántas letras lleva: con un nombre largo la letra se achica y entra
+            document.getElementById('saludo').style.setProperty('--letras', 17 + (nombre ? nombre.length + 2 : 0));
+          }
+          saludar();
+          document.addEventListener('perfil-cambiado', saludar);
+          window.addEventListener('pageshow', saludar);   // entró en Perfil y volvió con "atrás"
+        })();
+      </script>
     </div>
   </div>
 
@@ -392,7 +420,7 @@
   <!-- BARRA DE ABAJO: Plataformas · Juegos · Carro · Perfil.
        La pone js/barra-abajo.js, igual en todas las páginas. Sin defer:
        tiene que estar antes de que arranquen los demás scripts. -->
-  <script src="js/barra-abajo.js?v=20261231175353" data-activa="plataformas"></script>
+  <script src="js/barra-abajo.js?v=20270101112828" data-activa="plataformas"></script>
 
   <!-- MODAL PRODUCT DETAIL -->
   <div class="modal-overlay" id="8" onclick="closeModal(event)">
@@ -407,8 +435,8 @@
        que llaman los onclick del HTML de arriba. -->
   <!-- Las fotos en dos tamaños: la chica para las tarjetas (js/fotos.js). Antes
        que la tienda, que la usa para dibujar. -->
-  <script src="js/fotos.js?v=20261231175353"></script>
-  <script src="js/tienda.js?v=20261231175353"></script>
+  <script src="js/fotos.js?v=20270101112828"></script>
+  <script src="js/tienda.js?v=20270101112828"></script>
 
   <!-- ==========================================================
        CATÁLOGO EN VIVO DESDE SUPABASE
@@ -417,13 +445,13 @@
        Si editás un precio en /admin, esta página se actualiza sola
        sin que el cliente tenga que recargar.
        ========================================================== -->
-  <script type="module" src="js/tienda-catalogo.js?v=20261231175353"></script>
+  <script type="module" src="js/tienda-catalogo.js?v=20270101112828"></script>
 
   <!-- "Tenés un pedido esperando el pago → Ver QR": si este navegador armó
        un pedido y no lo pagó, se le ofrece volver a ese mismo QR -->
-  <script type="module" src="js/pedido-pendiente.js?v=20261231175353"></script>
+  <script type="module" src="js/pedido-pendiente.js?v=20270101112828"></script>
 
-  <script src="wa-bubble.js?v=20261231175353" defer></script>
-  <script src="bg-burbujas.js?v=20261231175353" defer></script>
+  <script src="wa-bubble.js?v=20270101112828" defer></script>
+  <script src="bg-burbujas.js?v=20270101112828" defer></script>
 </body>
 </html>

@@ -284,7 +284,15 @@
       .saludo-feliz { font-size: 1.1rem; margin-right: 0.45rem; }
       .saludo-de { font-size: 0.76rem; }
     }
-    .moneda-sel { position: relative; flex: none; }
+    .moneda-sel {
+      /* order y align-self: para la página de antes del saludo, sin .franja,
+         que el navegador puede tener guardada unos minutos */
+      order: -1;
+      align-self: flex-start;
+      position: relative;
+      flex: none;
+    }
+    .franja > .moneda-sel { align-self: center; }
     .moneda-sel[hidden] { display: none; }
     .moneda-btn {
       display: inline-flex;
